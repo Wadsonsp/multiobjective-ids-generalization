@@ -561,6 +561,143 @@ retomada com caminhos novos.
 Antes do E0, entre maio e agosto de 2026, houve uma fase de desenvolvimento do
 pipeline cujos resultados não foram preservados no projeto.
 
+## Entrada 009 — 30/11/2026: por que as métricas parecem estranhas e o que proponho medir
+
+**Data do evento.** Apresentei o seminário em 26/11/2026. Fiz esta revisão em
+30/11/2026.
+
+**Pergunta que investiguei.** Por que o F1-macro está baixo, por que a acurácia
+às vezes parece alta, e se o desbalanceamento de classes explica as duas
+coisas. Eu também queria saber se Focal Loss, Weighted Cross-Entropy ou SMOTE
+resolveriam, e para onde vão os falsos alarmes do tráfego benigno no E3.
+
+**Proposta que ainda não adotei.** Eu não mudei nenhum experimento. Recalculei
+métricas adicionais a partir das matrizes de confusão já gravadas e escrevi
+três scripts de diagnóstico. O relato completo, com as tabelas, está em
+[diagnostico_metricas_e_desbalanceamento.md](diagnostico_metricas_e_desbalanceamento.md).
+Proponho, sem ter executado, medir os rótulos em conflito entre registros
+idênticos e testar uma regra de decisão sem retreino.
+
+**Como o desbalanceamento é tratado hoje.** A árvore do E1 e do E2 usa
+`class_weight="balanced"`. A MLP do E3 usa peso por exemplo igual a
+`n / (31 × contagem)`, que é a Weighted Cross-Entropy com peso inverso à
+frequência. Não há reamostragem nem Focal Loss. Ou seja, a alternativa
+"Weighted Cross-Entropy" já é a que está em uso.
+
+**Resultado que observei.** O que eu chamava de desbalanceamento são três
+problemas diferentes.
+
+1. *Rótulos diferentes entre os datasets (E1 e E2, cross-dataset).* Só
+   `benign` existe nos três datasets. O F1-macro cross é a soma dos F1 das
+   classes em comum dividida pelo número de rótulos que aparecem, que vai de
+   10 a 14 no baseline e na S2. Mesmo com F1 igual a 1 em todas as classes em
+   comum, a média dos limites seria 0,152 no baseline e 0,156 na S2. O valor
+   baixo (0,035 e 0,058) vem em boa parte de a métrica cobrar classes que o
+   modelo nunca viu. Isso não se resolve com pesos, perda ou reamostragem.
+2. *Compensação em excesso (E3).* No teste, o baseline detecta 0,991 dos
+   ataques como algum ataque, mas só reconhece 0,449 do benigno; a precisão de
+   ataque é 0,413. Dos 3.747.858 registros benignos do teste, 2.063.566 viram
+   alarme: 1.237.352 (60,0 %) como `infilteration` e 551.900 (26,7 %) como
+   `scanning`. Sem esses dois desvios o recall do benigno seria 0,927. Por
+   dataset, o recall do benigno é 0,777 no UNSW, 0,120 no ToN e 0,507 no CIC.
+   A S22 repete o padrão (0,990; 0,463; 0,418).
+3. *Divisão por grupos sem estratificação (E3).* O grupo de registros
+   idênticos vai inteiro para uma partição. `ftp-bruteforce` ficou com 12.086
+   registros no treino, 1 na validação e 13.846 no teste; `bot`, com 6.762,
+   132.631 e 3.704; o benigno do ToN, com 2.616.128, 244.509 e 740.557
+   (72,6 %, 6,8 % e 20,6 %, contra os 70/15/15 planejados).
+
+**O que eu não tinha visto antes.**
+
+- *No E2, a S2 ganha F1-macro cross e detecta menos ataques.* Na leitura
+  binária, a S2 tem recall de ataque médio de 0,205 contra 0,698 do baseline,
+  e fica abaixo dele nas seis direções. O recall do benigno sobe de 0,281 para
+  0,609, também nas seis. O ganho de F1-macro cross (de 0,035 para 0,058) vem
+  de acertar mais a classe `benign`, que é quase a única em comum. O mesmo
+  ocorre com a S1 do E1 (0,234 contra 0,564). Um classificador que respondesse
+  sempre "benigno" teria F1-macro binário médio de 0,391 nas seis direções do
+  E2; o baseline tem 0,356, a S2 tem 0,396 e a S4 tem 0,422.
+- *Validação e teste do E3 não mostram o mesmo falso alarme.* Na validação, o
+  benigno do ToN vai para `scanning` em 12,3 % dos casos; no teste, em 74,1 %.
+  Na validação conjunta do baseline, `infilteration` responde por 78,7 % dos
+  falsos alarmes e `scanning` não está entre os quatro maiores destinos.
+- *A acurácia engana nos dois sentidos.* Na validação intra-dataset do E2, o
+  UNSW tem acurácia 0,976 com F1-macro 0,473, porque 96,2 % do dataset é
+  benigno. O CIC tem acurácia 0,472 com F1-macro 0,620, porque o benigno, que é
+  88,0 % do dataset, tem recall de 0,404. No teste do E3, responder sempre
+  "benigno" daria acurácia 0,719, acima da acurácia binária do baseline (0,601).
+- *Agrupar em categorias-pai baixa o F1-macro do E3.* Com as 20 categorias-pai
+  de Sarhan, Layeghy e Portmann, os mesmos modelos têm F1-macro de 0,451
+  (baseline), 0,455 (S22) e 0,363 (S10), contra 0,532, 0,533 e 0,463 com 31
+  classes. Várias classes fáceis do CIC viram uma só.
+
+**Alternativas que considerei.**
+
+- *Weighted Cross-Entropy:* já em uso. O que falta é calibrar o peso (sem
+  pesos, raiz do inverso, número efetivo de amostras, atual).
+- *Focal Loss:* o `MLPClassifier` do scikit-learn não aceita perda própria;
+  exigiria migrar a MLP para PyTorch. Fica para depois da calibração dos pesos.
+- *SMOTE (imbalanced-learn):* não adoto como primeira opção. O modelo já
+  favorece as classes raras; igualar as classes exigiria centenas de milhões
+  de registros sintéticos; atributos que são códigos ou contagens não se
+  interpolam bem (o `SMOTENC` exige declarar os categóricos); `worms` tem 130
+  exemplos; e o SMOTE não mexe na diferença de rótulos entre datasets.
+- *Nível de rótulo:* 31 classes para o desempenho no treino conjunto; binário
+  como nível principal da generalização cross-dataset, por ser o único comum
+  a todos os datasets; categorias-pai como leitura complementar. Eu escolho o
+  nível pela validade da comparação, não pelo tamanho do número.
+
+**Justificativa e evidências que consultei.** Matrizes de confusão de
+`Resultados/metricas/pareto_20260907_000921_decision_tree/` (E1),
+`Resultados/tres_datasets_v1/metricas/` (E2) e
+`Resultados/mlp_conjunto_v1/teste/` (E3); contagens de
+`Resultados/mlp_conjunto_v1/preparacao_resumo.json`; históricos de HV
+(hipervolume) dos três experimentos. A hipótese dos pesos já estava na
+Entrada 006; aqui eu acrescento para quais classes o benigno é desviado e a
+diferença entre validação e teste.
+
+**Configuração, experimento e commit que utilizei.** Nenhum treino. Scripts
+novos, no branch `diagnostico-metricas-2026-11-30`, a partir do commit
+`c82d273`:
+
+- `src/diagnostico_metricas.py`: executado; gera as tabelas e as figuras de
+  `Resultados/diagnosticos/2026-11-30_metricas/`.
+- `src/diagnostico_conflitos_rotulos.py`: conta os grupos de registros
+  idênticos com mais de um rótulo e quanto do benigno é idêntico a cada classe
+  de ataque. Testado só com dados sintéticos.
+- `src/limiar_por_classe.py`: aplica limiar por classe e correção de prior aos
+  modelos salvos, com escolha na validação gravada antes do teste. Testado só
+  com dados sintéticos.
+- `tests/test_diagnosticos_metricas.py`: 13 testes; a suíte tem 92 testes.
+
+**Limitações que reconheci.** Uma seed. A relação entre os pesos e o falso
+alarme continua sendo hipótese. A leitura binária do cross-dataset vem de
+modelos treinados com todas as classes, não de classificadores binários. Os
+dois scripts que dependem dos dados preparados e dos modelos do E3 ainda não
+têm resultado real. A ideia da regra de decisão surgiu depois de eu ter visto
+a matriz de confusão do teste; é análise exploratória. Limiar e correção de
+prior mudam o ponto de operação, não o dataset nem o modelo. Eu não encontrei
+fonte que descreva a classe `infilteration` como problemática e não afirmo isso.
+
+**Correção de interpretação.** No seminário eu apresentei o ganho de F1-macro
+cross da S2 como melhora de generalização. A frase correta é: a S2 melhora o
+F1-macro cross porque reconhece mais tráfego benigno, e detecta menos ataques
+que o baseline nas seis direções.
+
+**Próximo passo.** Executar `diagnostico_conflitos_rotulos.py` e
+`limiar_por_classe.py` na máquina onde estão os dados e os modelos; levar aos
+orientadores a escolha do nível de rótulo e a ordem das etapas (estratificar a
+divisão, calibrar os pesos, refazer a busca com objetivo cross-dataset em nível
+comum). Qualquer novo treino vai para uma pasta nova, sem misturar com
+`mlp_conjunto_v1`.
+
+**Arquivos que preservo como evidência.**
+`Resultados/diagnosticos/2026-11-30_metricas/` (oito figuras em PNG e PDF,
+oito CSV e `resumo.json`) e
+`docs/diagnostico_metricas_e_desbalanceamento.md`.
+
+**Discussão com os orientadores.** Ainda não registrada.
+
 ## Como vou acrescentar minhas próximas entradas
 
 Eu vou registrar mudanças de dataset, métrica, taxonomia, seed, população,
