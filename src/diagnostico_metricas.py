@@ -10,7 +10,9 @@ Saídas (CSV, JSON e figuras PNG/PDF):
   04 para quais classes o tráfego benigno é desviado no E3;
   05 leitura binária do cross-dataset no E1 e no E2 (recall de ataque e de benigno);
   06 acurácia contra F1-macro na validação intra-dataset do E2;
-  07 distribuição das classes por partição do E3 e indicadores de balanceamento.
+  07 distribuição das classes por partição do E3 e indicadores de balanceamento;
+  08 erro por classe (1 - F1, 1 - recall e 1 - precisão) em cada solução do E3;
+  09 F1 de cada classe do destino em cada direção do cross-dataset do E2.
 """
 import argparse
 import csv
@@ -433,6 +435,170 @@ def fig_distribuicao(prep, saida):
     return linhas, ind
 
 
+def nome_do_grupo(datasets):
+    """'UNSW, ToN e CIC', sempre na mesma ordem."""
+    d = [x for x in ABREV.values() if x in datasets] + [x for x in datasets if x not in ABREV.values()]
+    return d[0] if len(d) == 1 else ', '.join(d[:-1]) + ' e ' + d[-1]
+
+
+def ordem_dos_grupos(grupos):
+    """Primeiro as classes que estão em mais datasets; depois UNSW, ToN e CIC."""
+    posicao = {x: i for i, x in enumerate(ABREV.values())}
+    def chave(g):
+        d = g.replace(' e ', ', ').split(', ')
+        return (-len(d), [posicao.get(x, 99) for x in d])
+    return sorted(set(grupos), key=chave)
+
+
+def datasets_da_classe(prep):
+    """Em quais datasets cada classe aparece, olhando as três partições."""
+    return {c: [ABREV.get(b, b) for b in prep['bases']
+                if any(prep['contagens'][p][b].get(c, 0) for p in PARTES)] for c in prep['classes']}
+
+
+def erros_por_classe_e3(testes, prep):
+    """Uma linha por partição, solução e classe, com F1, recall e precisão já gravados."""
+    onde = datasets_da_classe(prep)
+    linhas = []
+    for t in testes:
+        for parte, medidas in [('validacao', t['validacao']['validacao']['geral']), ('teste', t['medidas']['geral'])]:
+            for c in medidas['por_classe']:
+                linhas.append(dict(particao=parte, solucao=t['id'], atributos=int(sum(t['mascara'])),
+                                   classe=c['classe'], datasets=nome_do_grupo(onde[c['classe']]), suporte=c['suporte'],
+                                   f1=c['f1'], recall=c['recall'], precisao=c['precisao'],
+                                   erro=1-c['f1'], erro_de_recall=1-c['recall'], erro_de_precisao=1-c['precisao']))
+    return linhas
+
+
+def mapa_de_calor(ax, M, colunas, cmap, vazio=None, fonte=6):
+    """Eu desenho a matriz com o valor escrito em cada célula; NaN fica em branco."""
+    ax.imshow(np.ma.masked_invalid(M), cmap=cmap, vmin=0, vmax=1, aspect='auto')
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            if np.isfinite(M[i, j]):
+                ax.text(j, i, br(M[i, j]), ha='center', va='center', fontsize=fonte,
+                        color='white' if M[i, j] > .6 else TEXTO)
+            elif vazio is not None and vazio[i][j]:
+                ax.text(j, i, vazio[i][j], ha='center', va='center', fontsize=fonte, color=TEXTO_2)
+    ax.set_xticks(range(len(colunas)))
+    ax.set_xticklabels(colunas, fontsize=7)
+    ax.tick_params(length=0)
+    for lado in ax.spines.values():
+        lado.set_visible(False)
+
+
+def fig_erro_por_classe_e3(linhas, parte, saida):
+    """Erro por classe (1 - F1) e os dois tipos de erro; a média de cada coluna fecha a conta."""
+    sel = [l for l in linhas if l['particao'] == parte]
+    solucoes = list(dict.fromkeys(l['solucao'] for l in sel))
+    atributos = {l['solucao']: l['atributos'] for l in sel}
+    primeira = [l for l in sel if l['solucao'] == solucoes[0]]
+    grupos = ordem_dos_grupos(l['datasets'] for l in primeira)
+    ordem = [l for g in grupos for l in sorted((x for x in primeira if x['datasets'] == g),
+                                               key=lambda l: -l['suporte'])]
+    valor = {(l['solucao'], l['classe']): l for l in sel}
+    paineis = [('erro', 'Erro da classe (1 − F1)', '= 1 − F1-macro'),
+               ('erro_de_recall', 'Registros da classe que passaram (1 − recall)', ''),
+               ('erro_de_precisao', 'Alarmes falsos da classe (1 − precisão)', '')]
+    fig, eixos = plt.subplots(1, 3, figsize=(13.5, .27*len(ordem) + 2.2), sharey=True)
+    for ax, (chave, titulo, nota) in zip(eixos, paineis):
+        M = np.array([[valor[(s, l['classe'])][chave] for s in solucoes] for l in ordem])
+        M = np.vstack([M, M.mean(axis=0)])
+        mapa_de_calor(ax, M, [f'{s}\n({atributos[s]})' for s in solucoes], 'OrRd')
+        ax.set_title(titulo, loc='left', fontsize=9)
+        ax.axhline(len(ordem)-.5, color=TEXTO, lw=1)
+        pos = 0
+        for g in grupos[:-1]:
+            pos += sum(l['datasets'] == g for l in ordem)
+            ax.axhline(pos-.5, color=TEXTO_2, lw=.6)
+    eixos[0].set_yticks(range(len(ordem)+1))
+    eixos[0].set_yticklabels([f"[{l['datasets']}] {l['classe']} ({l['suporte']:,})".replace(',', '.') for l in ordem]
+                             + ['Média das 31 classes'], fontsize=7)
+    nome = {'validacao': 'validação', 'teste': 'teste'}[parte]
+    fig.suptitle(f'E3, {nome}: erro por classe em cada solução (entre parênteses, atributos da solução e registros '
+                 'da classe).\nA média da primeira matriz é o 1 − F1-macro; classe nunca prevista tem precisão 0 '
+                 'por convenção.', x=.01, ha='left', fontsize=9.5)
+    fig.tight_layout()
+    salvar(fig, saida, f'08_e3_erro_por_classe_{parte}')
+
+
+def classes_cross(pasta):
+    """F1 de cada classe do destino em cada direção, e se o modelo de origem conhecia a classe."""
+    pasta = Path(pasta)
+    arquivos = [pasta/'avaliacao_baseline.json'] + sorted(pasta.glob('avaliacao_solucao_*.json'))
+    linhas = []
+    for n, arquivo in enumerate(a for a in arquivos if a.exists()):
+        av = ler_json(arquivo)['avaliacoes'][0]
+        for direcao, diag in av.get('diagnostico_cross', {}).items():
+            cm = np.asarray(diag['matriz_confusao'], dtype=float)
+            f1_macro = av['f1_macro_cross_por_direcao'][direcao]
+            d = decompor_cross(diag, f1_macro)
+            nunca_vistas = sum(c not in diag['classes_treino'] for c in diag['classes_teste'])
+            for i, c in enumerate(diag['classes_teste']):
+                den = cm[i].sum() + cm[:, i].sum()
+                linhas.append(dict(solucao='Baseline' if n == 0 else f'S{n}', direcao=curto(direcao), classe=c,
+                                   em_comum=c in diag['classes_treino'], suporte=int(cm[i].sum()),
+                                   f1=2*cm[i, i]/den if den else 0., f1_macro_da_direcao=f1_macro,
+                                   classes_em_comum=d['classes_em_comum'],
+                                   rotulo_das_nunca_vistas=int(nunca_vistas > 0),
+                                   previstas_ausentes_no_destino=d['rotulos'] - d['classes_em_comum']
+                                   - int(nunca_vistas > 0), rotulos=d['rotulos']))
+    return linhas
+
+
+def fig_classes_cross(linhas, saida, nome, titulo, solucoes=None):
+    """Classe do destino x direção: valor = classe em comum; x = classe que o modelo nunca viu."""
+    solucoes = solucoes or list(dict.fromkeys(l['solucao'] for l in linhas))
+    direcoes = list(dict.fromkeys(l['direcao'] for l in linhas))
+    destino = {d: d.split('→')[1] for d in direcoes}
+    onde = {}
+    for l in linhas:
+        onde.setdefault(l['classe'], [])
+        if destino[l['direcao']] not in onde[l['classe']]:
+            onde[l['classe']].append(destino[l['direcao']])
+    chave_grupo = {c: nome_do_grupo(v) for c, v in onde.items()}
+    grupos = ordem_dos_grupos(chave_grupo.values())
+    classes = [c for g in grupos for c in sorted(c for c in onde if chave_grupo[c] == g)]
+    fig, eixos = plt.subplots(1, len(solucoes), figsize=(4.6*len(solucoes) + 1.6, .27*len(classes) + 2.8),
+                              sharey=True, squeeze=False)
+    for ax, sol in zip(eixos[0], solucoes):
+        celula = {(l['classe'], l['direcao']): l for l in linhas if l['solucao'] == sol}
+        M = np.full((len(classes), len(direcoes)), np.nan)
+        vazio = [['']*len(direcoes) for _ in classes]
+        for i, c in enumerate(classes):
+            for j, d in enumerate(direcoes):
+                l = celula.get((c, d))
+                if l is None:
+                    continue
+                if l['em_comum']:
+                    M[i, j] = l['f1']
+                else:
+                    vazio[i][j] = '×'
+        rotulos = []
+        for d in direcoes:
+            l = next(x for x in linhas if x['solucao'] == sol and x['direcao'] == d)
+            rotulos.append(f"{d}\n{br(l['f1_macro_da_direcao'])}\n{l['classes_em_comum']}+"
+                           f"{l['rotulo_das_nunca_vistas']}+{l['previstas_ausentes_no_destino']}={l['rotulos']}")
+        mapa_de_calor(ax, M, rotulos, 'Blues', vazio, fonte=6.5)
+        ax.set_title(sol, loc='left', fontsize=9)
+        pos = 0
+        for g in grupos[:-1]:
+            pos += sum(chave_grupo[c] == g for c in classes)
+            ax.axhline(pos-.5, color=TEXTO_2, lw=.6)
+        ax.set_xticks(np.arange(-.5, len(direcoes)), minor=True)
+        ax.set_yticks(np.arange(-.5, len(classes)), minor=True)
+        ax.grid(which='minor', color=GRADE, lw=.5)
+        ax.tick_params(which='minor', length=0)
+    eixos[0][0].set_yticks(range(len(classes)))
+    eixos[0][0].set_yticklabels([f'[{chave_grupo[c]}] {c}' for c in classes], fontsize=7)
+    fig.suptitle(titulo + '\nNúmero = F1 da classe em comum. × = classe do destino que o modelo nunca viu. '
+                 'Em branco = a classe não existe no destino.\nSob cada direção: F1-macro e a conta dos rótulos: '
+                 'em comum + rótulo único das nunca vistas + previstas que não existem no destino.',
+                 x=.01, ha='left', fontsize=9.5)
+    fig.tight_layout()
+    salvar(fig, saida, nome)
+
+
 # ----------------------------------------------------------------------------- principal
 
 def gerar(saida, e1_metricas, e1_hv, e2_metricas, e2_hv, e3, pareto_e3=None):
@@ -483,8 +649,18 @@ def gerar(saida, e1_metricas, e1_hv, e2_metricas, e2_hv, e3, pareto_e3=None):
                            for k in ('f1_macro', 'recall_ataque', 'recall_benigno', 'precisao_ataque',
                                      'f1_macro_binario', 'acuracia_binaria', 'limite')}
         resumo[f'{nome}_cross_medias'] = medias
+        por_classe = classes_cross(pasta)
+        salvar_csv(saida/f'classes_{nome.lower()}_cross.csv', por_classe)
         if nome == 'E2':
             fig_intra(intra, saida)
+            fig_classes_cross(por_classe, saida, '09_e2_cross_classe_por_direcao',
+                              'E2, cross-dataset: F1 de cada classe do destino, por direção',
+                              ['Baseline', 'S2', 'S4'])
+
+    erros = erros_por_classe_e3(testes, prep)
+    salvar_csv(saida/'erros_por_classe_e3.csv', erros)
+    for parte in ('validacao', 'teste'):
+        fig_erro_por_classe_e3(erros, parte, saida)
 
     dist, ind = fig_distribuicao(prep, saida)
     salvar_csv(saida/'distribuicao_classes_e3.csv', dist)

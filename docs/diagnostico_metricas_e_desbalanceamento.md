@@ -106,6 +106,45 @@ mal. No CIC acontece o contrário: a acurácia é baixa (0,472) porque o benigno
 No teste do E3, o classificador "sempre benigno" teria acurácia 0,719, acima da acurácia
 binária do baseline (0,601). A acurácia sozinha não serve para avaliar estes modelos.
 
+**Acurácia balanceada** é a média dos recalls das classes. Ela dá o mesmo peso a
+todas as classes, mas só olha o recall, então não pune alarme falso. No teste do E3, o
+baseline tem acurácia balanceada 0,728 e F1-macro 0,532. A classe `ransomware` mostra
+por quê: com recall 0,947 e precisão 0,014, ela entra com 0,947 na acurácia balanceada
+e com 0,028 no F1-macro. Serve de complemento ao F1-macro, não de substituta.
+
+#### Erro por classe: o objetivo da busca, aberto em 31 partes
+
+O objetivo que o NSGA-II minimiza no E3 é 1 − F1-macro, calculado pelo meu código de
+avaliação na validação. Esse número é a média do erro de cada classe (1 − F1 da
+classe). As figuras `08_e3_erro_por_classe_validacao` e `08_e3_erro_por_classe_teste`
+mostram essa decomposição, com os dois tipos de erro ao lado: 1 − recall (o registro
+da classe que passou) e 1 − precisão (o alarme falso da classe).
+
+| Média das 31 classes | Baseline | S22 | S10 |
+|---|---|---|---|
+| Validação: 1 − F1 (= 1 − F1-macro) | 0,484 | 0,449 | 0,536 |
+| Validação: 1 − recall | 0,255 | 0,259 | 0,316 |
+| Validação: 1 − precisão | 0,507 | 0,467 | 0,552 |
+| Teste: 1 − F1 (= 1 − F1-macro) | 0,468 | 0,467 | 0,537 |
+| Teste: 1 − recall (= 1 − acurácia balanceada) | 0,272 | 0,278 | 0,330 |
+| Teste: 1 − precisão | 0,492 | 0,484 | 0,565 |
+
+O que a decomposição mostra:
+
+- **O erro é principalmente de precisão.** No baseline, o erro de precisão é maior que
+  o de recall em 30 das 31 classes, na validação e no teste. A exceção é `benign`, com
+  erro de recall 0,551 e erro de precisão 0,008 no teste.
+- **Médias iguais escondem perfis diferentes.** No teste, baseline e S22 têm o mesmo
+  erro médio (0,468 e 0,467). A S22 erra menos em `ddos attack-loic-udp` (0,034 contra
+  0,294) e em `fuzzers` (0,457 contra 0,673), e erra mais em `bot` (0,125 contra 0,004),
+  em `reconnaissance` (0,695 contra 0,599) e em `injection` (0,498 contra 0,402).
+- **A validação não avisou do erro em `scanning`.** No baseline, o erro da classe é
+  0,363 na validação e 0,920 no teste.
+- **As classes se dividem em dois blocos.** No teste, o baseline tem 10 classes com
+  erro de 0,900 ou mais e 10 com erro de 0,100 ou menos.
+
+Classe nunca prevista tem precisão 0 por convenção, e portanto erro de precisão 1.
+
 ### 2.3 Divisão por grupos sem estratificação (afeta o E3)
 
 No E3, registros com os mesmos 37 atributos ficam no mesmo grupo e o grupo inteiro vai
@@ -164,6 +203,15 @@ transferência entre datasets do E2 está perto do nível trivial.
 
 No E1 acontece o mesmo: a S1 tem recall de ataque de 0,234 contra 0,564 do baseline, e
 recall do benigno de 0,766 contra 0,361.
+
+A figura `09_e2_cross_classe_por_direcao` mostra a causa, classe por classe. Somando as
+seis direções, o destino tem 70 classes: 10 são em comum com a origem e 60 o modelo
+nunca viu. Das 10 em comum, 6 são `benign`; as outras 4 são `backdoor` e `dos` entre
+UNSW e ToN. `backdoor` tem F1 0,000 nas duas direções, no baseline e na S2. `dos` tem
+0,038 e 0,064 no baseline. Com isso, `benign` responde por 95,6 % da soma dos F1 das
+classes em comum no baseline, 98,7 % na S2 e 87,8 % na S4. O F1-macro cross é, na
+prática, o F1 de `benign` dividido pelo número de rótulos. A única classe de ataque
+com F1 relevante é `dos` em UNSW→ToN na S4 (0,461).
 
 Isso não invalida o que apresentei, mas muda a frase. Eu não posso escrever que a
 seleção de atributos "melhorou a generalização" sem dizer que a melhora veio do

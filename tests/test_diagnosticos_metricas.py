@@ -218,3 +218,46 @@ def test_graficos_de_metricas_no_repositorio(tmp_path):
     assert resumo['e3_teste']['Baseline']['f1_macro'] == pytest.approx(0.532489, abs=1e-6)
     assert resumo['E2_cross_medias']['S2']['recall_ataque'] < resumo['E2_cross_medias']['Baseline']['recall_ataque']
     assert (tmp_path/'05_e2_cross_binario.png').stat().st_size > 0
+    for nome in ['08_e3_erro_por_classe_validacao.png', '08_e3_erro_por_classe_teste.png',
+                 '09_e2_cross_classe_por_direcao.png', 'erros_por_classe_e3.csv', 'classes_e2_cross.csv']:
+        assert (tmp_path/nome).stat().st_size > 0
+
+
+def test_erro_por_classe_decompoe_o_objetivo():
+    raiz = Path(__file__).resolve().parents[1]/'Resultados'
+    if not (raiz/'mlp_conjunto_v1/teste').exists():
+        pytest.skip('resultados gravados ausentes')
+    testes, prep, _ = dm.ler_e3(raiz/'mlp_conjunto_v1')
+    linhas = dm.erros_por_classe_e3(testes, prep)
+    for parte, chave in [('teste', 'medidas'), ('validacao', 'validacao')]:
+        sel = [l for l in linhas if l['particao'] == parte and l['solucao'] == 'Baseline']
+        medidas = testes[0]['medidas']['geral'] if parte == 'teste' else testes[0]['validacao']['validacao']['geral']
+        # A média dos erros por classe é exatamente o 1 - F1-macro.
+        assert np.mean([l['erro'] for l in sel]) == pytest.approx(1 - medidas['f1_macro'])
+        assert len(sel) == 31
+    grupos = {l['classe']: l['datasets'] for l in linhas}
+    assert grupos['benign'] == 'UNSW, ToN e CIC' and grupos['dos'] == 'UNSW e ToN' and grupos['worms'] == 'UNSW'
+
+
+def test_classes_do_cross_fecham_a_conta_dos_rotulos():
+    raiz = Path(__file__).resolve().parents[1]/'Resultados'
+    e2 = sorted((raiz/'tres_datasets_v1/metricas').glob('pareto_*'))
+    if not e2:
+        pytest.skip('resultados gravados ausentes')
+    linhas = dm.classes_cross(e2[0])
+    for sol in ('Baseline', 'S2'):
+        for direcao in {l['direcao'] for l in linhas}:
+            sel = [l for l in linhas if l['solucao'] == sol and l['direcao'] == direcao]
+            comuns = [l for l in sel if l['em_comum']]
+            assert len(comuns) == sel[0]['classes_em_comum']
+            # Soma dos F1 das classes em comum / rótulos = F1-macro gravado para a direção.
+            assert sum(l['f1'] for l in comuns)/sel[0]['rotulos'] == pytest.approx(sel[0]['f1_macro_da_direcao'])
+            assert all(l['f1'] == 0 for l in sel if not l['em_comum'])
+            assert sel[0]['previstas_ausentes_no_destino'] >= 0
+
+
+def test_nomes_e_ordem_dos_grupos():
+    assert dm.nome_do_grupo(['CIC', 'UNSW', 'ToN']) == 'UNSW, ToN e CIC'
+    assert dm.nome_do_grupo(['ToN']) == 'ToN'
+    assert dm.ordem_dos_grupos(['CIC', 'UNSW e ToN', 'UNSW', 'UNSW, ToN e CIC', 'ToN']) == \
+        ['UNSW, ToN e CIC', 'UNSW e ToN', 'UNSW', 'ToN', 'CIC']

@@ -668,7 +668,7 @@ novos, no branch `diagnostico-metricas-2026-11-30`, a partir do commit
 - `src/limiar_por_classe.py`: aplica limiar por classe e correção de prior aos
   modelos salvos, com escolha na validação gravada antes do teste. Testado só
   com dados sintéticos.
-- `tests/test_diagnosticos_metricas.py`: 13 testes; a suíte tem 92 testes.
+- `tests/test_diagnosticos_metricas.py`: 16 testes; a suíte tem 95 testes.
 
 **Limitações que reconheci.** Uma seed. A relação entre os pesos e o falso
 alarme continua sendo hipótese. A leitura binária do cross-dataset vem de
@@ -691,9 +691,33 @@ divisão, calibrar os pesos, refazer a busca com objetivo cross-dataset em níve
 comum). Qualquer novo treino vai para uma pasta nova, sem misturar com
 `mlp_conjunto_v1`.
 
+**Acréscimo no mesmo dia: erro por classe e classe por direção.** Eu
+acrescentei duas figuras ao `diagnostico_metricas.py`.
+
+- *Erro por classe no E3 (figura 08).* O objetivo da busca, 1 − F1-macro, é a
+  média do erro de cada classe (1 − F1). Quem calcula esse número é o meu
+  código de avaliação, na validação; o NSGA-II só o recebe. No baseline, a
+  média é 0,484 na validação e 0,468 no teste. Separando os dois tipos de
+  erro no teste, a média de 1 − recall é 0,272 e a de 1 − precisão é 0,492; o
+  erro de precisão é maior que o de recall em 30 das 31 classes, e a exceção é
+  `benign`. Baseline e S22 têm o mesmo erro médio no teste (0,468 e 0,467) com
+  perfis diferentes: a S22 erra menos em `ddos attack-loic-udp` (0,034 contra
+  0,294) e mais em `bot` (0,125 contra 0,004). O erro de `scanning` no baseline
+  é 0,363 na validação e 0,920 no teste.
+- *Classe por direção no E2 (figura 09).* Somando as seis direções, o destino
+  tem 70 classes: 10 em comum com a origem e 60 que o modelo nunca viu. Das 10
+  em comum, 6 são `benign`. `backdoor` tem F1 0,000 nas duas direções entre
+  UNSW e ToN, no baseline e na S2. `benign` responde por 95,6 % da soma dos F1
+  das classes em comum no baseline e por 98,7 % na S2. O F1-macro cross é, na
+  prática, o F1 de `benign` dividido pelo número de rótulos.
+
+Eu também passei a registrar a acurácia balanceada, que é a média dos recalls
+das classes. Ela não pune alarme falso; por isso fica em 0,728 no teste do
+baseline, acima do F1-macro de 0,532.
+
 **Arquivos que preservo como evidência.**
-`Resultados/diagnosticos/2026-11-30_metricas/` (oito figuras em PNG e PDF,
-oito CSV e `resumo.json`) e
+`Resultados/diagnosticos/2026-11-30_metricas/` (onze figuras em PNG e PDF,
+onze CSV e `resumo.json`) e
 `docs/diagnostico_metricas_e_desbalanceamento.md`.
 
 **Discussão com os orientadores.** Ainda não registrada.
