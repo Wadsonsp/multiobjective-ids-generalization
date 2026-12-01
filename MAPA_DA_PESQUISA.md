@@ -40,6 +40,7 @@ Uma leitura possível do fio condutor, ainda a discutir com os orientadores: no 
 | Regra de decisão sem retreino (limiar por classe, correção de prior) | quanto do falso alarme vem do ponto de operação | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 2; script pronto, sem resultado real |
 | Divisão por grupos estratificada | efeito das partições desiguais (validação diferente do teste) | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 3 |
 | Busca com objetivo cross-dataset em nível de rótulo comum | se a seleção melhora a detecção ou só o reconhecimento do benigno | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 5 |
+| Cross-dataset do E2 refeito em binário, com random undersampling (seed 42, 1 para 1) | efeito do rótulo binário e do balanceamento, sem refazer a busca | diário Entrada 011; `src/cross_binario_undersampling.py`; script pronto, sem resultado real |
 | **E5**: treino em dois datasets e teste no terceiro, em binário | generalização para um dataset nunca visto | diário Entrada 010 |
 | **E6** (candidato): busca com NSGA-III | se direções de referência ajudam com três ou mais objetivos | diário Entrada 010; no seminário aparecia como E4 |
 | Comparação com métodos simples de seleção | se o NSGA-II é necessário | ainda só sugerida; sem documento |

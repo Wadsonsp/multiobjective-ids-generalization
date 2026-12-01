@@ -316,6 +316,12 @@ Sobre a etapa 2, três cuidados:
    exploratória, e assim deve ser descrita. O padrão de falso alarme, porém, já aparecia
    na validação da geração 73 (Entrada 006).
 
+**Atualização de 01/12/2026.** Os orientadores indicaram random undersampling, com
+uma seed, como técnica de balanceamento. Ele passa a ser a primeira técnica a testar,
+antes da calibração dos pesos e do SMOTE. A primeira aplicação é refazer o cross-dataset
+do E2 em binário, com undersampling de 1 para 1 no treino, nas máscaras já escolhidas
+(`src/cross_binario_undersampling.py`, Entrada 011 do diário). Ainda sem resultado real.
+
 ## 8. Como executar
 
 ```bash

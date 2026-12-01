@@ -835,7 +835,114 @@ depois E4: o E5 sustenta o critério de generalização.
 Enquanto isso, executar os dois scripts de diagnóstico da Entrada 009, que
 não treinam nada.
 
-**Discussão com os orientadores.** Ainda não registrada.
+**Discussão com os orientadores.** Em 01/12/2026 recebi a orientação de usar
+random undersampling, com uma seed; está na Entrada 011. Os demais pontos
+desta proposta continuam sem resposta registrada.
+
+## Entrada 011 — 01/12/2026: orientação de usar random undersampling, com uma seed
+
+**Data do evento.** 01/12/2026, conversa com os orientadores.
+
+**Orientação que recebi.**
+
+1. Usar random undersampling para tratar o desbalanceamento.
+2. Fazer com uma seed, para ficar reproduzível.
+
+Nesta entrada eu registro só esses dois pontos. Os demais pontos da proposta
+da Entrada 010 continuam sem resposta registrada.
+
+**Prazo.** Preciso mostrar um resultado até sexta-feira, 04/12/2026, às 09:20.
+O objetivo é tratar o balanceamento das classes entre os datasets e gerar os
+gráficos de novo.
+
+**Pergunta que investiguei.** Dá para atender à orientação sem treinar de
+novo? Não. O random undersampling muda o conjunto de treino, então o modelo
+precisa ser treinado nele. O que dá é manter o treino barato: só a árvore,
+nas máscaras que o E2 já escolheu, sem refazer a busca.
+
+**Decisão que tomei.**
+
+- *Entrega principal:* refazer o cross-dataset do E2 em binário (benigno
+  contra ataque), com random undersampling no treino, nas cinco máscaras do
+  E2 (baseline e S1 a S4) e nas seis direções.
+- *Complemento:* a regra de decisão sem retreino nos modelos do E3
+  (`src/limiar_por_classe.py`, Entrada 009).
+- *Seed 42* para o sorteio do undersampling e para a árvore, como em E1, E2 e
+  E3.
+- *Proporção de 1 para 1:* a classe maior do treino é reduzida até igualar a
+  menor.
+
+**Protocolo.**
+
+1. O undersampling atinge só o treino. O teste é o dataset de destino
+   inteiro, com a distribuição natural.
+2. Um sorteio por dataset de treino, sem reposição, igual para todas as
+   máscaras. Eu gravo as contagens antes e depois e o SHA-256 dos índices
+   sorteados.
+3. A classe reduzida é a maior de cada dataset. No UNSW e no CIC é o benigno;
+   no ToN é o ataque.
+4. Com undersampling eu não uso pesos de classe, para não compensar duas
+   vezes.
+5. Árvore de profundidade 8, como no E2, treinada em três condições para a
+   comparação: pesos balanceados sem amostragem, sem pesos e sem amostragem,
+   e undersampling de 1 para 1.
+6. A leitura binária do E2 já gravado entra nos gráficos como referência.
+7. Saídas em pasta nova (`Resultados/diagnosticos/cross_binario_undersampling`);
+   as pastas do E2 não são alteradas.
+
+**Ordem do balanceamento, atualizada.** Binário como nível principal da
+generalização; random undersampling com seed fixa como primeira técnica;
+pesos atuais e "sem pesos" como referências; SMOTE como alternativa posterior.
+
+**Alternativas que considerei.**
+
+- *Só a regra de decisão sem retreino.* Muda o ponto de operação, mas não é
+  undersampling. Fica como complemento.
+- *Refazer a busca do NSGA-II ou retreinar a MLP com undersampling.* Não cabe
+  no prazo.
+- *Várias seeds.* Fica para depois; a orientação foi usar uma.
+- *Proporção intermediária.* Fica como segunda rodada, se a de 1 para 1
+  derrubar o recall do benigno.
+
+**Configuração, experimento e commit que utilizei.** Script novo
+`src/cross_binario_undersampling.py`, com 8 testes em
+`tests/test_cross_binario_undersampling.py`; a suíte tem 103 testes. O script
+foi testado com dados sintéticos e com Parquets sintéticos no formato NF-v2.
+Ele ainda não foi executado nos dados reais.
+
+```bash
+# ensaio rápido, para conferir que roda e medir o tempo
+python src/cross_binario_undersampling.py --linhas 500000 --condicoes "undersampling 1:1"
+
+# entrega principal: três condições, cinco máscaras, seis direções
+python src/cross_binario_undersampling.py
+
+# opcional: também a validação cruzada dentro de cada dataset
+python src/cross_binario_undersampling.py --intra
+
+# complemento, sem treino (Entrada 009)
+python src/limiar_por_classe.py --solucoes Baseline S22 S10
+```
+
+**Limitações que reconheci.** As máscaras foram escolhidas pela busca com o
+objetivo antigo, que premiava reconhecer benigno; aqui eu meço o efeito do
+rótulo binário e do undersampling nessas máscaras, não uma busca nova. Por
+isso não há HV (hipervolume) novo. É uma seed. A árvore passa a ser treinada
+em binário, e não com todas as classes, como no E2; por isso eu incluo as
+condições com e sem pesos, para separar o efeito do rótulo do efeito do
+undersampling. Um modelo treinado com classes igualadas e testado na
+distribuição natural pode dar mais alarmes falsos. Eu não sei se os números
+vão melhorar: hoje, em binário, o baseline do E2 (0,356) está abaixo de
+responder sempre "benigno" (0,391).
+
+**Próximo passo.** Executar os comandos acima, gerar os gráficos e registrar
+os resultados em nova entrada.
+
+**Arquivos que preservo como evidência.** Ainda nenhum resultado; o script e
+os testes estão no branch `diagnostico-metricas-2026-11-30`.
+
+**Discussão com os orientadores.** A orientação de 01/12/2026 está registrada
+no início desta entrada.
 
 ## Como vou acrescentar minhas próximas entradas
 
