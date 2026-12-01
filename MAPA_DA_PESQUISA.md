@@ -34,15 +34,14 @@ Uma leitura possível do fio condutor, ainda a discutir com os orientadores: no 
 | Proposta | O que isolaria | Onde está descrita |
 |---|---|---|
 | Estudo de seeds do modelo (E3) | variação do F1 causada só pelo treino | [proposta_estudo_seeds.md](docs/proposta_estudo_seeds.md), diário Entrada 007 |
-| **E4**: árvore com treino conjunto, divisão 70/15/15 estratificada | efeito do classificador contra efeito do protocolo; árvore contra MLP | diário Entrada 010 |
-| **E5**: MLP com treino conjunto, na mesma divisão do E4 | desempenho e custo com a divisão corrigida | diário Entrada 010 |
+| **E4**: árvore com treino conjunto, nas mesmas partições do E3 | efeito do classificador (árvore contra MLP) no mesmo protocolo | diário Entrada 010 |
 | Outro esquema de pesos de classe | causa dos falsos alarmes (TNR baixo) | diário Entradas 006 e 009; [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 4 |
 | Rótulos em conflito entre registros idênticos (E3) | quanto do falso alarme nenhum classificador evita | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 1; script pronto, sem resultado real |
 | Regra de decisão sem retreino (limiar por classe, correção de prior) | quanto do falso alarme vem do ponto de operação | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 2; script pronto, sem resultado real |
 | Divisão por grupos estratificada | efeito das partições desiguais (validação diferente do teste) | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 3 |
 | Busca com objetivo cross-dataset em nível de rótulo comum | se a seleção melhora a detecção ou só o reconhecimento do benigno | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 5 |
-| **E6**: treino em dois datasets e teste no terceiro, em binário | generalização para um dataset nunca visto | diário Entrada 010 |
-| **E7** (candidato): busca com NSGA-III | se direções de referência ajudam com três ou mais objetivos | diário Entrada 010; no seminário aparecia como E4 |
+| **E5**: treino em dois datasets e teste no terceiro, em binário | generalização para um dataset nunca visto | diário Entrada 010 |
+| **E6** (candidato): busca com NSGA-III | se direções de referência ajudam com três ou mais objetivos | diário Entrada 010; no seminário aparecia como E4 |
 | Comparação com métodos simples de seleção | se o NSGA-II é necessário | ainda só sugerida; sem documento |
 
 ## Onde encontrar cada tipo de coisa

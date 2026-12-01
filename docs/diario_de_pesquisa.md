@@ -722,7 +722,7 @@ onze CSV e `resumo.json`) e
 
 **Discussão com os orientadores.** Ainda não registrada.
 
-## Entrada 010 — 30/11/2026: proposta de redesenho dos experimentos (E4 a E7)
+## Entrada 010 — 30/11/2026: proposta de redesenho dos experimentos (E4 a E6)
 
 **Data do evento.** 30/11/2026, depois do diagnóstico da Entrada 009.
 
@@ -732,20 +732,25 @@ critérios da dissertação (desempenho preditivo, generalização cross-dataset
 custo computacional).
 
 **Proposta que ainda não adotei.** Eu mantenho E1, E2 e E3 como estudo
-preliminar, com os identificadores que já têm, e proponho três experimentos
-novos. Nenhum foi executado. A proposta depende da conversa com os
+preliminar, com os identificadores que já têm, e proponho os experimentos
+abaixo. Nenhum foi executado. A proposta depende da conversa com os
 orientadores.
 
 | Experimento | Classificador e treino | Rótulo principal | Critérios que cobre |
 |---|---|---|---|
-| E4 | Árvore de decisão, treino conjunto nos três datasets, divisão 70/15/15 estratificada | 31 classes, com leitura binária ao lado | desempenho e custo |
-| E5 | MLP, treino conjunto, com a mesma divisão do E4 | 31 classes, com leitura binária ao lado | desempenho e custo |
-| E6 | Treino em dois datasets e teste no terceiro, nas três combinações | binário (benigno contra ataque) | generalização |
-| E7 (candidato) | Busca com NSGA-III | a definir | a definir |
+| E4 | Árvore de decisão, treino conjunto nos três datasets, nas mesmas partições do E3 | 31 classes, com leitura binária ao lado | desempenho e custo |
+| E5 | Treino em dois datasets e teste no terceiro, nas três combinações | binário (benigno contra ataque) | generalização |
+| E6 (candidato) | Busca com NSGA-III | a definir | a definir |
 
-**Renumeração.** No seminário eu chamava de E4 a busca com NSGA-III e quatro
-funções objetivo. Esse experimento passa a ser o E7, como candidato. A partir
-desta entrada, E4 é a árvore com treino conjunto.
+**Numeração.** No seminário eu chamava de E4 a busca com NSGA-III e quatro
+funções objetivo. Esse experimento passa a ser o E6, como candidato. A partir
+desta entrada, E4 é a árvore com treino conjunto e E5 é o experimento de
+generalização.
+
+**Por que não há um experimento novo com a MLP.** A MLP com treino conjunto
+já existe: é o E3. Para comparar árvore e MLP, as duas precisam das mesmas
+partições. Por isso o E4 usa as partições do E3, que já estão preparadas em
+`Resultados/mlp_conjunto_v1/dados`.
 
 **O que E1, E2 e E3 mostraram, e que eu levo como estudo preliminar.**
 
@@ -761,36 +766,37 @@ desta entrada, E4 é a árvore com treino conjunto.
   para 0,146 no E2. Isso é limitação da busca, e não a causa do problema das
   métricas; a árvore é treinada por inteiro em cada avaliação.
 
-**Protocolo que proponho para E4, E5 e E6.**
+**Protocolo que proponho.**
 
-1. Divisão 70/15/15 estratificada por classe e por dataset, mantendo os
-   registros idênticos na mesma partição. Como o grupo vai inteiro para uma
-   partição, eu registro as proporções obtidas.
-2. A mesma divisão para a árvore, para a MLP e para todas as seeds. A seed
-   varia a busca e a inicialização do classificador, não as partições.
-3. Teste usado uma única vez, depois de as escolhas estarem gravadas.
-4. No E6, a busca só olha os dois datasets de treino. O terceiro entra uma
+1. *E4:* as mesmas partições do E3 (treino, validação e teste), para que a
+   diferença entre árvore e MLP venha do classificador e não dos dados.
+2. *E5:* a busca só olha os dois datasets de treino. O terceiro entra uma
    vez, no fim.
+3. A seed varia a busca e a inicialização do classificador, não as partições.
+4. Teste usado uma única vez, depois de as escolhas estarem gravadas.
 5. F1-macro sempre acompanhado de recall de ataque, recall do benigno,
    precisão de ataque e da referência trivial (responder sempre "benigno").
 
 **Nível de rótulo e balanceamento, na ordem em que pretendo tratar.**
 
-1. *Binário* como nível principal da generalização (E6), por ser o único
+1. *Binário* como nível principal da generalização (E5), por ser o único
    comum às seis direções. Ele vale no cross-dataset e no intra-dataset. Não
    melhora o resultado; torna a comparação válida.
-2. *Divisão estratificada*, antes de qualquer técnica de balanceamento.
-3. *Pesos calibrados* (sem pesos, intermediário, atual), porque o problema de
+2. *Pesos calibrados* (sem pesos, intermediário, atual), porque o problema de
    hoje é excesso de peso nas classes raras.
-4. *SMOTE* como mais uma alternativa nessa comparação, só no treino e só para
+3. *SMOTE* como mais uma alternativa nessa comparação, só no treino e só para
    classes que existem naquele treino.
 
 **Alternativas que considerei.**
 
 - *Substituir E1 e E2 pela árvore com treino conjunto e renumerar os
-  experimentos.* Descartei. Treino conjunto não mede generalização, porque o
-  teste tem registros dos mesmos datasets do treino; e renumerar quebraria a
-  correspondência com as pastas, com este diário e com o seminário.
+  experimentos já feitos.* Descartei. Treino conjunto não mede generalização,
+  porque o teste tem registros dos mesmos datasets do treino; e renumerar o
+  que já foi feito quebraria a correspondência com as pastas, com este diário
+  e com o seminário.
+- *Fazer o E4 em uma divisão 70/15/15 estratificada.* Corrigiria as partições
+  desiguais do E3, mas exigiria refazer a MLP para a comparação valer. Pelo
+  prazo, prefiro as partições do E3 e declaro a limitação.
 - *Usar SMOTE para inserir em um dataset as classes que só existem em outro.*
   Descartei. O SMOTE interpola entre registros reais da mesma classe e não
   cria classe ausente. Copiar registros do dataset de destino para o treino
@@ -799,28 +805,30 @@ desta entrada, E4 é a árvore com treino conjunto.
   Wilcoxon pareado é 0,125. Com seis seeds ele chega a 0,031. Com quatro eu
   só posso mostrar média e variação.
 - *Voltar à pergunta de qual classificador acerta mais.* Passa a ser possível
-  com E4 e E5, porque árvore e MLP usam as mesmas partições, a mesma métrica
-  e as mesmas seeds. Hoje não é, porque os protocolos são diferentes.
+  com o E4 e o E3, porque árvore e MLP usam as mesmas partições e a mesma
+  métrica. Hoje não é, porque os protocolos são diferentes.
 
 **Justificativa e evidências que consultei.** Entrada 009 e
 [diagnostico_metricas_e_desbalanceamento.md](diagnostico_metricas_e_desbalanceamento.md);
 `src/config.yaml` e `src/config_tres_datasets.yaml` (população, gerações e
 seed do E1 e do E2); históricos de HV dos dois experimentos.
 
-**Limitações que reconheci.** Eu não medi quanto custa treinar a árvore no
-conjunto de 24.500.089 registros; antes de fixar 100 gerações e seis seeds,
-preciso cronometrar uma avaliação. Com a defesa prevista para 11/02/2027,
-talvez não caibam os três experimentos completos. Minha ordem de prioridade
-é E6, depois E4, depois E5: o E6 sustenta o critério de generalização e usa
-a árvore, que é mais barata.
+**Limitações que reconheci.** O E4 herda as partições desiguais do E3 (por
+exemplo, `ftp-bruteforce` com 1 registro na validação); a limitação vale
+igualmente para a árvore e para a MLP. Eu não medi quanto custa treinar a
+árvore no conjunto de 24.500.089 registros; antes de fixar 100 gerações e
+seis seeds, preciso cronometrar uma avaliação. O E3 tem uma seed; se o E4
+tiver várias, a comparação com a MLP continua limitada pela seed única dela.
+A defesa está prevista para 11/02/2027. Minha ordem de prioridade é E5,
+depois E4: o E5 sustenta o critério de generalização.
 
 **Decisões que vou pedir aos orientadores.**
 
 1. Binário como nível principal da generalização.
-2. E1, E2 e E3 como estudo preliminar, com E4, E5 e E6 como experimentos
+2. E1, E2 e E3 como estudo preliminar, com E4 e E5 como experimentos
    principais.
-3. Prioridade entre E4, E5 e E6 e número de seeds, dado o prazo.
-4. Onde entra o NSGA-III (E7): como variação da busca dentro de E4 e E6, com
+3. Prioridade entre E4 e E5 e número de seeds, dado o prazo.
+4. Onde entra o NSGA-III (E6): como variação da busca dentro de E4 e E5, com
    o NSGA-II de controle, ou como experimento separado.
 
 **Próximo passo.** Enviar o resumo aos orientadores e marcar a conversa.
