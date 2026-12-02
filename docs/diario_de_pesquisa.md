@@ -561,6 +561,527 @@ retomada com caminhos novos.
 Antes do E0, entre maio e agosto de 2026, houve uma fase de desenvolvimento do
 pipeline cujos resultados não foram preservados no projeto.
 
+## Entrada 009 — 30/11/2026: por que as métricas parecem estranhas e o que proponho medir
+
+**Data do evento.** Apresentei o seminário em 26/11/2026. Fiz esta revisão em
+30/11/2026.
+
+**Pergunta que investiguei.** Por que o F1-macro está baixo, por que a acurácia
+às vezes parece alta, e se o desbalanceamento de classes explica as duas
+coisas. Eu também queria saber se Focal Loss, Weighted Cross-Entropy ou SMOTE
+resolveriam, e para onde vão os falsos alarmes do tráfego benigno no E3.
+
+**Proposta que ainda não adotei.** Eu não mudei nenhum experimento. Recalculei
+métricas adicionais a partir das matrizes de confusão já gravadas e escrevi
+três scripts de diagnóstico. O relato completo, com as tabelas, está em
+[diagnostico_metricas_e_desbalanceamento.md](diagnostico_metricas_e_desbalanceamento.md).
+Proponho, sem ter executado, medir os rótulos em conflito entre registros
+idênticos e testar uma regra de decisão sem retreino.
+
+**Como o desbalanceamento é tratado hoje.** A árvore do E1 e do E2 usa
+`class_weight="balanced"`. A MLP do E3 usa peso por exemplo igual a
+`n / (31 × contagem)`, que é a Weighted Cross-Entropy com peso inverso à
+frequência. Não há reamostragem nem Focal Loss. Ou seja, a alternativa
+"Weighted Cross-Entropy" já é a que está em uso.
+
+**Resultado que observei.** O que eu chamava de desbalanceamento são três
+problemas diferentes.
+
+1. *Rótulos diferentes entre os datasets (E1 e E2, cross-dataset).* Só
+   `benign` existe nos três datasets. O F1-macro cross é a soma dos F1 das
+   classes em comum dividida pelo número de rótulos que aparecem, que vai de
+   10 a 14 no baseline e na S2. Mesmo com F1 igual a 1 em todas as classes em
+   comum, a média dos limites seria 0,152 no baseline e 0,156 na S2. O valor
+   baixo (0,035 e 0,058) vem em boa parte de a métrica cobrar classes que o
+   modelo nunca viu. Isso não se resolve com pesos, perda ou reamostragem.
+2. *Compensação em excesso (E3).* No teste, o baseline detecta 0,991 dos
+   ataques como algum ataque, mas só reconhece 0,449 do benigno; a precisão de
+   ataque é 0,413. Dos 3.747.858 registros benignos do teste, 2.063.566 viram
+   alarme: 1.237.352 (60,0 %) como `infilteration` e 551.900 (26,7 %) como
+   `scanning`. Sem esses dois desvios o recall do benigno seria 0,927. Por
+   dataset, o recall do benigno é 0,777 no UNSW, 0,120 no ToN e 0,507 no CIC.
+   A S22 repete o padrão (0,990; 0,463; 0,418).
+3. *Divisão por grupos sem estratificação (E3).* O grupo de registros
+   idênticos vai inteiro para uma partição. `ftp-bruteforce` ficou com 12.086
+   registros no treino, 1 na validação e 13.846 no teste; `bot`, com 6.762,
+   132.631 e 3.704; o benigno do ToN, com 2.616.128, 244.509 e 740.557
+   (72,6 %, 6,8 % e 20,6 %, contra os 70/15/15 planejados).
+
+**O que eu não tinha visto antes.**
+
+- *No E2, a S2 ganha F1-macro cross e detecta menos ataques.* Na leitura
+  binária, a S2 tem recall de ataque médio de 0,205 contra 0,698 do baseline,
+  e fica abaixo dele nas seis direções. O recall do benigno sobe de 0,281 para
+  0,609, também nas seis. O ganho de F1-macro cross (de 0,035 para 0,058) vem
+  de acertar mais a classe `benign`, que é quase a única em comum. O mesmo
+  ocorre com a S1 do E1 (0,234 contra 0,564). Um classificador que respondesse
+  sempre "benigno" teria F1-macro binário médio de 0,391 nas seis direções do
+  E2; o baseline tem 0,356, a S2 tem 0,396 e a S4 tem 0,422.
+- *Validação e teste do E3 não mostram o mesmo falso alarme.* Na validação, o
+  benigno do ToN vai para `scanning` em 12,3 % dos casos; no teste, em 74,1 %.
+  Na validação conjunta do baseline, `infilteration` responde por 78,7 % dos
+  falsos alarmes e `scanning` não está entre os quatro maiores destinos.
+- *A acurácia engana nos dois sentidos.* Na validação intra-dataset do E2, o
+  UNSW tem acurácia 0,976 com F1-macro 0,473, porque 96,2 % do dataset é
+  benigno. O CIC tem acurácia 0,472 com F1-macro 0,620, porque o benigno, que é
+  88,0 % do dataset, tem recall de 0,404. No teste do E3, responder sempre
+  "benigno" daria acurácia 0,719, acima da acurácia binária do baseline (0,601).
+- *Agrupar em categorias-pai baixa o F1-macro do E3.* Com as 20 categorias-pai
+  de Sarhan, Layeghy e Portmann, os mesmos modelos têm F1-macro de 0,451
+  (baseline), 0,455 (S22) e 0,363 (S10), contra 0,532, 0,533 e 0,463 com 31
+  classes. Várias classes fáceis do CIC viram uma só.
+
+**Alternativas que considerei.**
+
+- *Weighted Cross-Entropy:* já em uso. O que falta é calibrar o peso (sem
+  pesos, raiz do inverso, número efetivo de amostras, atual).
+- *Focal Loss:* o `MLPClassifier` do scikit-learn não aceita perda própria;
+  exigiria migrar a MLP para PyTorch. Fica para depois da calibração dos pesos.
+- *SMOTE (imbalanced-learn):* não adoto como primeira opção. O modelo já
+  favorece as classes raras; igualar as classes exigiria centenas de milhões
+  de registros sintéticos; atributos que são códigos ou contagens não se
+  interpolam bem (o `SMOTENC` exige declarar os categóricos); `worms` tem 130
+  exemplos; e o SMOTE não mexe na diferença de rótulos entre datasets.
+- *Nível de rótulo:* 31 classes para o desempenho no treino conjunto; binário
+  como nível principal da generalização cross-dataset, por ser o único comum
+  a todos os datasets; categorias-pai como leitura complementar. Eu escolho o
+  nível pela validade da comparação, não pelo tamanho do número.
+
+**Justificativa e evidências que consultei.** Matrizes de confusão de
+`Resultados/metricas/pareto_20260907_000921_decision_tree/` (E1),
+`Resultados/tres_datasets_v1/metricas/` (E2) e
+`Resultados/mlp_conjunto_v1/teste/` (E3); contagens de
+`Resultados/mlp_conjunto_v1/preparacao_resumo.json`; históricos de HV
+(hipervolume) dos três experimentos. A hipótese dos pesos já estava na
+Entrada 006; aqui eu acrescento para quais classes o benigno é desviado e a
+diferença entre validação e teste.
+
+**Configuração, experimento e commit que utilizei.** Nenhum treino. Scripts
+novos, no branch `diagnostico-metricas-2026-11-30`, a partir do commit
+`c82d273`:
+
+- `src/diagnostico_metricas.py`: executado; gera as tabelas e as figuras de
+  `Resultados/diagnosticos/2026-11-30_metricas/`.
+- `src/diagnostico_conflitos_rotulos.py`: conta os grupos de registros
+  idênticos com mais de um rótulo e quanto do benigno é idêntico a cada classe
+  de ataque. Testado só com dados sintéticos.
+- `src/limiar_por_classe.py`: aplica limiar por classe e correção de prior aos
+  modelos salvos, com escolha na validação gravada antes do teste. Testado só
+  com dados sintéticos.
+- `tests/test_diagnosticos_metricas.py`: 16 testes; a suíte tem 95 testes.
+
+**Limitações que reconheci.** Uma seed. A relação entre os pesos e o falso
+alarme continua sendo hipótese. A leitura binária do cross-dataset vem de
+modelos treinados com todas as classes, não de classificadores binários. Os
+dois scripts que dependem dos dados preparados e dos modelos do E3 ainda não
+têm resultado real. A ideia da regra de decisão surgiu depois de eu ter visto
+a matriz de confusão do teste; é análise exploratória. Limiar e correção de
+prior mudam o ponto de operação, não o dataset nem o modelo. Eu não encontrei
+fonte que descreva a classe `infilteration` como problemática e não afirmo isso.
+
+**Correção de interpretação.** No seminário eu apresentei o ganho de F1-macro
+cross da S2 como melhora de generalização. A frase correta é: a S2 melhora o
+F1-macro cross porque reconhece mais tráfego benigno, e detecta menos ataques
+que o baseline nas seis direções.
+
+**Próximo passo.** Executar `diagnostico_conflitos_rotulos.py` e
+`limiar_por_classe.py` na máquina onde estão os dados e os modelos; levar aos
+orientadores a escolha do nível de rótulo e a ordem das etapas (estratificar a
+divisão, calibrar os pesos, refazer a busca com objetivo cross-dataset em nível
+comum). Qualquer novo treino vai para uma pasta nova, sem misturar com
+`mlp_conjunto_v1`.
+
+**Acréscimo no mesmo dia: erro por classe e classe por direção.** Eu
+acrescentei duas figuras ao `diagnostico_metricas.py`.
+
+- *Erro por classe no E3 (figura 08).* O objetivo da busca, 1 − F1-macro, é a
+  média do erro de cada classe (1 − F1). Quem calcula esse número é o meu
+  código de avaliação, na validação; o NSGA-II só o recebe. No baseline, a
+  média é 0,484 na validação e 0,468 no teste. Separando os dois tipos de
+  erro no teste, a média de 1 − recall é 0,272 e a de 1 − precisão é 0,492; o
+  erro de precisão é maior que o de recall em 30 das 31 classes, e a exceção é
+  `benign`. Baseline e S22 têm o mesmo erro médio no teste (0,468 e 0,467) com
+  perfis diferentes: a S22 erra menos em `ddos attack-loic-udp` (0,034 contra
+  0,294) e mais em `bot` (0,125 contra 0,004). O erro de `scanning` no baseline
+  é 0,363 na validação e 0,920 no teste.
+- *Classe por direção no E2 (figura 09).* Somando as seis direções, o destino
+  tem 70 classes: 10 em comum com a origem e 60 que o modelo nunca viu. Das 10
+  em comum, 6 são `benign`. `backdoor` tem F1 0,000 nas duas direções entre
+  UNSW e ToN, no baseline e na S2. `benign` responde por 95,6 % da soma dos F1
+  das classes em comum no baseline e por 98,7 % na S2. O F1-macro cross é, na
+  prática, o F1 de `benign` dividido pelo número de rótulos.
+
+Eu também passei a registrar a acurácia balanceada, que é a média dos recalls
+das classes. Ela não pune alarme falso; por isso fica em 0,728 no teste do
+baseline, acima do F1-macro de 0,532.
+
+**Arquivos que preservo como evidência.**
+`Resultados/diagnosticos/2026-11-30_metricas/` (onze figuras em PNG e PDF,
+onze CSV e `resumo.json`) e
+`docs/diagnostico_metricas_e_desbalanceamento.md`.
+
+**Discussão com os orientadores.** Ainda não registrada.
+
+## Entrada 010 — 30/11/2026: proposta de redesenho dos experimentos (E4 a E6)
+
+**Data do evento.** 30/11/2026, depois do diagnóstico da Entrada 009.
+
+**Pergunta que investiguei.** Como seguir depois do diagnóstico das métricas:
+o que fazer com E1, E2 e E3 e quais experimentos novos respondem aos três
+critérios da dissertação (desempenho preditivo, generalização cross-dataset e
+custo computacional).
+
+**Proposta que ainda não adotei.** Eu mantenho E1, E2 e E3 como estudo
+preliminar, com os identificadores que já têm, e proponho os experimentos
+abaixo. Nenhum foi executado. A proposta depende da conversa com os
+orientadores.
+
+| Experimento | Classificador e treino | Rótulo principal | Critérios que cobre |
+|---|---|---|---|
+| E4 | Árvore de decisão, treino conjunto nos três datasets, nas mesmas partições do E3 | 31 classes, com leitura binária ao lado | desempenho e custo |
+| E5 | Treino em dois datasets e teste no terceiro, nas três combinações | binário (benigno contra ataque) | generalização |
+| E6 (candidato) | Busca com NSGA-III | a definir | a definir |
+
+**Numeração.** No seminário eu chamava de E4 a busca com NSGA-III e quatro
+funções objetivo. Esse experimento passa a ser o E6, como candidato. A partir
+desta entrada, E4 é a árvore com treino conjunto e E5 é o experimento de
+generalização.
+
+**Por que não há um experimento novo com a MLP.** A MLP com treino conjunto
+já existe: é o E3. Para comparar árvore e MLP, as duas precisam das mesmas
+partições. Por isso o E4 usa as partições do E3, que já estão preparadas em
+`Resultados/mlp_conjunto_v1/dados`.
+
+**O que E1, E2 e E3 mostraram, e que eu levo como estudo preliminar.**
+
+- *E1 e E2 (árvore, cross-dataset).* A busca funciona e reduz atributos. Não
+  se sustenta dizer que a seleção melhorou a generalização: a S2 do E2 sobe o
+  F1-macro cross de 0,035 para 0,058 detectando menos ataques (recall de
+  ataque de 0,205 contra 0,698 do baseline).
+- *E3 (MLP, treino conjunto).* A S22 iguala o baseline com 21 dos 37 atributos
+  (0,533 contra 0,532). Os dois reconhecem só cerca de metade do tráfego
+  benigno (0,463 e 0,449).
+- *A busca do E1 e do E2 foi curta.* População de 24, 15 gerações e seed 42.
+  O HV (hipervolume) ainda subia no fim: de 0,167 para 0,170 no E1 e de 0,142
+  para 0,146 no E2. Isso é limitação da busca, e não a causa do problema das
+  métricas; a árvore é treinada por inteiro em cada avaliação.
+
+**Protocolo que proponho.**
+
+1. *E4:* as mesmas partições do E3 (treino, validação e teste), para que a
+   diferença entre árvore e MLP venha do classificador e não dos dados.
+2. *E5:* a busca só olha os dois datasets de treino. O terceiro entra uma
+   vez, no fim.
+3. A seed varia a busca e a inicialização do classificador, não as partições.
+4. Teste usado uma única vez, depois de as escolhas estarem gravadas.
+5. F1-macro sempre acompanhado de recall de ataque, recall do benigno,
+   precisão de ataque e da referência trivial (responder sempre "benigno").
+
+**Nível de rótulo e balanceamento, na ordem em que pretendo tratar.**
+
+1. *Binário* como nível principal da generalização (E5), por ser o único
+   comum às seis direções. Ele vale no cross-dataset e no intra-dataset. Não
+   melhora o resultado; torna a comparação válida.
+2. *Pesos calibrados* (sem pesos, intermediário, atual), porque o problema de
+   hoje é excesso de peso nas classes raras.
+3. *SMOTE* como mais uma alternativa nessa comparação, só no treino e só para
+   classes que existem naquele treino.
+
+**Alternativas que considerei.**
+
+- *Substituir E1 e E2 pela árvore com treino conjunto e renumerar os
+  experimentos já feitos.* Descartei. Treino conjunto não mede generalização,
+  porque o teste tem registros dos mesmos datasets do treino; e renumerar o
+  que já foi feito quebraria a correspondência com as pastas, com este diário
+  e com o seminário.
+- *Fazer o E4 em uma divisão 70/15/15 estratificada.* Corrigiria as partições
+  desiguais do E3, mas exigiria refazer a MLP para a comparação valer. Pelo
+  prazo, prefiro as partições do E3 e declaro a limitação.
+- *Usar SMOTE para inserir em um dataset as classes que só existem em outro.*
+  Descartei. O SMOTE interpola entre registros reais da mesma classe e não
+  cria classe ausente. Copiar registros do dataset de destino para o treino
+  seria vazamento e deixaria de ser cross-dataset.
+- *Quatro seeds.* Com quatro pares, o menor valor-p possível no teste de
+  Wilcoxon pareado é 0,125. Com seis seeds ele chega a 0,031. Com quatro eu
+  só posso mostrar média e variação.
+- *Voltar à pergunta de qual classificador acerta mais.* Passa a ser possível
+  com o E4 e o E3, porque árvore e MLP usam as mesmas partições e a mesma
+  métrica. Hoje não é, porque os protocolos são diferentes.
+
+**Justificativa e evidências que consultei.** Entrada 009 e
+[diagnostico_metricas_e_desbalanceamento.md](diagnostico_metricas_e_desbalanceamento.md);
+`src/config.yaml` e `src/config_tres_datasets.yaml` (população, gerações e
+seed do E1 e do E2); históricos de HV dos dois experimentos.
+
+**Limitações que reconheci.** O E4 herda as partições desiguais do E3 (por
+exemplo, `ftp-bruteforce` com 1 registro na validação); a limitação vale
+igualmente para a árvore e para a MLP. Eu não medi quanto custa treinar a
+árvore no conjunto de 24.500.089 registros; antes de fixar 100 gerações e
+seis seeds, preciso cronometrar uma avaliação. O E3 tem uma seed; se o E4
+tiver várias, a comparação com a MLP continua limitada pela seed única dela.
+A defesa está prevista para 11/02/2027. Minha ordem de prioridade é E5,
+depois E4: o E5 sustenta o critério de generalização.
+
+**Decisões que vou pedir aos orientadores.**
+
+1. Binário como nível principal da generalização.
+2. E1, E2 e E3 como estudo preliminar, com E4 e E5 como experimentos
+   principais.
+3. Prioridade entre E4 e E5 e número de seeds, dado o prazo.
+4. Onde entra o NSGA-III (E6): como variação da busca dentro de E4 e E5, com
+   o NSGA-II de controle, ou como experimento separado.
+
+**Próximo passo.** Enviar o resumo aos orientadores e marcar a conversa.
+Enquanto isso, executar os dois scripts de diagnóstico da Entrada 009, que
+não treinam nada.
+
+**Discussão com os orientadores.** Em 01/12/2026 recebi a orientação de usar
+random undersampling, com uma seed; está na Entrada 011. Os demais pontos
+desta proposta continuam sem resposta registrada.
+
+## Entrada 011 — 01/12/2026: orientação de usar random undersampling, com uma seed
+
+**Data do evento.** 01/12/2026, conversa com os orientadores.
+
+**Orientação que recebi.**
+
+1. Usar random undersampling para tratar o desbalanceamento.
+2. Fazer com uma seed, para ficar reproduzível.
+
+Nesta entrada eu registro só esses dois pontos. Os demais pontos da proposta
+da Entrada 010 continuam sem resposta registrada.
+
+**Prazo.** Preciso mostrar um resultado até sexta-feira, 04/12/2026, às 09:20.
+O objetivo é tratar o balanceamento das classes entre os datasets e gerar os
+gráficos de novo.
+
+**Pergunta que investiguei.** Dá para atender à orientação sem treinar de
+novo? Não. O random undersampling muda o conjunto de treino, então o modelo
+precisa ser treinado nele. O que dá é manter o treino barato: só a árvore,
+nas máscaras que o E2 já escolheu, sem refazer a busca.
+
+**Decisão que tomei.**
+
+- *Entrega principal:* refazer o cross-dataset do E2 em binário (benigno
+  contra ataque), com random undersampling no treino, nas cinco máscaras do
+  E2 (baseline e S1 a S4) e nas seis direções.
+- *Complemento:* a regra de decisão sem retreino nos modelos do E3
+  (`src/limiar_por_classe.py`, Entrada 009).
+- *Seed 42* para o sorteio do undersampling e para a árvore, como em E1, E2 e
+  E3.
+- *Proporção de 1 para 1:* a classe maior do treino é reduzida até igualar a
+  menor.
+
+**Protocolo.**
+
+1. O undersampling atinge só o treino. O teste é o dataset de destino
+   inteiro, com a distribuição natural.
+2. Um sorteio por dataset de treino, sem reposição, igual para todas as
+   máscaras. Eu gravo as contagens antes e depois e o SHA-256 dos índices
+   sorteados.
+3. A classe reduzida é a maior de cada dataset. No UNSW e no CIC é o benigno;
+   no ToN é o ataque.
+4. Com undersampling eu não uso pesos de classe, para não compensar duas
+   vezes.
+5. Árvore de profundidade 8, como no E2, treinada em três condições para a
+   comparação: pesos balanceados sem amostragem, sem pesos e sem amostragem,
+   e undersampling de 1 para 1.
+6. A leitura binária do E2 já gravado entra nos gráficos como referência.
+7. Saídas em pasta nova (`Resultados/diagnosticos/cross_binario_undersampling`);
+   as pastas do E2 não são alteradas.
+8. O recall de ataque é separado em duas partes, por direção e por condição:
+   ataques de classes que existiam no dataset de treino e ataques de classes
+   que o modelo nunca viu. A classe conta como conhecida pelo nome exato; como
+   leitura complementar, também pela categoria-pai.
+
+**O que os resultados já gravados do E2 mostram sobre ataques nunca vistos.**
+Eu fiz essa separação nas matrizes de confusão do E2, antes de qualquer
+treino novo. Quase todos os ataques do destino são de classes que o modelo
+não conhecia: em quatro das seis direções, todos; de UNSW para ToN, 8.863.938
+de 9.534.556 (93,0 %); de ToN para UNSW, 70.074 de 75.079 (93,3 %). O baseline
+sinaliza como ataque 0,692 dos ataques de classes nunca vistas (média das
+seis direções) e 0,824 dos de classes conhecidas (duas direções, entre UNSW
+e ToN), com recall do benigno de 0,281. A S2 sinaliza 0,209 dos nunca vistos
+e 0,124 dos conhecidos, com recall do benigno de 0,609. Esses são os valores
+de partida para medir se o undersampling sobe o recall dos nunca vistos e
+quanto de recall do benigno isso custa.
+
+**Ordem do balanceamento, atualizada.** Binário como nível principal da
+generalização; random undersampling com seed fixa como primeira técnica;
+pesos atuais e "sem pesos" como referências; SMOTE como alternativa posterior.
+
+**Alternativas que considerei.**
+
+- *Só a regra de decisão sem retreino.* Muda o ponto de operação, mas não é
+  undersampling. Fica como complemento.
+- *Refazer a busca do NSGA-II ou retreinar a MLP com undersampling.* Não cabe
+  no prazo.
+- *Várias seeds.* Fica para depois; a orientação foi usar uma.
+- *Proporção intermediária.* Fica como segunda rodada, se a de 1 para 1
+  derrubar o recall do benigno.
+
+**Configuração, experimento e commit que utilizei.** Script novo
+`src/cross_binario_undersampling.py`, com 9 testes em
+`tests/test_cross_binario_undersampling.py`; a suíte tem 104 testes. O script
+foi testado com dados sintéticos e com Parquets sintéticos no formato NF-v2.
+Ele ainda não foi executado nos dados reais.
+
+```bash
+# ensaio rápido, para conferir que roda e medir o tempo
+python src/cross_binario_undersampling.py --linhas 500000 --condicoes "undersampling 1:1"
+
+# entrega principal: três condições, cinco máscaras, seis direções
+python src/cross_binario_undersampling.py
+
+# opcional: também a validação cruzada dentro de cada dataset
+python src/cross_binario_undersampling.py --intra
+
+# complemento, sem treino (Entrada 009)
+python src/limiar_por_classe.py --solucoes Baseline S22 S10
+```
+
+**Limitações que reconheci.** As máscaras foram escolhidas pela busca com o
+objetivo antigo, que premiava reconhecer benigno; aqui eu meço o efeito do
+rótulo binário e do undersampling nessas máscaras, não uma busca nova. Por
+isso não há HV (hipervolume) novo. É uma seed. A árvore passa a ser treinada
+em binário, e não com todas as classes, como no E2; por isso eu incluo as
+condições com e sem pesos, para separar o efeito do rótulo do efeito do
+undersampling. Um modelo treinado com classes igualadas e testado na
+distribuição natural pode dar mais alarmes falsos. Eu não sei se os números
+vão melhorar: hoje, em binário, o baseline do E2 (0,356) está abaixo de
+responder sempre "benigno" (0,391).
+
+**Próximo passo.** Executar os comandos acima, gerar os gráficos e registrar
+os resultados em nova entrada.
+
+**Arquivos que preservo como evidência.** Ainda nenhum resultado; o script e
+os testes estão no branch `diagnostico-metricas-2026-11-30`.
+
+**Discussão com os orientadores.** A orientação de 01/12/2026 está registrada
+no início desta entrada.
+
+## Entrada 012 — 02/12/2026: resultado do cross-dataset em binário com random undersampling
+
+**Data do evento.** 02/12/2026. Executei na máquina virtual Linux os scripts da
+Entrada 011, no commit `4b34d40`, e gravei as saídas no commit `bf3cabc`.
+
+**Pergunta que investiguei.** O random undersampling, com rótulo binário,
+melhora o cross-dataset do E2? E ele ajuda a detectar ataques de classes que
+o modelo nunca viu?
+
+**Configuração, experimento e commit que utilizei.**
+`src/cross_binario_undersampling.py`, com `src/config_tres_datasets.yaml` e as
+máscaras de `pareto_20260910_053058_decision_tree`: seed 42, árvore de
+profundidade 8, undersampling de 1 para 1 no treino, três condições, cinco
+máscaras, seis direções. O treino passou de 1.986.745 para 150.158 registros
+no UNSW (benigno reduzido), de 13.135.750 para 7.202.388 no ToN (ataque
+reduzido) e de 18.893.455 para 4.516.178 no CIC (benigno reduzido). Os SHA-256
+dos índices sorteados estão em `resumo.json`.
+
+**Resultado que observei.** As tabelas completas estão em
+[resultado_cross_binario_undersampling.md](resultado_cross_binario_undersampling.md).
+Média das seis direções, baseline (37 atributos):
+
+| Condição | Recall de ataque | Recall do benigno | F1-macro binário | Acurácia balanceada |
+|---|---|---|---|---|
+| E2 original (todas as classes, pesos) | 0,698 | 0,281 | 0,356 | 0,490 |
+| Binário, pesos balanceados | 0,362 | 0,779 | 0,450 | 0,571 |
+| Binário, sem pesos | 0,237 | 0,694 | 0,351 | 0,466 |
+| Binário, undersampling de 1 para 1 | 0,401 | 0,745 | 0,464 | 0,573 |
+
+1. O undersampling melhorou o baseline: maior F1-macro binário e maior
+   acurácia balanceada das quatro condições. Contra o treino sem
+   balanceamento, sobem o recall de ataque e o do benigno.
+2. Em binário, undersampling e pesos balanceados quase empatam (0,464 e
+   0,450). O undersampling treina mais rápido: no CIC, 94,0 s contra 426,2 s
+   por máscara.
+3. O excesso de alarmes do E2 original vinha do treino com todas as classes.
+   Em binário o recall do benigno passa de 0,281 para 0,745.
+4. As máscaras escolhidas pelo E2 não transferem a detecção de ataques. Com
+   undersampling, o recall de ataque de S1 a S4 fica entre 0,054 e 0,109, e a
+   acurácia balanceada fica abaixo de 0,500 (0,436; 0,443; 0,465; 0,484). O
+   baseline é melhor que todas.
+5. Responder sempre "benigno" dá F1-macro binário médio de 0,391. A melhor
+   resposta fixa por destino dá 0,460. O baseline com undersampling (0,464)
+   supera a primeira e empata com a segunda: ganha com folga em UNSW→ToN
+   (0,590) e em ToN→CIC (0,733), fica 0,020 acima em CIC→UNSW e perde nas
+   outras três direções.
+6. Ataques de classes nunca vistas (seis direções), baseline: 0,692 no E2
+   original, 0,366 com pesos, 0,238 sem pesos e 0,400 com undersampling. Nas
+   classes conhecidas (duas direções): 0,824; 0,395; 0,312; 0,687.
+
+**Complemento no E3, só na validação.** `src/limiar_por_classe.py` calibrou as
+MLPs S22 e S10. A classe guardada foi `infilteration`. Na S22, o limiar de 0,8
+leva o recall do benigno de 0,456 para 0,887 e o recall de ataque de 0,984
+para 0,976, com F1-macro de 0,551 para 0,559; a correção de prior com alfa 0,2
+leva o F1-macro a 0,571 e o recall do benigno a 0,842. Na S10, o limiar leva o
+recall do benigno de 0,353 para 0,815. O teste ainda não foi lido. O baseline
+do E3 não aparece em `limiares_antes_do_teste.json`.
+
+**Acréscimo no mesmo dia: teste do E3 com a regra de decisão.** Calibrei
+também o baseline (limiar de 0,95 em `infilteration`; alfa de 0,1) e li o teste
+uma única vez, com as escolhas já gravadas em `limiares_antes_do_teste.json`
+(commit `e502df8`).
+
+| Solução | Regra | F1-macro | Recall do benigno | Recall de ataque | Precisão de ataque |
+|---|---|---|---|---|---|
+| Baseline (37) | atual | 0,532 | 0,449 | 0,991 | 0,413 |
+| Baseline (37) | limiar | 0,538 | 0,754 | 0,983 | 0,609 |
+| Baseline (37) | correção de prior | 0,544 | 0,539 | 0,987 | 0,455 |
+| S22 (21) | atual | 0,533 | 0,463 | 0,990 | 0,418 |
+| S22 (21) | limiar | 0,538 | 0,781 | 0,982 | 0,636 |
+| S22 (21) | correção de prior | 0,550 | 0,756 | 0,980 | 0,611 |
+| S10 (8) | atual | 0,463 | 0,323 | 0,993 | 0,364 |
+| S10 (8) | limiar | 0,462 | 0,627 | 0,984 | 0,507 |
+| S10 (8) | correção de prior | 0,471 | 0,453 | 0,985 | 0,413 |
+
+Sem treinar de novo, o limiar na classe `infilteration` leva o recall do
+benigno da S22 de 0,463 para 0,781 e a precisão de ataque de 0,418 para 0,636,
+com o recall de ataque passando de 0,990 para 0,982. Os registros benignos
+barrados caem de 2.013.024 para 820.646. O F1-macro quase não muda (0,533 para
+0,538). O ganho no teste é menor que na validação (0,887), como eu esperava:
+depois do limiar, 69,4 % dos falsos alarmes que restam vão para `scanning`, e
+o recall do benigno do ToN fica em 0,162, enquanto o do CIC sobe de 0,531 para
+0,945. Com as três regras, a S22 iguala ou supera o baseline com 21 dos 37
+atributos.
+
+Isso é compatível com a hipótese da Entrada 006: os pesos deslocaram o ponto
+de operação. Não a demonstra, porque eu não treinei com outros pesos. A
+análise é exploratória: a ideia surgiu depois de eu ter visto o teste com a
+regra atual, embora a classe guardada e os limiares tenham sido escolhidos só
+na validação.
+
+Durante a execução apareceu o aviso "divide by zero encountered in log". Ele
+vem de probabilidades iguais a zero em precisão simples e não altera as
+decisões; eu comparei as duas versões do código em 200.000 registros e
+corrigi a origem do aviso.
+
+**Decisão que tomei.** Nenhuma ainda. Levo o resultado aos orientadores em
+04/12/2026.
+
+**Limitações que reconheci.** Uma seed. As máscaras vêm da busca com o
+objetivo antigo; não houve busca nova nem HV (hipervolume) novo. A árvore em
+binário não é o mesmo modelo do E2. O dataset de destino inteiro, usado aqui
+como teste, é o mesmo que o objetivo da busca do E2 usou. O resultado do E3 é
+de validação e, por isso, otimista: no teste, 26,7 % dos falsos alarmes do
+baseline vão para `scanning`, desvio que a validação não mostrou.
+
+**O que isso muda na proposta da Entrada 010.** Reforça que o objetivo de
+generalização precisa ser refeito em binário antes de qualquer busca nova: as
+máscaras atuais não servem para o E5. O undersampling de 1 para 1 passa a ser
+o balanceamento padrão que eu proponho para a árvore em binário.
+
+**Próximo passo.** Apresentar o resultado em 04/12/2026. Executar
+`src/diagnostico_conflitos_rotulos.py` para medir quanto do desvio para
+`scanning` vem de registros idênticos com rótulos diferentes.
+
+**Arquivos que preservo como evidência.**
+`Resultados/diagnosticos/cross_binario_undersampling/`,
+`Resultados/diagnosticos/limiar_por_classe/` e
+`Resultados/diagnosticos/cross_binario.log`.
+
+**Discussão com os orientadores.** Ainda não registrada.
+
 ## Como vou acrescentar minhas próximas entradas
 
 Eu vou registrar mudanças de dataset, métrica, taxonomia, seed, população,

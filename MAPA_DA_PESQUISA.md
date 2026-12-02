@@ -34,9 +34,15 @@ Uma leitura possível do fio condutor, ainda a discutir com os orientadores: no 
 | Proposta | O que isolaria | Onde está descrita |
 |---|---|---|
 | Estudo de seeds do modelo (E3) | variação do F1 causada só pelo treino | [proposta_estudo_seeds.md](docs/proposta_estudo_seeds.md), diário Entrada 007 |
-| Árvore no protocolo do E3 (ponte) | efeito do classificador contra efeito do protocolo | ainda só sugerida; sem documento |
-| Outro esquema de pesos de classe | causa dos falsos alarmes (TNR baixo) | diário Entrada 006 |
-| MLP treinada em duas bases e testada na terceira | generalização externa da MLP | ainda só sugerida; sem documento |
+| **E4**: árvore com treino conjunto, nas mesmas partições do E3 | efeito do classificador (árvore contra MLP) no mesmo protocolo | diário Entrada 010 |
+| Outro esquema de pesos de classe | causa dos falsos alarmes (TNR baixo) | diário Entradas 006 e 009; [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 4 |
+| Rótulos em conflito entre registros idênticos (E3) | quanto do falso alarme nenhum classificador evita | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 1; script pronto, sem resultado real |
+| Regra de decisão sem retreino (limiar por classe, correção de prior) | quanto do falso alarme vem do ponto de operação | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 2; script pronto, sem resultado real |
+| Divisão por grupos estratificada | efeito das partições desiguais (validação diferente do teste) | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 3 |
+| Busca com objetivo cross-dataset em nível de rótulo comum | se a seleção melhora a detecção ou só o reconhecimento do benigno | [diagnóstico](docs/diagnostico_metricas_e_desbalanceamento.md), etapa 5 |
+| Cross-dataset do E2 refeito em binário, com random undersampling (seed 42, 1 para 1) | efeito do rótulo binário e do balanceamento, sem refazer a busca | executado em 02/12/2026: diário Entradas 011 e 012; [resultado](docs/resultado_cross_binario_undersampling.md) |
+| **E5**: treino em dois datasets e teste no terceiro, em binário | generalização para um dataset nunca visto | diário Entrada 010 |
+| **E6** (candidato): busca com NSGA-III | se direções de referência ajudam com três ou mais objetivos | diário Entrada 010; no seminário aparecia como E4 |
 | Comparação com métodos simples de seleção | se o NSGA-II é necessário | ainda só sugerida; sem documento |
 
 ## Onde encontrar cada tipo de coisa
@@ -50,7 +56,8 @@ Uma leitura possível do fio condutor, ainda a discutir com os orientadores: no 
 | Figuras principais | [figuras/orientadores_final/](Resultados/figuras/orientadores_final/) | [tres_datasets_v1/figuras/](Resultados/tres_datasets_v1/figuras/) | [figuras/](Resultados/mlp_conjunto_v1/figuras/) (geração 100, com teste) e `figuras_extras/` |
 | Figuras congeladas e revisões | [figuras/orientadores_parcial/](Resultados/figuras/orientadores_parcial/) | [revisao_pareto_anterior/](Resultados/revisao_pareto_anterior/) | [revisao_pareto_tres_objetivos/](Resultados/revisao_pareto_tres_objetivos/) (g72), [orientadores_g073/](Resultados/mlp_conjunto_v1/orientadores_g073/) (g73) |
 | Mensagens rápidas | — | — | [explicacoes_rapidas_orientadores.md](docs/explicacoes_rapidas_orientadores.md) |
-| Diário | Entradas 001–003 | Entradas 001–003 | Entradas 004–007 |
+| Diagnóstico das métricas (30/11/2026) | [diagnostico_metricas_e_desbalanceamento.md](docs/diagnostico_metricas_e_desbalanceamento.md); `Resultados/diagnosticos/2026-11-30_metricas/` | idem | idem |
+| Diário | Entradas 001–003 e 009 | Entradas 001–003 e 009 | Entradas 004–007 e 009 |
 
 O [diário de pesquisa](docs/diario_de_pesquisa.md) é único e cronológico para todos os experimentos. O [roteiro completo](docs/roteiro_completo_orientadores.md) cobre E1, E2 e E3 numa só apresentação.
 

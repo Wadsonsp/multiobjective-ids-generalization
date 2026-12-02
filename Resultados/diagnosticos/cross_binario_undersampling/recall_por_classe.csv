@@ -1,0 +1,1281 @@
+condicao,solucao,origem,destino,classe,registros,detectados,recall,conhecida,conhecida_pela_categoria_pai
+E2 original (todas as classes),Baseline,UNSW,ToN,backdoor,16259,16146,0.9930500030752198,True,True
+E2 original (todas as classes),Baseline,UNSW,ToN,ddos,1746590,68312,0.03911164039642956,False,False
+E2 original (todas as classes),Baseline,UNSW,ToN,dos,654359,648473,0.9910049376565463,True,True
+E2 original (todas as classes),Baseline,UNSW,ToN,injection,660467,166289,0.2517748805012211,False,False
+E2 original (todas as classes),Baseline,UNSW,ToN,mitm,7682,5387,0.7012496745639156,False,False
+E2 original (todas as classes),Baseline,UNSW,ToN,password,993718,618942,0.6228547736883099,False,False
+E2 original (todas as classes),Baseline,UNSW,ToN,ransomware,3357,2872,0.8555257670539171,False,False
+E2 original (todas as classes),Baseline,UNSW,ToN,scanning,3002169,2836055,0.9446686712173765,False,False
+E2 original (todas as classes),Baseline,UNSW,ToN,xss,2449955,1431485,0.584290323699823,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,bot,143097,143097,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,brute force -web,2143,2142,0.9995333644423705,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,brute force -xss,927,927,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,ddos attack-hoic,1080858,1080858,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,ddos attacks-loic-http,307300,307300,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,dos attacks-goldeneye,27723,1928,0.06954514302203951,False,True
+E2 original (todas as classes),Baseline,UNSW,CIC,dos attacks-hulk,432648,7591,0.0175454410976128,False,True
+E2 original (todas as classes),Baseline,UNSW,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+E2 original (todas as classes),Baseline,UNSW,CIC,dos attacks-slowloris,9512,9476,0.996215306980656,False,True
+E2 original (todas as classes),Baseline,UNSW,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,infilteration,116361,101186,0.8695868890779557,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,sql injection,432,432,1.0,False,False
+E2 original (todas as classes),Baseline,UNSW,CIC,ssh-bruteforce,94979,30,0.00031585929521260603,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,analysis,770,673,0.874025974025974,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,backdoor,833,391,0.4693877551020408,True,True
+E2 original (todas as classes),Baseline,ToN,UNSW,dos,4172,2895,0.6939117929050815,True,True
+E2 original (todas as classes),Baseline,ToN,UNSW,exploits,29905,19168,0.6409630496572479,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,fuzzers,20645,8136,0.3940905788326471,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,generic,5992,2548,0.4252336448598131,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,reconnaissance,11171,4777,0.4276251007071883,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,shellcode,1427,341,0.23896285914505955,False,False
+E2 original (todas as classes),Baseline,ToN,UNSW,worms,164,122,0.7439024390243902,False,False
+E2 original (todas as classes),Baseline,ToN,CIC,bot,143097,9005,0.06292934163539421,False,False
+E2 original (todas as classes),Baseline,ToN,CIC,brute force -web,2143,1943,0.9066728884741018,False,False
+E2 original (todas as classes),Baseline,ToN,CIC,brute force -xss,927,762,0.8220064724919094,False,False
+E2 original (todas as classes),Baseline,ToN,CIC,ddos attack-hoic,1080858,1080858,1.0,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,ddos attack-loic-udp,2060,282,0.13689320388349513,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,ddos attacks-loic-http,307300,297179,0.9670647575658965,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,dos attacks-goldeneye,27723,27715,0.9997114309418172,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,dos attacks-hulk,432648,432415,0.9994614559642019,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,dos attacks-slowloris,9512,3255,0.34219932716568546,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),Baseline,ToN,CIC,infilteration,116361,84542,0.7265492733819751,False,False
+E2 original (todas as classes),Baseline,ToN,CIC,sql injection,432,413,0.9560185185185185,False,True
+E2 original (todas as classes),Baseline,ToN,CIC,ssh-bruteforce,94979,94922,0.999399867339096,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,analysis,770,284,0.36883116883116884,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,backdoor,833,443,0.531812725090036,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,dos,4172,1822,0.43672099712368173,False,True
+E2 original (todas as classes),Baseline,CIC,UNSW,exploits,29905,14752,0.4932954355458954,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,fuzzers,20645,7189,0.34821990796803104,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,generic,5992,3834,0.6398531375166889,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,reconnaissance,11171,4592,0.4110643630829828,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,shellcode,1427,512,0.35879467414155575,False,False
+E2 original (todas as classes),Baseline,CIC,UNSW,worms,164,35,0.21341463414634143,False,False
+E2 original (todas as classes),Baseline,CIC,ToN,backdoor,16259,9661,0.5941939848699183,False,False
+E2 original (todas as classes),Baseline,CIC,ToN,ddos,1746590,1672506,0.9575836343961662,False,True
+E2 original (todas as classes),Baseline,CIC,ToN,dos,654359,639497,0.9772876968147455,False,True
+E2 original (todas as classes),Baseline,CIC,ToN,injection,660467,607634,0.9200066013896228,False,True
+E2 original (todas as classes),Baseline,CIC,ToN,mitm,7682,6429,0.8368914345222598,False,False
+E2 original (todas as classes),Baseline,CIC,ToN,password,993718,965865,0.9719709213277811,False,False
+E2 original (todas as classes),Baseline,CIC,ToN,ransomware,3357,2443,0.7277330950253202,False,False
+E2 original (todas as classes),Baseline,CIC,ToN,scanning,3002169,2851013,0.9496510689438202,False,False
+E2 original (todas as classes),Baseline,CIC,ToN,xss,2449955,2443944,0.9975464855476938,False,False
+E2 original (todas as classes),S1,UNSW,ToN,backdoor,16259,16172,0.994649117411895,True,True
+E2 original (todas as classes),S1,UNSW,ToN,ddos,1746590,69890,0.040015115167268744,False,False
+E2 original (todas as classes),S1,UNSW,ToN,dos,654359,653802,0.9991487852998124,True,True
+E2 original (todas as classes),S1,UNSW,ToN,injection,660467,53351,0.08077769214813157,False,False
+E2 original (todas as classes),S1,UNSW,ToN,mitm,7682,7327,0.9537880760218693,False,False
+E2 original (todas as classes),S1,UNSW,ToN,password,993718,82742,0.08326507117713478,False,False
+E2 original (todas as classes),S1,UNSW,ToN,ransomware,3357,453,0.1349419124218052,False,False
+E2 original (todas as classes),S1,UNSW,ToN,scanning,3002169,2935495,0.9777913901582489,False,False
+E2 original (todas as classes),S1,UNSW,ToN,xss,2449955,1270361,0.5185242177917553,False,False
+E2 original (todas as classes),S1,UNSW,CIC,bot,143097,143097,1.0,False,False
+E2 original (todas as classes),S1,UNSW,CIC,brute force -web,2143,341,0.1591227251516566,False,False
+E2 original (todas as classes),S1,UNSW,CIC,brute force -xss,927,168,0.18122977346278313,False,False
+E2 original (todas as classes),S1,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+E2 original (todas as classes),S1,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+E2 original (todas as classes),S1,UNSW,CIC,ddos attacks-loic-http,307300,307293,0.9999772209567198,False,False
+E2 original (todas as classes),S1,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+E2 original (todas as classes),S1,UNSW,CIC,dos attacks-hulk,432648,333,0.000769678815110697,False,True
+E2 original (todas as classes),S1,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S1,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+E2 original (todas as classes),S1,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),S1,UNSW,CIC,infilteration,116361,109301,0.9393267503716881,False,False
+E2 original (todas as classes),S1,UNSW,CIC,sql injection,432,60,0.13888888888888884,False,False
+E2 original (todas as classes),S1,UNSW,CIC,ssh-bruteforce,94979,34,0.00035797386790759056,False,False
+E2 original (todas as classes),S1,ToN,UNSW,analysis,770,761,0.9883116883116884,False,False
+E2 original (todas as classes),S1,ToN,UNSW,backdoor,833,607,0.7286914765906363,True,True
+E2 original (todas as classes),S1,ToN,UNSW,dos,4172,3284,0.7871524448705657,True,True
+E2 original (todas as classes),S1,ToN,UNSW,exploits,29905,22410,0.7493730145460625,False,False
+E2 original (todas as classes),S1,ToN,UNSW,fuzzers,20645,12653,0.6128844756599661,False,False
+E2 original (todas as classes),S1,ToN,UNSW,generic,5992,5536,0.9238985313751669,False,False
+E2 original (todas as classes),S1,ToN,UNSW,reconnaissance,11171,4802,0.42986303822397276,False,False
+E2 original (todas as classes),S1,ToN,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+E2 original (todas as classes),S1,ToN,UNSW,worms,164,58,0.35365853658536583,False,False
+E2 original (todas as classes),S1,ToN,CIC,bot,143097,142927,0.9988119946609643,False,False
+E2 original (todas as classes),S1,ToN,CIC,brute force -web,2143,1978,0.923005132991134,False,False
+E2 original (todas as classes),S1,ToN,CIC,brute force -xss,927,794,0.8565264293419633,False,False
+E2 original (todas as classes),S1,ToN,CIC,ddos attack-hoic,1080858,1080858,1.0,False,True
+E2 original (todas as classes),S1,ToN,CIC,ddos attack-loic-udp,2060,2060,1.0,False,True
+E2 original (todas as classes),S1,ToN,CIC,ddos attacks-loic-http,307300,306803,0.998382687927107,False,True
+E2 original (todas as classes),S1,ToN,CIC,dos attacks-goldeneye,27723,27315,0.9852829780326804,False,True
+E2 original (todas as classes),S1,ToN,CIC,dos attacks-hulk,432648,431980,0.9984560196741924,False,True
+E2 original (todas as classes),S1,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S1,ToN,CIC,dos attacks-slowloris,9512,764,0.08031959629941132,False,True
+E2 original (todas as classes),S1,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+E2 original (todas as classes),S1,ToN,CIC,infilteration,116361,56349,0.48426019026993583,False,False
+E2 original (todas as classes),S1,ToN,CIC,sql injection,432,389,0.900462962962963,False,True
+E2 original (todas as classes),S1,ToN,CIC,ssh-bruteforce,94979,94935,0.9995367397003548,False,False
+E2 original (todas as classes),S1,CIC,UNSW,analysis,770,287,0.3727272727272727,False,False
+E2 original (todas as classes),S1,CIC,UNSW,backdoor,833,358,0.42977190876350535,False,False
+E2 original (todas as classes),S1,CIC,UNSW,dos,4172,1117,0.26773729626078624,False,True
+E2 original (todas as classes),S1,CIC,UNSW,exploits,29905,5879,0.19658919913058015,False,False
+E2 original (todas as classes),S1,CIC,UNSW,fuzzers,20645,5890,0.2852991038992492,False,False
+E2 original (todas as classes),S1,CIC,UNSW,generic,5992,858,0.14319092122830446,False,False
+E2 original (todas as classes),S1,CIC,UNSW,reconnaissance,11171,4672,0.41822576313669324,False,False
+E2 original (todas as classes),S1,CIC,UNSW,shellcode,1427,694,0.4863349684653119,False,False
+E2 original (todas as classes),S1,CIC,UNSW,worms,164,8,0.04878048780487809,False,False
+E2 original (todas as classes),S1,CIC,ToN,backdoor,16259,161,0.00990220800787256,False,False
+E2 original (todas as classes),S1,CIC,ToN,ddos,1746590,1219820,0.6984008840082676,False,True
+E2 original (todas as classes),S1,CIC,ToN,dos,654359,616505,0.9421510210755869,False,True
+E2 original (todas as classes),S1,CIC,ToN,injection,660467,406357,0.6152570832456429,False,True
+E2 original (todas as classes),S1,CIC,ToN,mitm,7682,6930,0.9021088258266077,False,False
+E2 original (todas as classes),S1,CIC,ToN,password,993718,695185,0.6995797600526508,False,False
+E2 original (todas as classes),S1,CIC,ToN,ransomware,3357,2592,0.7721179624664879,False,False
+E2 original (todas as classes),S1,CIC,ToN,scanning,3002169,1164965,0.3880411129420096,False,False
+E2 original (todas as classes),S1,CIC,ToN,xss,2449955,1604823,0.6550418272988687,False,False
+E2 original (todas as classes),S2,UNSW,ToN,backdoor,16259,120,0.0073805277077311215,True,True
+E2 original (todas as classes),S2,UNSW,ToN,ddos,1746590,1161976,0.6652826364516,False,False
+E2 original (todas as classes),S2,UNSW,ToN,dos,654359,61112,0.09339215934983702,True,True
+E2 original (todas as classes),S2,UNSW,ToN,injection,660467,179477,0.2717425700299939,False,False
+E2 original (todas as classes),S2,UNSW,ToN,mitm,7682,2842,0.369955740692528,False,False
+E2 original (todas as classes),S2,UNSW,ToN,password,993718,97452,0.09806806357538056,False,False
+E2 original (todas as classes),S2,UNSW,ToN,ransomware,3357,190,0.0565981531128984,False,False
+E2 original (todas as classes),S2,UNSW,ToN,scanning,3002169,1968239,0.6556056637717597,False,False
+E2 original (todas as classes),S2,UNSW,ToN,xss,2449955,41285,0.01685132992238636,False,False
+E2 original (todas as classes),S2,UNSW,CIC,bot,143097,0,0.0,False,False
+E2 original (todas as classes),S2,UNSW,CIC,brute force -web,2143,65,0.030331311245916925,False,False
+E2 original (todas as classes),S2,UNSW,CIC,brute force -xss,927,47,0.05070118662351675,False,False
+E2 original (todas as classes),S2,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+E2 original (todas as classes),S2,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+E2 original (todas as classes),S2,UNSW,CIC,ddos attacks-loic-http,307300,26970,0.08776439960950211,False,False
+E2 original (todas as classes),S2,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+E2 original (todas as classes),S2,UNSW,CIC,dos attacks-hulk,432648,540,0.0012481278082875358,False,True
+E2 original (todas as classes),S2,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S2,UNSW,CIC,dos attacks-slowloris,9512,2285,0.2402228763666947,False,True
+E2 original (todas as classes),S2,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),S2,UNSW,CIC,infilteration,116361,14610,0.12555753216283805,False,False
+E2 original (todas as classes),S2,UNSW,CIC,sql injection,432,0,0.0,False,False
+E2 original (todas as classes),S2,UNSW,CIC,ssh-bruteforce,94979,25,0.00026321607934387536,False,False
+E2 original (todas as classes),S2,ToN,UNSW,analysis,770,5,0.00649350649350644,False,False
+E2 original (todas as classes),S2,ToN,UNSW,backdoor,833,25,0.03001200480192079,True,True
+E2 original (todas as classes),S2,ToN,UNSW,dos,4172,759,0.18192713326941512,True,True
+E2 original (todas as classes),S2,ToN,UNSW,exploits,29905,8985,0.300451429526835,False,False
+E2 original (todas as classes),S2,ToN,UNSW,fuzzers,20645,111,0.00537660450472266,False,False
+E2 original (todas as classes),S2,ToN,UNSW,generic,5992,3128,0.5220293724966623,False,False
+E2 original (todas as classes),S2,ToN,UNSW,reconnaissance,11171,47,0.004207322531554869,False,False
+E2 original (todas as classes),S2,ToN,UNSW,shellcode,1427,0,0.0,False,False
+E2 original (todas as classes),S2,ToN,UNSW,worms,164,22,0.13414634146341464,False,False
+E2 original (todas as classes),S2,ToN,CIC,bot,143097,83,0.0005800261361174064,False,False
+E2 original (todas as classes),S2,ToN,CIC,brute force -web,2143,159,0.0741950536630891,False,False
+E2 original (todas as classes),S2,ToN,CIC,brute force -xss,927,131,0.14131607335490826,False,False
+E2 original (todas as classes),S2,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+E2 original (todas as classes),S2,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+E2 original (todas as classes),S2,ToN,CIC,ddos attacks-loic-http,307300,9631,0.03134070940449074,False,True
+E2 original (todas as classes),S2,ToN,CIC,dos attacks-goldeneye,27723,44,0.0015871298200050843,False,True
+E2 original (todas as classes),S2,ToN,CIC,dos attacks-hulk,432648,894,0.0020663449270538203,False,True
+E2 original (todas as classes),S2,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S2,ToN,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+E2 original (todas as classes),S2,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),S2,ToN,CIC,infilteration,116361,78503,0.6746504412990606,False,False
+E2 original (todas as classes),S2,ToN,CIC,sql injection,432,12,0.02777777777777779,False,True
+E2 original (todas as classes),S2,ToN,CIC,ssh-bruteforce,94979,34,0.00035797386790759056,False,False
+E2 original (todas as classes),S2,CIC,UNSW,analysis,770,390,0.5064935064935066,False,False
+E2 original (todas as classes),S2,CIC,UNSW,backdoor,833,540,0.6482593037214885,False,False
+E2 original (todas as classes),S2,CIC,UNSW,dos,4172,996,0.23873441994247369,False,True
+E2 original (todas as classes),S2,CIC,UNSW,exploits,29905,2375,0.07941815749874603,False,False
+E2 original (todas as classes),S2,CIC,UNSW,fuzzers,20645,6120,0.29643981593606195,False,False
+E2 original (todas as classes),S2,CIC,UNSW,generic,5992,1256,0.20961281708945256,False,False
+E2 original (todas as classes),S2,CIC,UNSW,reconnaissance,11171,4768,0.42681944320114584,False,False
+E2 original (todas as classes),S2,CIC,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+E2 original (todas as classes),S2,CIC,UNSW,worms,164,21,0.12804878048780488,False,False
+E2 original (todas as classes),S2,CIC,ToN,backdoor,16259,132,0.008118580478504223,False,False
+E2 original (todas as classes),S2,CIC,ToN,ddos,1746590,299479,0.17146496888222196,False,True
+E2 original (todas as classes),S2,CIC,ToN,dos,654359,600878,0.9182696348640426,False,True
+E2 original (todas as classes),S2,CIC,ToN,injection,660467,136924,0.20731391575960645,False,True
+E2 original (todas as classes),S2,CIC,ToN,mitm,7682,7201,0.9373860973704764,False,False
+E2 original (todas as classes),S2,CIC,ToN,password,993718,338047,0.3401840361148737,False,False
+E2 original (todas as classes),S2,CIC,ToN,ransomware,3357,472,0.14060172773309498,False,False
+E2 original (todas as classes),S2,CIC,ToN,scanning,3002169,1122181,0.3737900831032497,False,False
+E2 original (todas as classes),S2,CIC,ToN,xss,2449955,1317738,0.5378621239981959,False,False
+E2 original (todas as classes),S3,UNSW,ToN,backdoor,16259,114,0.0070115013223445155,True,True
+E2 original (todas as classes),S3,UNSW,ToN,ddos,1746590,1155727,0.661704807653771,False,False
+E2 original (todas as classes),S3,UNSW,ToN,dos,654359,53212,0.08131927581037324,True,True
+E2 original (todas as classes),S3,UNSW,ToN,injection,660467,166592,0.25223364679840177,False,False
+E2 original (todas as classes),S3,UNSW,ToN,mitm,7682,2791,0.3633168445717261,False,False
+E2 original (todas as classes),S3,UNSW,ToN,password,993718,94476,0.09507325015748935,False,False
+E2 original (todas as classes),S3,UNSW,ToN,ransomware,3357,58,0.01727733095025319,False,False
+E2 original (todas as classes),S3,UNSW,ToN,scanning,3002169,1831025,0.6099007084544541,False,False
+E2 original (todas as classes),S3,UNSW,ToN,xss,2449955,37120,0.015151298697323012,False,False
+E2 original (todas as classes),S3,UNSW,CIC,bot,143097,0,0.0,False,False
+E2 original (todas as classes),S3,UNSW,CIC,brute force -web,2143,64,0.029864675688287434,False,False
+E2 original (todas as classes),S3,UNSW,CIC,brute force -xss,927,47,0.05070118662351675,False,False
+E2 original (todas as classes),S3,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+E2 original (todas as classes),S3,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+E2 original (todas as classes),S3,UNSW,CIC,ddos attacks-loic-http,307300,17328,0.05638789456557114,False,False
+E2 original (todas as classes),S3,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+E2 original (todas as classes),S3,UNSW,CIC,dos attacks-hulk,432648,346,0.0007997263364213358,False,True
+E2 original (todas as classes),S3,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S3,UNSW,CIC,dos attacks-slowloris,9512,2285,0.2402228763666947,False,True
+E2 original (todas as classes),S3,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),S3,UNSW,CIC,infilteration,116361,13649,0.11729875129983414,False,False
+E2 original (todas as classes),S3,UNSW,CIC,sql injection,432,0,0.0,False,False
+E2 original (todas as classes),S3,UNSW,CIC,ssh-bruteforce,94979,0,0.0,False,False
+E2 original (todas as classes),S3,ToN,UNSW,analysis,770,768,0.9974025974025974,False,False
+E2 original (todas as classes),S3,ToN,UNSW,backdoor,833,628,0.7539015606242497,True,True
+E2 original (todas as classes),S3,ToN,UNSW,dos,4172,3092,0.7411313518696069,True,True
+E2 original (todas as classes),S3,ToN,UNSW,exploits,29905,21051,0.7039291088446749,False,False
+E2 original (todas as classes),S3,ToN,UNSW,fuzzers,20645,12630,0.6117704044562848,False,False
+E2 original (todas as classes),S3,ToN,UNSW,generic,5992,5270,0.8795060080106809,False,False
+E2 original (todas as classes),S3,ToN,UNSW,reconnaissance,11171,4820,0.43147435323605765,False,False
+E2 original (todas as classes),S3,ToN,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+E2 original (todas as classes),S3,ToN,UNSW,worms,164,46,0.2804878048780488,False,False
+E2 original (todas as classes),S3,ToN,CIC,bot,143097,142864,0.998371733858851,False,False
+E2 original (todas as classes),S3,ToN,CIC,brute force -web,2143,2123,0.9906672888474102,False,False
+E2 original (todas as classes),S3,ToN,CIC,brute force -xss,927,911,0.9827400215749731,False,False
+E2 original (todas as classes),S3,ToN,CIC,ddos attack-hoic,1080858,1080858,1.0,False,True
+E2 original (todas as classes),S3,ToN,CIC,ddos attack-loic-udp,2060,2060,1.0,False,True
+E2 original (todas as classes),S3,ToN,CIC,ddos attacks-loic-http,307300,306803,0.998382687927107,False,True
+E2 original (todas as classes),S3,ToN,CIC,dos attacks-goldeneye,27723,27715,0.9997114309418172,False,True
+E2 original (todas as classes),S3,ToN,CIC,dos attacks-hulk,432648,432313,0.9992256984893031,False,True
+E2 original (todas as classes),S3,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S3,ToN,CIC,dos attacks-slowloris,9512,4657,0.48959209419680405,False,True
+E2 original (todas as classes),S3,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),S3,ToN,CIC,infilteration,116361,54662,0.4697622055499695,False,False
+E2 original (todas as classes),S3,ToN,CIC,sql injection,432,427,0.9884259259259259,False,True
+E2 original (todas as classes),S3,ToN,CIC,ssh-bruteforce,94979,94095,0.9906926794344013,False,False
+E2 original (todas as classes),S3,CIC,UNSW,analysis,770,390,0.5064935064935066,False,False
+E2 original (todas as classes),S3,CIC,UNSW,backdoor,833,527,0.6326530612244898,False,False
+E2 original (todas as classes),S3,CIC,UNSW,dos,4172,907,0.2174017257909875,False,True
+E2 original (todas as classes),S3,CIC,UNSW,exploits,29905,2373,0.07935127905032602,False,False
+E2 original (todas as classes),S3,CIC,UNSW,fuzzers,20645,6095,0.2952288689755389,False,False
+E2 original (todas as classes),S3,CIC,UNSW,generic,5992,1126,0.18791722296395197,False,False
+E2 original (todas as classes),S3,CIC,UNSW,reconnaissance,11171,4767,0.4267299257004744,False,False
+E2 original (todas as classes),S3,CIC,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+E2 original (todas as classes),S3,CIC,UNSW,worms,164,21,0.12804878048780488,False,False
+E2 original (todas as classes),S3,CIC,ToN,backdoor,16259,142,0.008733624454148492,False,False
+E2 original (todas as classes),S3,CIC,ToN,ddos,1746590,79646,0.045600856526145206,False,True
+E2 original (todas as classes),S3,CIC,ToN,dos,654359,601101,0.9186104263867387,False,True
+E2 original (todas as classes),S3,CIC,ToN,injection,660467,127277,0.1927075841790733,False,True
+E2 original (todas as classes),S3,CIC,ToN,mitm,7682,7329,0.9540484248893517,False,False
+E2 original (todas as classes),S3,CIC,ToN,password,993718,264963,0.2666380200419033,False,False
+E2 original (todas as classes),S3,CIC,ToN,ransomware,3357,423,0.12600536193029488,False,False
+E2 original (todas as classes),S3,CIC,ToN,scanning,3002169,1124032,0.3744066373345405,False,False
+E2 original (todas as classes),S3,CIC,ToN,xss,2449955,1325651,0.541091979240435,False,False
+E2 original (todas as classes),S4,UNSW,ToN,backdoor,16259,113,0.006949996924780155,True,True
+E2 original (todas as classes),S4,UNSW,ToN,ddos,1746590,1182136,0.676825127820496,False,False
+E2 original (todas as classes),S4,UNSW,ToN,dos,654359,460096,0.7031247373383724,True,True
+E2 original (todas as classes),S4,UNSW,ToN,injection,660467,195210,0.2955635936390463,False,False
+E2 original (todas as classes),S4,UNSW,ToN,mitm,7682,5754,0.7490236917469408,False,False
+E2 original (todas as classes),S4,UNSW,ToN,password,993718,152999,0.15396621576745118,False,False
+E2 original (todas as classes),S4,UNSW,ToN,ransomware,3357,101,0.030086386654751274,False,False
+E2 original (todas as classes),S4,UNSW,ToN,scanning,3002169,1834266,0.610980261271101,False,False
+E2 original (todas as classes),S4,UNSW,ToN,xss,2449955,564556,0.23043525289240008,False,False
+E2 original (todas as classes),S4,UNSW,CIC,bot,143097,0,0.0,False,False
+E2 original (todas as classes),S4,UNSW,CIC,brute force -web,2143,65,0.030331311245916925,False,False
+E2 original (todas as classes),S4,UNSW,CIC,brute force -xss,927,47,0.05070118662351675,False,False
+E2 original (todas as classes),S4,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+E2 original (todas as classes),S4,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+E2 original (todas as classes),S4,UNSW,CIC,ddos attacks-loic-http,307300,17333,0.05640416531077119,False,False
+E2 original (todas as classes),S4,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+E2 original (todas as classes),S4,UNSW,CIC,dos attacks-hulk,432648,459,0.0010609086370444443,False,True
+E2 original (todas as classes),S4,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+E2 original (todas as classes),S4,UNSW,CIC,dos attacks-slowloris,9512,2285,0.2402228763666947,False,True
+E2 original (todas as classes),S4,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+E2 original (todas as classes),S4,UNSW,CIC,infilteration,116361,11479,0.09864989128659951,False,False
+E2 original (todas as classes),S4,UNSW,CIC,sql injection,432,0,0.0,False,False
+E2 original (todas as classes),S4,UNSW,CIC,ssh-bruteforce,94979,33,0.0003474452247338444,False,False
+E2 original (todas as classes),S4,ToN,UNSW,analysis,770,386,0.5012987012987014,False,False
+E2 original (todas as classes),S4,ToN,UNSW,backdoor,833,185,0.22208883553421366,True,True
+E2 original (todas as classes),S4,ToN,UNSW,dos,4172,1977,0.4738734419942474,True,True
+E2 original (todas as classes),S4,ToN,UNSW,exploits,29905,16155,0.540210667112523,False,False
+E2 original (todas as classes),S4,ToN,UNSW,fuzzers,20645,5350,0.25914264955194966,False,False
+E2 original (todas as classes),S4,ToN,UNSW,generic,5992,2125,0.3546395193591455,False,False
+E2 original (todas as classes),S4,ToN,UNSW,reconnaissance,11171,61,0.005460567540954253,False,False
+E2 original (todas as classes),S4,ToN,UNSW,shellcode,1427,0,0.0,False,False
+E2 original (todas as classes),S4,ToN,UNSW,worms,164,2,0.012195121951219523,False,False
+E2 original (todas as classes),S4,ToN,CIC,bot,143097,8976,0.0627266819010881,False,False
+E2 original (todas as classes),S4,ToN,CIC,brute force -web,2143,1981,0.9244050396640224,False,False
+E2 original (todas as classes),S4,ToN,CIC,brute force -xss,927,906,0.9773462783171522,False,False
+E2 original (todas as classes),S4,ToN,CIC,ddos attack-hoic,1080858,1080858,1.0,False,True
+E2 original (todas as classes),S4,ToN,CIC,ddos attack-loic-udp,2060,2060,1.0,False,True
+E2 original (todas as classes),S4,ToN,CIC,ddos attacks-loic-http,307300,306793,0.9983501464367068,False,True
+E2 original (todas as classes),S4,ToN,CIC,dos attacks-goldeneye,27723,27713,0.9996392886772716,False,True
+E2 original (todas as classes),S4,ToN,CIC,dos attacks-hulk,432648,424362,0.9808481721861652,False,True
+E2 original (todas as classes),S4,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+E2 original (todas as classes),S4,ToN,CIC,dos attacks-slowloris,9512,450,0.04730866274179979,False,True
+E2 original (todas as classes),S4,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+E2 original (todas as classes),S4,ToN,CIC,infilteration,116361,84433,0.72561253340896,False,False
+E2 original (todas as classes),S4,ToN,CIC,sql injection,432,413,0.9560185185185185,False,True
+E2 original (todas as classes),S4,ToN,CIC,ssh-bruteforce,94979,80838,0.8511144568799419,False,False
+E2 original (todas as classes),S4,CIC,UNSW,analysis,770,615,0.7987012987012987,False,False
+E2 original (todas as classes),S4,CIC,UNSW,backdoor,833,654,0.7851140456182473,False,False
+E2 original (todas as classes),S4,CIC,UNSW,dos,4172,2185,0.5237296260786194,False,True
+E2 original (todas as classes),S4,CIC,UNSW,exploits,29905,13195,0.4412305634509279,False,False
+E2 original (todas as classes),S4,CIC,UNSW,fuzzers,20645,17068,0.8267377088883507,False,False
+E2 original (todas as classes),S4,CIC,UNSW,generic,5992,3765,0.6283377837116155,False,False
+E2 original (todas as classes),S4,CIC,UNSW,reconnaissance,11171,6275,0.5617223167129174,False,False
+E2 original (todas as classes),S4,CIC,UNSW,shellcode,1427,1201,0.8416257883672039,False,False
+E2 original (todas as classes),S4,CIC,UNSW,worms,164,106,0.6463414634146342,False,False
+E2 original (todas as classes),S4,CIC,ToN,backdoor,16259,370,0.022756627098837523,False,False
+E2 original (todas as classes),S4,CIC,ToN,ddos,1746590,959866,0.5495657252131296,False,True
+E2 original (todas as classes),S4,CIC,ToN,dos,654359,630279,0.9632006284012293,False,True
+E2 original (todas as classes),S4,CIC,ToN,injection,660467,377769,0.5719725588106597,False,True
+E2 original (todas as classes),S4,CIC,ToN,mitm,7682,7465,0.9717521478781568,False,False
+E2 original (todas as classes),S4,CIC,ToN,password,993718,890653,0.8962834526495445,False,False
+E2 original (todas as classes),S4,CIC,ToN,ransomware,3357,2779,0.8278224605302353,False,False
+E2 original (todas as classes),S4,CIC,ToN,scanning,3002169,1159853,0.38633834404392287,False,False
+E2 original (todas as classes),S4,CIC,ToN,xss,2449955,2317099,0.9457720652011976,False,False
+pesos balanceados,Baseline,UNSW,ToN,backdoor,16259,16043,0.9867150501260841,True,True
+pesos balanceados,Baseline,UNSW,ToN,ddos,1746590,26706,0.01529036579849879,False,False
+pesos balanceados,Baseline,UNSW,ToN,dos,654359,37300,0.05700234886354432,True,True
+pesos balanceados,Baseline,UNSW,ToN,injection,660467,6923,0.010481977146473632,False,False
+pesos balanceados,Baseline,UNSW,ToN,mitm,7682,621,0.08083832335329341,False,False
+pesos balanceados,Baseline,UNSW,ToN,password,993718,17039,0.017146715667825278,False,False
+pesos balanceados,Baseline,UNSW,ToN,ransomware,3357,2538,0.7560321715817694,False,False
+pesos balanceados,Baseline,UNSW,ToN,scanning,3002169,2663134,0.8870699817365378,False,False
+pesos balanceados,Baseline,UNSW,ToN,xss,2449955,27073,0.011050407048292724,False,False
+pesos balanceados,Baseline,UNSW,CIC,bot,143097,26,0.00018169493420546902,False,False
+pesos balanceados,Baseline,UNSW,CIC,brute force -web,2143,64,0.029864675688287448,False,False
+pesos balanceados,Baseline,UNSW,CIC,brute force -xss,927,47,0.05070118662351672,False,False
+pesos balanceados,Baseline,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+pesos balanceados,Baseline,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+pesos balanceados,Baseline,UNSW,CIC,ddos attacks-loic-http,307300,26964,0.08774487471526196,False,False
+pesos balanceados,Baseline,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+pesos balanceados,Baseline,UNSW,CIC,dos attacks-hulk,432648,79,0.00018259647565688504,False,True
+pesos balanceados,Baseline,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,Baseline,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+pesos balanceados,Baseline,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,Baseline,UNSW,CIC,infilteration,116361,24227,0.20820549840582325,False,False
+pesos balanceados,Baseline,UNSW,CIC,sql injection,432,0,0.0,False,False
+pesos balanceados,Baseline,UNSW,CIC,ssh-bruteforce,94979,0,0.0,False,False
+pesos balanceados,S1,UNSW,ToN,backdoor,16259,110,0.006765483732086844,True,True
+pesos balanceados,S1,UNSW,ToN,ddos,1746590,10693,0.006122215288075622,False,False
+pesos balanceados,S1,UNSW,ToN,dos,654359,98515,0.15055191416332625,True,True
+pesos balanceados,S1,UNSW,ToN,injection,660467,20481,0.031009876345070988,False,False
+pesos balanceados,S1,UNSW,ToN,mitm,7682,1719,0.22376985160114554,False,False
+pesos balanceados,S1,UNSW,ToN,password,993718,64818,0.06522776079330353,False,False
+pesos balanceados,S1,UNSW,ToN,ransomware,3357,53,0.015787905868334822,False,False
+pesos balanceados,S1,UNSW,ToN,scanning,3002169,142856,0.04758426324434101,False,False
+pesos balanceados,S1,UNSW,ToN,xss,2449955,31494,0.012854929988509994,False,False
+pesos balanceados,S1,UNSW,CIC,bot,143097,0,0.0,False,False
+pesos balanceados,S1,UNSW,CIC,brute force -web,2143,65,0.03033131124591694,False,False
+pesos balanceados,S1,UNSW,CIC,brute force -xss,927,47,0.05070118662351672,False,False
+pesos balanceados,S1,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+pesos balanceados,S1,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+pesos balanceados,S1,UNSW,CIC,ddos attacks-loic-http,307300,26966,0.08775138301334201,False,False
+pesos balanceados,S1,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+pesos balanceados,S1,UNSW,CIC,dos attacks-hulk,432648,194,0.00044840147186627464,False,True
+pesos balanceados,S1,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,S1,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+pesos balanceados,S1,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S1,UNSW,CIC,infilteration,116361,27274,0.23439124792671084,False,False
+pesos balanceados,S1,UNSW,CIC,sql injection,432,0,0.0,False,False
+pesos balanceados,S1,UNSW,CIC,ssh-bruteforce,94979,32,0.00033691658156013434,False,False
+pesos balanceados,S2,UNSW,ToN,backdoor,16259,111,0.00682698812965127,True,True
+pesos balanceados,S2,UNSW,ToN,ddos,1746590,7711,0.00441488843975976,False,False
+pesos balanceados,S2,UNSW,ToN,dos,654359,30898,0.04721872855725985,True,True
+pesos balanceados,S2,UNSW,ToN,injection,660467,13883,0.021019975259929716,False,False
+pesos balanceados,S2,UNSW,ToN,mitm,7682,2663,0.34665451705285083,False,False
+pesos balanceados,S2,UNSW,ToN,password,993718,3740,0.003763643206624012,False,False
+pesos balanceados,S2,UNSW,ToN,ransomware,3357,147,0.043789097408400354,False,False
+pesos balanceados,S2,UNSW,ToN,scanning,3002169,3887,0.0012947305764598861,False,False
+pesos balanceados,S2,UNSW,ToN,xss,2449955,23986,0.0097903839050105,False,False
+pesos balanceados,S2,UNSW,CIC,bot,143097,0,0.0,False,False
+pesos balanceados,S2,UNSW,CIC,brute force -web,2143,63,0.029398040130657957,False,False
+pesos balanceados,S2,UNSW,CIC,brute force -xss,927,45,0.04854368932038835,False,False
+pesos balanceados,S2,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+pesos balanceados,S2,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+pesos balanceados,S2,UNSW,CIC,ddos attacks-loic-http,307300,17335,0.05641067360885128,False,False
+pesos balanceados,S2,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+pesos balanceados,S2,UNSW,CIC,dos attacks-hulk,432648,194,0.00044840147186627464,False,True
+pesos balanceados,S2,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,S2,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+pesos balanceados,S2,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S2,UNSW,CIC,infilteration,116361,9179,0.07888381846151202,False,False
+pesos balanceados,S2,UNSW,CIC,sql injection,432,0,0.0,False,False
+pesos balanceados,S2,UNSW,CIC,ssh-bruteforce,94979,25,0.000263216079343855,False,False
+pesos balanceados,S3,UNSW,ToN,backdoor,16259,110,0.006765483732086844,True,True
+pesos balanceados,S3,UNSW,ToN,ddos,1746590,19864,0.011373018281336775,False,False
+pesos balanceados,S3,UNSW,ToN,dos,654359,22936,0.03505109580520784,True,True
+pesos balanceados,S3,UNSW,ToN,injection,660467,4331,0.006557481297324469,False,False
+pesos balanceados,S3,UNSW,ToN,mitm,7682,1086,0.14136943504295757,False,False
+pesos balanceados,S3,UNSW,ToN,password,993718,43986,0.04426406686806519,False,False
+pesos balanceados,S3,UNSW,ToN,ransomware,3357,16,0.004766160262138814,False,False
+pesos balanceados,S3,UNSW,ToN,scanning,3002169,13341,0.004443787141896409,False,False
+pesos balanceados,S3,UNSW,ToN,xss,2449955,20340,0.008302193305591328,False,False
+pesos balanceados,S3,UNSW,CIC,bot,143097,0,0.0,False,False
+pesos balanceados,S3,UNSW,CIC,brute force -web,2143,59,0.027531497900139992,False,False
+pesos balanceados,S3,UNSW,CIC,brute force -xss,927,42,0.045307443365695796,False,False
+pesos balanceados,S3,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+pesos balanceados,S3,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+pesos balanceados,S3,UNSW,CIC,ddos attacks-loic-http,307300,17328,0.056387894565571105,False,False
+pesos balanceados,S3,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+pesos balanceados,S3,UNSW,CIC,dos attacks-hulk,432648,0,0.0,False,True
+pesos balanceados,S3,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,S3,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+pesos balanceados,S3,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S3,UNSW,CIC,infilteration,116361,7802,0.06704995660057923,False,False
+pesos balanceados,S3,UNSW,CIC,sql injection,432,0,0.0,False,False
+pesos balanceados,S3,UNSW,CIC,ssh-bruteforce,94979,30,0.0003158592952126259,False,False
+pesos balanceados,S4,UNSW,ToN,backdoor,16259,16141,0.9927424810873977,True,True
+pesos balanceados,S4,UNSW,ToN,ddos,1746590,51528,0.029502058296451944,False,False
+pesos balanceados,S4,UNSW,ToN,dos,654359,549496,0.8397469890381274,True,True
+pesos balanceados,S4,UNSW,ToN,injection,660467,37011,0.05603762186452919,False,False
+pesos balanceados,S4,UNSW,ToN,mitm,7682,4273,0.5562353553762042,False,False
+pesos balanceados,S4,UNSW,ToN,password,993718,61527,0.061915956035817,False,False
+pesos balanceados,S4,UNSW,ToN,ransomware,3357,34,0.01012809055704498,False,False
+pesos balanceados,S4,UNSW,ToN,scanning,3002169,144460,0.048118543626291525,False,False
+pesos balanceados,S4,UNSW,ToN,xss,2449955,799403,0.3262929319109943,False,False
+pesos balanceados,S4,UNSW,CIC,bot,143097,0,0.0,False,False
+pesos balanceados,S4,UNSW,CIC,brute force -web,2143,42,0.01959869342043864,False,False
+pesos balanceados,S4,UNSW,CIC,brute force -xss,927,30,0.032362459546925564,False,False
+pesos balanceados,S4,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+pesos balanceados,S4,UNSW,CIC,ddos attack-loic-udp,2060,2,0.000970873786407767,False,False
+pesos balanceados,S4,UNSW,CIC,ddos attacks-loic-http,307300,11250,0.03660917670029287,False,False
+pesos balanceados,S4,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+pesos balanceados,S4,UNSW,CIC,dos attacks-hulk,432648,194,0.00044840147186627464,False,True
+pesos balanceados,S4,UNSW,CIC,dos attacks-slowhttptest,14116,6738,0.4773306885803344,False,True
+pesos balanceados,S4,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+pesos balanceados,S4,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S4,UNSW,CIC,infilteration,116361,18815,0.16169506965392186,False,False
+pesos balanceados,S4,UNSW,CIC,sql injection,432,0,0.0,False,False
+pesos balanceados,S4,UNSW,CIC,ssh-bruteforce,94979,57,0.0006001326609039893,False,False
+pesos balanceados,Baseline,ToN,UNSW,analysis,770,381,0.4948051948051948,False,False
+pesos balanceados,Baseline,ToN,UNSW,backdoor,833,311,0.37334933973589435,True,True
+pesos balanceados,Baseline,ToN,UNSW,dos,4172,3246,0.7780441035474592,True,True
+pesos balanceados,Baseline,ToN,UNSW,exploits,29905,28655,0.9582009697375021,False,False
+pesos balanceados,Baseline,ToN,UNSW,fuzzers,20645,15297,0.7409542262048923,False,False
+pesos balanceados,Baseline,ToN,UNSW,generic,5992,2946,0.4916555407209613,False,False
+pesos balanceados,Baseline,ToN,UNSW,reconnaissance,11171,6379,0.571032136782741,False,False
+pesos balanceados,Baseline,ToN,UNSW,shellcode,1427,710,0.49754730203223546,False,False
+pesos balanceados,Baseline,ToN,UNSW,worms,164,143,0.8719512195121951,False,False
+pesos balanceados,Baseline,ToN,CIC,bot,143097,140121,0.979202918300174,False,False
+pesos balanceados,Baseline,ToN,CIC,brute force -web,2143,2074,0.9678021465235651,False,False
+pesos balanceados,Baseline,ToN,CIC,brute force -xss,927,879,0.948220064724919,False,False
+pesos balanceados,Baseline,ToN,CIC,ddos attack-hoic,1080858,1080858,1.0,False,True
+pesos balanceados,Baseline,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+pesos balanceados,Baseline,ToN,CIC,ddos attacks-loic-http,307300,279851,0.9106768630003255,False,True
+pesos balanceados,Baseline,ToN,CIC,dos attacks-goldeneye,27723,27715,0.9997114309418172,False,True
+pesos balanceados,Baseline,ToN,CIC,dos attacks-hulk,432648,432315,0.9992303211848893,False,True
+pesos balanceados,Baseline,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+pesos balanceados,Baseline,ToN,CIC,dos attacks-slowloris,9512,3291,0.34598402018502944,False,True
+pesos balanceados,Baseline,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+pesos balanceados,Baseline,ToN,CIC,infilteration,116361,19515,0.1677108309485137,False,False
+pesos balanceados,Baseline,ToN,CIC,sql injection,432,427,0.9884259259259259,False,True
+pesos balanceados,Baseline,ToN,CIC,ssh-bruteforce,94979,94945,0.9996420261320924,False,False
+pesos balanceados,S1,ToN,UNSW,analysis,770,0,0.0,False,False
+pesos balanceados,S1,ToN,UNSW,backdoor,833,1,0.0012004801920768306,True,True
+pesos balanceados,S1,ToN,UNSW,dos,4172,14,0.003355704697986577,True,True
+pesos balanceados,S1,ToN,UNSW,exploits,29905,61,0.002039792676809898,False,False
+pesos balanceados,S1,ToN,UNSW,fuzzers,20645,6,0.00029062727052555097,False,False
+pesos balanceados,S1,ToN,UNSW,generic,5992,1,0.00016688918558077436,False,False
+pesos balanceados,S1,ToN,UNSW,reconnaissance,11171,2,0.0001790350013427625,False,False
+pesos balanceados,S1,ToN,UNSW,shellcode,1427,0,0.0,False,False
+pesos balanceados,S1,ToN,UNSW,worms,164,0,0.0,False,False
+pesos balanceados,S1,ToN,CIC,bot,143097,169,0.0011810170723355487,False,False
+pesos balanceados,S1,ToN,CIC,brute force -web,2143,9,0.004199720018665422,False,False
+pesos balanceados,S1,ToN,CIC,brute force -xss,927,1,0.0010787486515641855,False,False
+pesos balanceados,S1,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+pesos balanceados,S1,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+pesos balanceados,S1,ToN,CIC,ddos attacks-loic-http,307300,9638,0.031363488447770906,False,True
+pesos balanceados,S1,ToN,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+pesos balanceados,S1,ToN,CIC,dos attacks-hulk,432648,31,7.165178158687894e-05,False,True
+pesos balanceados,S1,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,S1,ToN,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+pesos balanceados,S1,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S1,ToN,CIC,infilteration,116361,26685,0.22932941449454713,False,False
+pesos balanceados,S1,ToN,CIC,sql injection,432,38,0.08796296296296297,False,True
+pesos balanceados,S1,ToN,CIC,ssh-bruteforce,94979,24,0.00025268743617010077,False,False
+pesos balanceados,S2,ToN,UNSW,analysis,770,1,0.0012987012987012987,False,False
+pesos balanceados,S2,ToN,UNSW,backdoor,833,10,0.012004801920768308,True,True
+pesos balanceados,S2,ToN,UNSW,dos,4172,19,0.004554170661553212,True,True
+pesos balanceados,S2,ToN,UNSW,exploits,29905,29,0.0009697375020899515,False,False
+pesos balanceados,S2,ToN,UNSW,fuzzers,20645,1,4.843787842092516e-05,False,False
+pesos balanceados,S2,ToN,UNSW,generic,5992,7,0.0011682242990654205,False,False
+pesos balanceados,S2,ToN,UNSW,reconnaissance,11171,0,0.0,False,False
+pesos balanceados,S2,ToN,UNSW,shellcode,1427,0,0.0,False,False
+pesos balanceados,S2,ToN,UNSW,worms,164,0,0.0,False,False
+pesos balanceados,S2,ToN,CIC,bot,143097,145,0.0010132986715305002,False,False
+pesos balanceados,S2,ToN,CIC,brute force -web,2143,1,0.0004666355576294914,False,False
+pesos balanceados,S2,ToN,CIC,brute force -xss,927,0,0.0,False,False
+pesos balanceados,S2,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+pesos balanceados,S2,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+pesos balanceados,S2,ToN,CIC,ddos attacks-loic-http,307300,9631,0.03134070940449073,False,True
+pesos balanceados,S2,ToN,CIC,dos attacks-goldeneye,27723,2488,0.08974497709483101,False,True
+pesos balanceados,S2,ToN,CIC,dos attacks-hulk,432648,2,4.622695586250254e-06,False,True
+pesos balanceados,S2,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,S2,ToN,CIC,dos attacks-slowloris,9512,364,0.038267451640033645,False,True
+pesos balanceados,S2,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S2,ToN,CIC,infilteration,116361,28806,0.2475571712171604,False,False
+pesos balanceados,S2,ToN,CIC,sql injection,432,5,0.011574074074074073,False,True
+pesos balanceados,S2,ToN,CIC,ssh-bruteforce,94979,34,0.00035797386790764276,False,False
+pesos balanceados,S3,ToN,UNSW,analysis,770,0,0.0,False,False
+pesos balanceados,S3,ToN,UNSW,backdoor,833,14,0.01680672268907563,True,True
+pesos balanceados,S3,ToN,UNSW,dos,4172,181,0.04338446788111218,True,True
+pesos balanceados,S3,ToN,UNSW,exploits,29905,2611,0.08730981441230563,False,False
+pesos balanceados,S3,ToN,UNSW,fuzzers,20645,13,0.0006296924194720272,False,False
+pesos balanceados,S3,ToN,UNSW,generic,5992,591,0.09863150867823765,False,False
+pesos balanceados,S3,ToN,UNSW,reconnaissance,11171,6,0.0005371050040282875,False,False
+pesos balanceados,S3,ToN,UNSW,shellcode,1427,0,0.0,False,False
+pesos balanceados,S3,ToN,UNSW,worms,164,22,0.13414634146341464,False,False
+pesos balanceados,S3,ToN,CIC,bot,143097,11,7.687093370231382e-05,False,False
+pesos balanceados,S3,ToN,CIC,brute force -web,2143,3,0.0013999066728884741,False,False
+pesos balanceados,S3,ToN,CIC,brute force -xss,927,0,0.0,False,False
+pesos balanceados,S3,ToN,CIC,ddos attack-hoic,1080858,142,0.0001313771096665797,False,True
+pesos balanceados,S3,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+pesos balanceados,S3,ToN,CIC,ddos attacks-loic-http,307300,9633,0.031347217702570776,False,True
+pesos balanceados,S3,ToN,CIC,dos attacks-goldeneye,27723,15537,0.5604371821231469,False,True
+pesos balanceados,S3,ToN,CIC,dos attacks-hulk,432648,7545,0.017439119099129083,False,True
+pesos balanceados,S3,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+pesos balanceados,S3,ToN,CIC,dos attacks-slowloris,9512,558,0.05866274179983179,False,True
+pesos balanceados,S3,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+pesos balanceados,S3,ToN,CIC,infilteration,116361,26311,0.2261152791742938,False,False
+pesos balanceados,S3,ToN,CIC,sql injection,432,3,0.006944444444444444,False,True
+pesos balanceados,S3,ToN,CIC,ssh-bruteforce,94979,34,0.00035797386790764276,False,False
+pesos balanceados,S4,ToN,UNSW,analysis,770,0,0.0,False,False
+pesos balanceados,S4,ToN,UNSW,backdoor,833,0,0.0,True,True
+pesos balanceados,S4,ToN,UNSW,dos,4172,198,0.047459252157238736,True,True
+pesos balanceados,S4,ToN,UNSW,exploits,29905,1158,0.03872262163517806,False,False
+pesos balanceados,S4,ToN,UNSW,fuzzers,20645,868,0.04204407846936304,False,False
+pesos balanceados,S4,ToN,UNSW,generic,5992,114,0.019025367156208277,False,False
+pesos balanceados,S4,ToN,UNSW,reconnaissance,11171,1,8.951750067138126e-05,False,False
+pesos balanceados,S4,ToN,UNSW,shellcode,1427,0,0.0,False,False
+pesos balanceados,S4,ToN,UNSW,worms,164,5,0.03048780487804878,False,False
+pesos balanceados,S4,ToN,CIC,bot,143097,98,0.000684850136620614,False,False
+pesos balanceados,S4,ToN,CIC,brute force -web,2143,2,0.0009332711152589828,False,False
+pesos balanceados,S4,ToN,CIC,brute force -xss,927,0,0.0,False,False
+pesos balanceados,S4,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+pesos balanceados,S4,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+pesos balanceados,S4,ToN,CIC,ddos attacks-loic-http,307300,9635,0.03135372600065083,False,True
+pesos balanceados,S4,ToN,CIC,dos attacks-goldeneye,27723,15889,0.5731342206831872,False,True
+pesos balanceados,S4,ToN,CIC,dos attacks-hulk,432648,7658,0.017700301399752223,False,True
+pesos balanceados,S4,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+pesos balanceados,S4,ToN,CIC,dos attacks-slowloris,9512,2843,0.2988856181665265,False,True
+pesos balanceados,S4,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+pesos balanceados,S4,ToN,CIC,infilteration,116361,29352,0.252249465026942,False,False
+pesos balanceados,S4,ToN,CIC,sql injection,432,3,0.006944444444444444,False,True
+pesos balanceados,S4,ToN,CIC,ssh-bruteforce,94979,14179,0.14928563156066077,False,False
+pesos balanceados,Baseline,CIC,UNSW,analysis,770,70,0.09090909090909091,False,False
+pesos balanceados,Baseline,CIC,UNSW,backdoor,833,49,0.058823529411764705,False,False
+pesos balanceados,Baseline,CIC,UNSW,dos,4172,362,0.08676893576222436,False,True
+pesos balanceados,Baseline,CIC,UNSW,exploits,29905,2524,0.08440060190603578,False,False
+pesos balanceados,Baseline,CIC,UNSW,fuzzers,20645,1776,0.0860256720755631,False,False
+pesos balanceados,Baseline,CIC,UNSW,generic,5992,217,0.036214953271028034,False,False
+pesos balanceados,Baseline,CIC,UNSW,reconnaissance,11171,783,0.07009220302569152,False,False
+pesos balanceados,Baseline,CIC,UNSW,shellcode,1427,52,0.036440084092501754,False,False
+pesos balanceados,Baseline,CIC,UNSW,worms,164,9,0.054878048780487805,False,False
+pesos balanceados,Baseline,CIC,ToN,backdoor,16259,9468,0.5823236361399841,False,False
+pesos balanceados,Baseline,CIC,ToN,ddos,1746590,158166,0.09055702826650788,False,True
+pesos balanceados,Baseline,CIC,ToN,dos,654359,170,0.0002597962280644111,False,True
+pesos balanceados,Baseline,CIC,ToN,injection,660467,8743,0.013237603089934848,False,True
+pesos balanceados,Baseline,CIC,ToN,mitm,7682,35,0.004556105180942463,False,False
+pesos balanceados,Baseline,CIC,ToN,password,993718,67589,0.06801627826002951,False,False
+pesos balanceados,Baseline,CIC,ToN,ransomware,3357,53,0.015787905868334822,False,False
+pesos balanceados,Baseline,CIC,ToN,scanning,3002169,324204,0.10798992328546461,False,False
+pesos balanceados,Baseline,CIC,ToN,xss,2449955,54959,0.02243265692635171,False,False
+pesos balanceados,S1,CIC,UNSW,analysis,770,10,0.012987012987012988,False,False
+pesos balanceados,S1,CIC,UNSW,backdoor,833,15,0.01800720288115246,False,False
+pesos balanceados,S1,CIC,UNSW,dos,4172,54,0.012943432406519654,False,True
+pesos balanceados,S1,CIC,UNSW,exploits,29905,569,0.01902691857548905,False,False
+pesos balanceados,S1,CIC,UNSW,fuzzers,20645,383,0.018551707435214337,False,False
+pesos balanceados,S1,CIC,UNSW,generic,5992,40,0.006675567423230975,False,False
+pesos balanceados,S1,CIC,UNSW,reconnaissance,11171,22,0.0019693850147703877,False,False
+pesos balanceados,S1,CIC,UNSW,shellcode,1427,0,0.0,False,False
+pesos balanceados,S1,CIC,UNSW,worms,164,0,0.0,False,False
+pesos balanceados,S1,CIC,ToN,backdoor,16259,2,0.0001230087951288517,False,False
+pesos balanceados,S1,CIC,ToN,ddos,1746590,3419,0.0019575286701515524,False,True
+pesos balanceados,S1,CIC,ToN,dos,654359,13992,0.021382757782807297,False,True
+pesos balanceados,S1,CIC,ToN,injection,660467,2760,0.004178861320853275,False,True
+pesos balanceados,S1,CIC,ToN,mitm,7682,54,0.007029419422025514,False,False
+pesos balanceados,S1,CIC,ToN,password,993718,19278,0.01939986998323468,False,False
+pesos balanceados,S1,CIC,ToN,ransomware,3357,151,0.04498063747393506,False,False
+pesos balanceados,S1,CIC,ToN,scanning,3002169,320138,0.1066355691501711,False,False
+pesos balanceados,S1,CIC,ToN,xss,2449955,882,0.0003600066123663496,False,False
+pesos balanceados,S2,CIC,UNSW,analysis,770,313,0.4064935064935065,False,False
+pesos balanceados,S2,CIC,UNSW,backdoor,833,349,0.4189675870348139,False,False
+pesos balanceados,S2,CIC,UNSW,dos,4172,616,0.1476510067114094,False,True
+pesos balanceados,S2,CIC,UNSW,exploits,29905,715,0.023909045310148806,False,False
+pesos balanceados,S2,CIC,UNSW,fuzzers,20645,5178,0.2508113344635505,False,False
+pesos balanceados,S2,CIC,UNSW,generic,5992,890,0.1485313751668892,False,False
+pesos balanceados,S2,CIC,UNSW,reconnaissance,11171,4596,0.4114224330856682,False,False
+pesos balanceados,S2,CIC,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+pesos balanceados,S2,CIC,UNSW,worms,164,21,0.12804878048780488,False,False
+pesos balanceados,S2,CIC,ToN,backdoor,16259,3,0.00018451319269327757,False,False
+pesos balanceados,S2,CIC,ToN,ddos,1746590,29045,0.0166295467167452,False,True
+pesos balanceados,S2,CIC,ToN,dos,654359,14292,0.02184122171468567,False,True
+pesos balanceados,S2,CIC,ToN,injection,660467,4640,0.00702533207563739,False,True
+pesos balanceados,S2,CIC,ToN,mitm,7682,9,0.001171569903670919,False,False
+pesos balanceados,S2,CIC,ToN,password,993718,27415,0.02758830976192441,False,False
+pesos balanceados,S2,CIC,ToN,ransomware,3357,102,0.03038427167113494,False,False
+pesos balanceados,S2,CIC,ToN,scanning,3002169,323889,0.10788499914561772,False,False
+pesos balanceados,S2,CIC,ToN,xss,2449955,10704,0.00436905983987461,False,False
+pesos balanceados,S3,CIC,UNSW,analysis,770,313,0.4064935064935065,False,False
+pesos balanceados,S3,CIC,UNSW,backdoor,833,352,0.4225690276110444,False,False
+pesos balanceados,S3,CIC,UNSW,dos,4172,602,0.14429530201342283,False,True
+pesos balanceados,S3,CIC,UNSW,exploits,29905,741,0.02477846513960876,False,False
+pesos balanceados,S3,CIC,UNSW,fuzzers,20645,5276,0.25555824654880116,False,False
+pesos balanceados,S3,CIC,UNSW,generic,5992,890,0.1485313751668892,False,False
+pesos balanceados,S3,CIC,UNSW,reconnaissance,11171,4596,0.4114224330856682,False,False
+pesos balanceados,S3,CIC,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+pesos balanceados,S3,CIC,UNSW,worms,164,21,0.12804878048780488,False,False
+pesos balanceados,S3,CIC,ToN,backdoor,16259,1,6.150439756442585e-05,False,False
+pesos balanceados,S3,CIC,ToN,ddos,1746590,12388,0.007092677732037857,False,True
+pesos balanceados,S3,CIC,ToN,dos,654359,19152,0.029268337411115307,False,True
+pesos balanceados,S3,CIC,ToN,injection,660467,15737,0.023827079929807243,False,True
+pesos balanceados,S3,CIC,ToN,mitm,7682,32,0.004165581879718824,False,False
+pesos balanceados,S3,CIC,ToN,password,993718,265139,0.2668151326633914,False,False
+pesos balanceados,S3,CIC,ToN,ransomware,3357,169,0.050342567768841225,False,False
+pesos balanceados,S3,CIC,ToN,scanning,3002169,325631,0.1084652462935964,False,False
+pesos balanceados,S3,CIC,ToN,xss,2449955,287144,0.11720378537564975,False,False
+pesos balanceados,S4,CIC,UNSW,analysis,770,13,0.016883116883116882,False,False
+pesos balanceados,S4,CIC,UNSW,backdoor,833,80,0.09603841536614646,False,False
+pesos balanceados,S4,CIC,UNSW,dos,4172,142,0.034036433365292426,False,True
+pesos balanceados,S4,CIC,UNSW,exploits,29905,800,0.02675137936799866,False,False
+pesos balanceados,S4,CIC,UNSW,fuzzers,20645,1161,0.056236376846694115,False,False
+pesos balanceados,S4,CIC,UNSW,generic,5992,93,0.015520694259012017,False,False
+pesos balanceados,S4,CIC,UNSW,reconnaissance,11171,756,0.06767523050756423,False,False
+pesos balanceados,S4,CIC,UNSW,shellcode,1427,49,0.03433777154870357,False,False
+pesos balanceados,S4,CIC,UNSW,worms,164,8,0.04878048780487805,False,False
+pesos balanceados,S4,CIC,ToN,backdoor,16259,97,0.005965926563749308,False,False
+pesos balanceados,S4,CIC,ToN,ddos,1746590,5933,0.003396904825975186,False,True
+pesos balanceados,S4,CIC,ToN,dos,654359,36294,0.05546496647864552,False,True
+pesos balanceados,S4,CIC,ToN,injection,660467,24303,0.036796690826339545,False,True
+pesos balanceados,S4,CIC,ToN,mitm,7682,43,0.005597500650872169,False,False
+pesos balanceados,S4,CIC,ToN,password,993718,304250,0.30617338118057635,False,False
+pesos balanceados,S4,CIC,ToN,ransomware,3357,183,0.05451295799821269,False,False
+pesos balanceados,S4,CIC,ToN,scanning,3002169,324093,0.1079529500171376,False,False
+pesos balanceados,S4,CIC,ToN,xss,2449955,287445,0.11732664477510811,False,False
+sem pesos,Baseline,UNSW,ToN,backdoor,16259,16041,0.9865920413309551,True,True
+sem pesos,Baseline,UNSW,ToN,ddos,1746590,349604,0.20016374764541192,False,False
+sem pesos,Baseline,UNSW,ToN,dos,654359,13942,0.021306347127494234,True,True
+sem pesos,Baseline,UNSW,ToN,injection,660467,84514,0.12796097306905568,False,False
+sem pesos,Baseline,UNSW,ToN,mitm,7682,335,0.04360843530330643,False,False
+sem pesos,Baseline,UNSW,ToN,password,993718,23349,0.023496605676862046,False,False
+sem pesos,Baseline,UNSW,ToN,ransomware,3357,400,0.11915400655347036,False,False
+sem pesos,Baseline,UNSW,ToN,scanning,3002169,63669,0.021207666856862487,False,False
+sem pesos,Baseline,UNSW,ToN,xss,2449955,82146,0.033529595441548925,False,False
+sem pesos,Baseline,UNSW,CIC,bot,143097,143097,1.0,False,False
+sem pesos,Baseline,UNSW,CIC,brute force -web,2143,340,0.15865608959402708,False,False
+sem pesos,Baseline,UNSW,CIC,brute force -xss,927,167,0.18015102481121897,False,False
+sem pesos,Baseline,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+sem pesos,Baseline,UNSW,CIC,ddos attack-loic-udp,2060,82,0.039805825242718446,False,False
+sem pesos,Baseline,UNSW,CIC,ddos attacks-loic-http,307300,296677,0.9654311747478035,False,False
+sem pesos,Baseline,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+sem pesos,Baseline,UNSW,CIC,dos attacks-hulk,432648,138,0.0003189659954512675,False,True
+sem pesos,Baseline,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,Baseline,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+sem pesos,Baseline,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,Baseline,UNSW,CIC,infilteration,116361,18519,0.15915126202078017,False,False
+sem pesos,Baseline,UNSW,CIC,sql injection,432,60,0.1388888888888889,False,False
+sem pesos,Baseline,UNSW,CIC,ssh-bruteforce,94979,0,0.0,False,False
+sem pesos,S1,UNSW,ToN,backdoor,16259,115,0.007073005719908974,True,True
+sem pesos,S1,UNSW,ToN,ddos,1746590,17361,0.009939940111875139,False,False
+sem pesos,S1,UNSW,ToN,dos,654359,55596,0.0849625358557,True,True
+sem pesos,S1,UNSW,ToN,injection,660467,18567,0.028111926863870564,False,False
+sem pesos,S1,UNSW,ToN,mitm,7682,1190,0.15490757615204373,False,False
+sem pesos,S1,UNSW,ToN,password,993718,47811,0.04811324742029429,False,False
+sem pesos,S1,UNSW,ToN,ransomware,3357,45,0.013404825737265416,False,False
+sem pesos,S1,UNSW,ToN,scanning,3002169,155948,0.051945110351882255,False,False
+sem pesos,S1,UNSW,ToN,xss,2449955,323940,0.13222283674598104,False,False
+sem pesos,S1,UNSW,CIC,bot,143097,0,0.0,False,False
+sem pesos,S1,UNSW,CIC,brute force -web,2143,186,0.0867942137190854,False,False
+sem pesos,S1,UNSW,CIC,brute force -xss,927,149,0.16073354908306364,False,False
+sem pesos,S1,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+sem pesos,S1,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+sem pesos,S1,UNSW,CIC,ddos attacks-loic-http,307300,26959,0.08772860397006182,False,False
+sem pesos,S1,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+sem pesos,S1,UNSW,CIC,dos attacks-hulk,432648,31,7.165178158687894e-05,False,True
+sem pesos,S1,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S1,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+sem pesos,S1,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,S1,UNSW,CIC,infilteration,116361,40151,0.34505547391308083,False,False
+sem pesos,S1,UNSW,CIC,sql injection,432,0,0.0,False,False
+sem pesos,S1,UNSW,CIC,ssh-bruteforce,94979,0,0.0,False,False
+sem pesos,S2,UNSW,ToN,backdoor,16259,7,0.000430530782950981,True,True
+sem pesos,S2,UNSW,ToN,ddos,1746590,387113,0.2216393085956063,False,False
+sem pesos,S2,UNSW,ToN,dos,654359,56029,0.08562425213071112,True,True
+sem pesos,S2,UNSW,ToN,injection,660467,40866,0.06187440099202534,False,False
+sem pesos,S2,UNSW,ToN,mitm,7682,550,0.07159593855766727,False,False
+sem pesos,S2,UNSW,ToN,password,993718,51390,0.05171487283112513,False,False
+sem pesos,S2,UNSW,ToN,ransomware,3357,273,0.08132260947274352,False,False
+sem pesos,S2,UNSW,ToN,scanning,3002169,20706,0.006897013459268949,False,False
+sem pesos,S2,UNSW,ToN,xss,2449955,310596,0.1267762060935813,False,False
+sem pesos,S2,UNSW,CIC,bot,143097,0,0.0,False,False
+sem pesos,S2,UNSW,CIC,brute force -web,2143,65,0.03033131124591694,False,False
+sem pesos,S2,UNSW,CIC,brute force -xss,927,47,0.05070118662351672,False,False
+sem pesos,S2,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+sem pesos,S2,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+sem pesos,S2,UNSW,CIC,ddos attacks-loic-http,307300,17335,0.05641067360885128,False,False
+sem pesos,S2,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+sem pesos,S2,UNSW,CIC,dos attacks-hulk,432648,205,0.00047382629759065107,False,True
+sem pesos,S2,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S2,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+sem pesos,S2,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,S2,UNSW,CIC,infilteration,116361,13961,0.11998006204828078,False,False
+sem pesos,S2,UNSW,CIC,sql injection,432,0,0.0,False,False
+sem pesos,S2,UNSW,CIC,ssh-bruteforce,94979,25,0.000263216079343855,False,False
+sem pesos,S3,UNSW,ToN,backdoor,16259,15867,0.9758902761547451,True,True
+sem pesos,S3,UNSW,ToN,ddos,1746590,107082,0.06130917960139472,False,False
+sem pesos,S3,UNSW,ToN,dos,654359,18018,0.027535343748615056,True,True
+sem pesos,S3,UNSW,ToN,injection,660467,27834,0.04214290797269205,False,False
+sem pesos,S3,UNSW,ToN,mitm,7682,587,0.07641239260609216,False,False
+sem pesos,S3,UNSW,ToN,password,993718,16551,0.016655630671880754,False,False
+sem pesos,S3,UNSW,ToN,ransomware,3357,19,0.005659815311289842,False,False
+sem pesos,S3,UNSW,ToN,scanning,3002169,142671,0.04752264113046267,False,False
+sem pesos,S3,UNSW,ToN,xss,2449955,21399,0.008734446142888338,False,False
+sem pesos,S3,UNSW,CIC,bot,143097,26,0.00018169493420546902,False,False
+sem pesos,S3,UNSW,CIC,brute force -web,2143,56,0.026131591227251515,False,False
+sem pesos,S3,UNSW,CIC,brute force -xss,927,38,0.040992448759439054,False,False
+sem pesos,S3,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+sem pesos,S3,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+sem pesos,S3,UNSW,CIC,ddos attacks-loic-http,307300,26964,0.08774487471526196,False,False
+sem pesos,S3,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+sem pesos,S3,UNSW,CIC,dos attacks-hulk,432648,244,0.000563968861522531,False,True
+sem pesos,S3,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S3,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+sem pesos,S3,UNSW,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+sem pesos,S3,UNSW,CIC,infilteration,116361,19149,0.16456544718591282,False,False
+sem pesos,S3,UNSW,CIC,sql injection,432,0,0.0,False,False
+sem pesos,S3,UNSW,CIC,ssh-bruteforce,94979,27,0.00028427336569136335,False,False
+sem pesos,S4,UNSW,ToN,backdoor,16259,2,0.0001230087951288517,True,True
+sem pesos,S4,UNSW,ToN,ddos,1746590,2527,0.0014468192306150843,False,False
+sem pesos,S4,UNSW,ToN,dos,654359,20044,0.030631503501900335,True,True
+sem pesos,S4,UNSW,ToN,injection,660467,4232,0.006407587358641689,False,False
+sem pesos,S4,UNSW,ToN,mitm,7682,619,0.08057797448581099,False,False
+sem pesos,S4,UNSW,ToN,password,993718,6507,0.00654813538649798,False,False
+sem pesos,S4,UNSW,ToN,ransomware,3357,7,0.002085195114685731,False,False
+sem pesos,S4,UNSW,ToN,scanning,3002169,139940,0.0466129654926155,False,False
+sem pesos,S4,UNSW,ToN,xss,2449955,85439,0.034873701761869096,False,False
+sem pesos,S4,UNSW,CIC,bot,143097,26,0.00018169493420546902,False,False
+sem pesos,S4,UNSW,CIC,brute force -web,2143,44,0.02053196453569762,False,False
+sem pesos,S4,UNSW,CIC,brute force -xss,927,33,0.03559870550161812,False,False
+sem pesos,S4,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+sem pesos,S4,UNSW,CIC,ddos attack-loic-udp,2060,2,0.000970873786407767,False,False
+sem pesos,S4,UNSW,CIC,ddos attacks-loic-http,307300,11239,0.03657338106085259,False,False
+sem pesos,S4,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+sem pesos,S4,UNSW,CIC,dos attacks-hulk,432648,0,0.0,False,True
+sem pesos,S4,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S4,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+sem pesos,S4,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,S4,UNSW,CIC,infilteration,116361,18513,0.15909969835254079,False,False
+sem pesos,S4,UNSW,CIC,sql injection,432,0,0.0,False,False
+sem pesos,S4,UNSW,CIC,ssh-bruteforce,94979,0,0.0,False,False
+sem pesos,Baseline,ToN,UNSW,analysis,770,420,0.5454545454545454,False,False
+sem pesos,Baseline,ToN,UNSW,backdoor,833,366,0.43937575030012005,True,True
+sem pesos,Baseline,ToN,UNSW,dos,4172,2535,0.6076222435282838,True,True
+sem pesos,Baseline,ToN,UNSW,exploits,29905,21818,0.7295769938137435,False,False
+sem pesos,Baseline,ToN,UNSW,fuzzers,20645,14115,0.6837006539113587,False,False
+sem pesos,Baseline,ToN,UNSW,generic,5992,4403,0.7348130841121495,False,False
+sem pesos,Baseline,ToN,UNSW,reconnaissance,11171,6535,0.5849968668874765,False,False
+sem pesos,Baseline,ToN,UNSW,shellcode,1427,817,0.5725297827610372,False,False
+sem pesos,Baseline,ToN,UNSW,worms,164,149,0.9085365853658537,False,False
+sem pesos,Baseline,ToN,CIC,bot,143097,0,0.0,False,False
+sem pesos,Baseline,ToN,CIC,brute force -web,2143,164,0.07652823145123658,False,False
+sem pesos,Baseline,ToN,CIC,brute force -xss,927,135,0.14563106796116504,False,False
+sem pesos,Baseline,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+sem pesos,Baseline,ToN,CIC,ddos attack-loic-udp,2060,2,0.000970873786407767,False,True
+sem pesos,Baseline,ToN,CIC,ddos attacks-loic-http,307300,281953,0.9175170842824601,False,True
+sem pesos,Baseline,ToN,CIC,dos attacks-goldeneye,27723,27715,0.9997114309418172,False,True
+sem pesos,Baseline,ToN,CIC,dos attacks-hulk,432648,432238,0.9990523474048187,False,True
+sem pesos,Baseline,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+sem pesos,Baseline,ToN,CIC,dos attacks-slowloris,9512,3255,0.34219932716568546,False,True
+sem pesos,Baseline,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+sem pesos,Baseline,ToN,CIC,infilteration,116361,66374,0.5704144859531973,False,False
+sem pesos,Baseline,ToN,CIC,sql injection,432,47,0.1087962962962963,False,True
+sem pesos,Baseline,ToN,CIC,ssh-bruteforce,94979,30,0.0003158592952126259,False,False
+sem pesos,S1,ToN,UNSW,analysis,770,21,0.02727272727272727,False,False
+sem pesos,S1,ToN,UNSW,backdoor,833,47,0.056422569027611044,True,True
+sem pesos,S1,ToN,UNSW,dos,4172,105,0.025167785234899327,True,True
+sem pesos,S1,ToN,UNSW,exploits,29905,1051,0.035144624644708244,False,False
+sem pesos,S1,ToN,UNSW,fuzzers,20645,814,0.03942843303463308,False,False
+sem pesos,S1,ToN,UNSW,generic,5992,53,0.008845126835781042,False,False
+sem pesos,S1,ToN,UNSW,reconnaissance,11171,42,0.0037597350281980127,False,False
+sem pesos,S1,ToN,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S1,ToN,UNSW,worms,164,0,0.0,False,False
+sem pesos,S1,ToN,CIC,bot,143097,0,0.0,False,False
+sem pesos,S1,ToN,CIC,brute force -web,2143,18,0.008399440037330844,False,False
+sem pesos,S1,ToN,CIC,brute force -xss,927,12,0.012944983818770227,False,False
+sem pesos,S1,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+sem pesos,S1,ToN,CIC,ddos attack-loic-udp,2060,2060,1.0,False,True
+sem pesos,S1,ToN,CIC,ddos attacks-loic-http,307300,25347,0.08248291571753986,False,True
+sem pesos,S1,ToN,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+sem pesos,S1,ToN,CIC,dos attacks-hulk,432648,0,0.0,False,True
+sem pesos,S1,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S1,ToN,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+sem pesos,S1,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,S1,ToN,CIC,infilteration,116361,17340,0.14901900121174622,False,False
+sem pesos,S1,ToN,CIC,sql injection,432,0,0.0,False,True
+sem pesos,S1,ToN,CIC,ssh-bruteforce,94979,33,0.00034744522473388855,False,False
+sem pesos,S2,ToN,UNSW,analysis,770,1,0.0012987012987012987,False,False
+sem pesos,S2,ToN,UNSW,backdoor,833,10,0.012004801920768308,True,True
+sem pesos,S2,ToN,UNSW,dos,4172,25,0.005992329817833174,True,True
+sem pesos,S2,ToN,UNSW,exploits,29905,43,0.0014378866410299281,False,False
+sem pesos,S2,ToN,UNSW,fuzzers,20645,1,4.843787842092516e-05,False,False
+sem pesos,S2,ToN,UNSW,generic,5992,7,0.0011682242990654205,False,False
+sem pesos,S2,ToN,UNSW,reconnaissance,11171,0,0.0,False,False
+sem pesos,S2,ToN,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S2,ToN,UNSW,worms,164,0,0.0,False,False
+sem pesos,S2,ToN,CIC,bot,143097,282,0.0019706912094593176,False,False
+sem pesos,S2,ToN,CIC,brute force -web,2143,0,0.0,False,False
+sem pesos,S2,ToN,CIC,brute force -xss,927,3,0.003236245954692557,False,False
+sem pesos,S2,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+sem pesos,S2,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+sem pesos,S2,ToN,CIC,ddos attacks-loic-http,307300,9631,0.03134070940449073,False,True
+sem pesos,S2,ToN,CIC,dos attacks-goldeneye,27723,2352,0.08483930310572449,False,True
+sem pesos,S2,ToN,CIC,dos attacks-hulk,432648,148,0.0003420794733825188,False,True
+sem pesos,S2,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S2,ToN,CIC,dos attacks-slowloris,9512,188,0.019764507989907486,False,True
+sem pesos,S2,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,S2,ToN,CIC,infilteration,116361,28161,0.24201407688142934,False,False
+sem pesos,S2,ToN,CIC,sql injection,432,1,0.0023148148148148147,False,True
+sem pesos,S2,ToN,CIC,ssh-bruteforce,94979,25,0.000263216079343855,False,False
+sem pesos,S3,ToN,UNSW,analysis,770,0,0.0,False,False
+sem pesos,S3,ToN,UNSW,backdoor,833,14,0.01680672268907563,True,True
+sem pesos,S3,ToN,UNSW,dos,4172,175,0.04194630872483222,True,True
+sem pesos,S3,ToN,UNSW,exploits,29905,2609,0.08724293596388563,False,False
+sem pesos,S3,ToN,UNSW,fuzzers,20645,15,0.0007265681763138775,False,False
+sem pesos,S3,ToN,UNSW,generic,5992,591,0.09863150867823765,False,False
+sem pesos,S3,ToN,UNSW,reconnaissance,11171,6,0.0005371050040282875,False,False
+sem pesos,S3,ToN,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S3,ToN,UNSW,worms,164,22,0.13414634146341464,False,False
+sem pesos,S3,ToN,CIC,bot,143097,8679,0.0606511666911256,False,False
+sem pesos,S3,ToN,CIC,brute force -web,2143,0,0.0,False,False
+sem pesos,S3,ToN,CIC,brute force -xss,927,3,0.003236245954692557,False,False
+sem pesos,S3,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+sem pesos,S3,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+sem pesos,S3,ToN,CIC,ddos attacks-loic-http,307300,9642,0.03137650504393101,False,True
+sem pesos,S3,ToN,CIC,dos attacks-goldeneye,27723,23336,0.841755942719042,False,True
+sem pesos,S3,ToN,CIC,dos attacks-hulk,432648,7546,0.01744143044692221,False,True
+sem pesos,S3,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+sem pesos,S3,ToN,CIC,dos attacks-slowloris,9512,970,0.10197645079899074,False,True
+sem pesos,S3,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+sem pesos,S3,ToN,CIC,infilteration,116361,27475,0.23611863081272935,False,False
+sem pesos,S3,ToN,CIC,sql injection,432,3,0.006944444444444444,False,True
+sem pesos,S3,ToN,CIC,ssh-bruteforce,94979,32,0.00033691658156013434,False,False
+sem pesos,S4,ToN,UNSW,analysis,770,8,0.01038961038961039,False,False
+sem pesos,S4,ToN,UNSW,backdoor,833,14,0.01680672268907563,True,True
+sem pesos,S4,ToN,UNSW,dos,4172,205,0.04913710450623202,True,True
+sem pesos,S4,ToN,UNSW,exploits,29905,1899,0.06350108677478683,False,False
+sem pesos,S4,ToN,UNSW,fuzzers,20645,920,0.04456284814725115,False,False
+sem pesos,S4,ToN,UNSW,generic,5992,77,0.012850467289719626,False,False
+sem pesos,S4,ToN,UNSW,reconnaissance,11171,16,0.0014322800107421,False,False
+sem pesos,S4,ToN,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S4,ToN,UNSW,worms,164,0,0.0,False,False
+sem pesos,S4,ToN,CIC,bot,143097,8566,0.05986149255400183,False,False
+sem pesos,S4,ToN,CIC,brute force -web,2143,18,0.008399440037330844,False,False
+sem pesos,S4,ToN,CIC,brute force -xss,927,15,0.016181229773462782,False,False
+sem pesos,S4,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+sem pesos,S4,ToN,CIC,ddos attack-loic-udp,2060,2060,1.0,False,True
+sem pesos,S4,ToN,CIC,ddos attacks-loic-http,307300,305247,0.9933192320208265,False,True
+sem pesos,S4,ToN,CIC,dos attacks-goldeneye,27723,24675,0.8900551888323774,False,True
+sem pesos,S4,ToN,CIC,dos attacks-hulk,432648,7706,0.01781124609382223,False,True
+sem pesos,S4,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+sem pesos,S4,ToN,CIC,dos attacks-slowloris,9512,3049,0.32054247266610597,False,True
+sem pesos,S4,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+sem pesos,S4,ToN,CIC,infilteration,116361,29599,0.2543721693694623,False,False
+sem pesos,S4,ToN,CIC,sql injection,432,3,0.006944444444444444,False,True
+sem pesos,S4,ToN,CIC,ssh-bruteforce,94979,14180,0.14929616020383454,False,False
+sem pesos,Baseline,CIC,UNSW,analysis,770,8,0.01038961038961039,False,False
+sem pesos,Baseline,CIC,UNSW,backdoor,833,28,0.03361344537815126,False,False
+sem pesos,Baseline,CIC,UNSW,dos,4172,156,0.037392138063279005,False,True
+sem pesos,Baseline,CIC,UNSW,exploits,29905,976,0.03263668282895837,False,False
+sem pesos,Baseline,CIC,UNSW,fuzzers,20645,742,0.03594090578832647,False,False
+sem pesos,Baseline,CIC,UNSW,generic,5992,131,0.02186248331108144,False,False
+sem pesos,Baseline,CIC,UNSW,reconnaissance,11171,689,0.06167755796258168,False,False
+sem pesos,Baseline,CIC,UNSW,shellcode,1427,31,0.021723896285914507,False,False
+sem pesos,Baseline,CIC,UNSW,worms,164,8,0.04878048780487805,False,False
+sem pesos,Baseline,CIC,ToN,backdoor,16259,9368,0.5761731963835415,False,False
+sem pesos,Baseline,CIC,ToN,ddos,1746590,151176,0.08655494420556628,False,True
+sem pesos,Baseline,CIC,ToN,dos,654359,195,0.0002980015557209422,False,True
+sem pesos,Baseline,CIC,ToN,injection,660467,5809,0.008795291816245172,False,True
+sem pesos,Baseline,CIC,ToN,mitm,7682,28,0.0036448841447539702,False,False
+sem pesos,Baseline,CIC,ToN,password,993718,7210,0.007255579550737735,False,False
+sem pesos,Baseline,CIC,ToN,ransomware,3357,1,0.0002978850163836759,False,False
+sem pesos,Baseline,CIC,ToN,scanning,3002169,320414,0.10672750268222742,False,False
+sem pesos,Baseline,CIC,ToN,xss,2449955,45628,0.01862401554314263,False,False
+sem pesos,S1,CIC,UNSW,analysis,770,6,0.007792207792207792,False,False
+sem pesos,S1,CIC,UNSW,backdoor,833,9,0.010804321728691477,False,False
+sem pesos,S1,CIC,UNSW,dos,4172,49,0.01174496644295302,False,True
+sem pesos,S1,CIC,UNSW,exploits,29905,340,0.011369336231399432,False,False
+sem pesos,S1,CIC,UNSW,fuzzers,20645,222,0.010753209009445387,False,False
+sem pesos,S1,CIC,UNSW,generic,5992,33,0.005507343124165554,False,False
+sem pesos,S1,CIC,UNSW,reconnaissance,11171,13,0.0011637275087279563,False,False
+sem pesos,S1,CIC,UNSW,shellcode,1427,7,0.004905395935529082,False,False
+sem pesos,S1,CIC,UNSW,worms,164,0,0.0,False,False
+sem pesos,S1,CIC,ToN,backdoor,16259,0,0.0,False,False
+sem pesos,S1,CIC,ToN,ddos,1746590,806,0.00046147063706994775,False,True
+sem pesos,S1,CIC,ToN,dos,654359,13737,0.02099306344071068,False,True
+sem pesos,S1,CIC,ToN,injection,660467,937,0.0014186931368259125,False,True
+sem pesos,S1,CIC,ToN,mitm,7682,4,0.000520697734964853,False,False
+sem pesos,S1,CIC,ToN,password,993718,27631,0.02780567525193264,False,False
+sem pesos,S1,CIC,ToN,ransomware,3357,136,0.04051236222817992,False,False
+sem pesos,S1,CIC,ToN,scanning,3002169,320376,0.1067148451669443,False,False
+sem pesos,S1,CIC,ToN,xss,2449955,141,5.7552077487137516e-05,False,False
+sem pesos,S2,CIC,UNSW,analysis,770,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,backdoor,833,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,dos,4172,0,0.0,False,True
+sem pesos,S2,CIC,UNSW,exploits,29905,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,fuzzers,20645,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,generic,5992,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,reconnaissance,11171,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S2,CIC,UNSW,worms,164,0,0.0,False,False
+sem pesos,S2,CIC,ToN,backdoor,16259,0,0.0,False,False
+sem pesos,S2,CIC,ToN,ddos,1746590,51,2.9199754951076097e-05,False,True
+sem pesos,S2,CIC,ToN,dos,654359,0,0.0,False,True
+sem pesos,S2,CIC,ToN,injection,660467,793,0.0012006655896509592,False,True
+sem pesos,S2,CIC,ToN,mitm,7682,0,0.0,False,False
+sem pesos,S2,CIC,ToN,password,993718,26081,0.026245876596780977,False,False
+sem pesos,S2,CIC,ToN,ransomware,3357,0,0.0,False,False
+sem pesos,S2,CIC,ToN,scanning,3002169,318077,0.10594906549231572,False,False
+sem pesos,S2,CIC,ToN,xss,2449955,2939,0.0011996138704588452,False,False
+sem pesos,S3,CIC,UNSW,analysis,770,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,backdoor,833,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,dos,4172,0,0.0,False,True
+sem pesos,S3,CIC,UNSW,exploits,29905,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,fuzzers,20645,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,generic,5992,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,reconnaissance,11171,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S3,CIC,UNSW,worms,164,0,0.0,False,False
+sem pesos,S3,CIC,ToN,backdoor,16259,0,0.0,False,False
+sem pesos,S3,CIC,ToN,ddos,1746590,18130,0.010380226613000188,False,True
+sem pesos,S3,CIC,ToN,dos,654359,21449,0.03277864291619738,False,True
+sem pesos,S3,CIC,ToN,injection,660467,16324,0.02471584500058292,False,True
+sem pesos,S3,CIC,ToN,mitm,7682,231,0.030070294194220255,False,False
+sem pesos,S3,CIC,ToN,password,993718,2760,0.0027774479278829607,False,False
+sem pesos,S3,CIC,ToN,ransomware,3357,5,0.0014894250819183796,False,False
+sem pesos,S3,CIC,ToN,scanning,3002169,318949,0.10623952215881251,False,False
+sem pesos,S3,CIC,ToN,xss,2449955,172787,0.0705266015090073,False,False
+sem pesos,S4,CIC,UNSW,analysis,770,0,0.0,False,False
+sem pesos,S4,CIC,UNSW,backdoor,833,0,0.0,False,False
+sem pesos,S4,CIC,UNSW,dos,4172,0,0.0,False,True
+sem pesos,S4,CIC,UNSW,exploits,29905,71,0.0023741849189098814,False,False
+sem pesos,S4,CIC,UNSW,fuzzers,20645,0,0.0,False,False
+sem pesos,S4,CIC,UNSW,generic,5992,0,0.0,False,False
+sem pesos,S4,CIC,UNSW,reconnaissance,11171,0,0.0,False,False
+sem pesos,S4,CIC,UNSW,shellcode,1427,0,0.0,False,False
+sem pesos,S4,CIC,UNSW,worms,164,0,0.0,False,False
+sem pesos,S4,CIC,ToN,backdoor,16259,0,0.0,False,False
+sem pesos,S4,CIC,ToN,ddos,1746590,9251,0.005296606530439313,False,True
+sem pesos,S4,CIC,ToN,dos,654359,78,0.00011920062228837687,False,True
+sem pesos,S4,CIC,ToN,injection,660467,11792,0.017854033585326747,False,True
+sem pesos,S4,CIC,ToN,mitm,7682,22,0.002863837542306691,False,False
+sem pesos,S4,CIC,ToN,password,993718,5302,0.005335517722331688,False,False
+sem pesos,S4,CIC,ToN,ransomware,3357,106,0.031575811736669644,False,False
+sem pesos,S4,CIC,ToN,scanning,3002169,318661,0.10614359151666679,False,False
+sem pesos,S4,CIC,ToN,xss,2449955,155969,0.06366198562830745,False,False
+undersampling 1:1,Baseline,UNSW,ToN,backdoor,16259,16176,0.9948951350021527,True,True
+undersampling 1:1,Baseline,UNSW,ToN,ddos,1746590,49456,0.028315746683537635,False,False
+undersampling 1:1,Baseline,UNSW,ToN,dos,654359,424295,0.6484131799211137,True,True
+undersampling 1:1,Baseline,UNSW,ToN,injection,660467,138034,0.20899454476908005,False,False
+undersampling 1:1,Baseline,UNSW,ToN,mitm,7682,3699,0.4815152304087477,False,False
+undersampling 1:1,Baseline,UNSW,ToN,password,993718,584131,0.5878237085370296,False,False
+undersampling 1:1,Baseline,UNSW,ToN,ransomware,3357,2362,0.7036044086982425,False,False
+undersampling 1:1,Baseline,UNSW,ToN,scanning,3002169,2536197,0.8447882181183005,False,False
+undersampling 1:1,Baseline,UNSW,ToN,xss,2449955,1033004,0.4216420301597376,False,False
+undersampling 1:1,Baseline,UNSW,CIC,bot,143097,26,0.00018169493420546902,False,False
+undersampling 1:1,Baseline,UNSW,CIC,brute force -web,2143,64,0.029864675688287448,False,False
+undersampling 1:1,Baseline,UNSW,CIC,brute force -xss,927,47,0.05070118662351672,False,False
+undersampling 1:1,Baseline,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+undersampling 1:1,Baseline,UNSW,CIC,ddos attack-loic-udp,2060,33,0.016019417475728156,False,False
+undersampling 1:1,Baseline,UNSW,CIC,ddos attacks-loic-http,307300,17939,0.05837617962902701,False,False
+undersampling 1:1,Baseline,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+undersampling 1:1,Baseline,UNSW,CIC,dos attacks-hulk,432648,79,0.00018259647565688504,False,True
+undersampling 1:1,Baseline,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,Baseline,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+undersampling 1:1,Baseline,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,Baseline,UNSW,CIC,infilteration,116361,44649,0.3837110372031866,False,False
+undersampling 1:1,Baseline,UNSW,CIC,sql injection,432,0,0.0,False,False
+undersampling 1:1,Baseline,UNSW,CIC,ssh-bruteforce,94979,0,0.0,False,False
+undersampling 1:1,S1,UNSW,ToN,backdoor,16259,138,0.008487606863890768,True,True
+undersampling 1:1,S1,UNSW,ToN,ddos,1746590,44101,0.025249772413674647,False,False
+undersampling 1:1,S1,UNSW,ToN,dos,654359,387550,0.5922589893315443,True,True
+undersampling 1:1,S1,UNSW,ToN,injection,660467,39908,0.06042391217123641,False,False
+undersampling 1:1,S1,UNSW,ToN,mitm,7682,3668,0.47747982296277014,False,False
+undersampling 1:1,S1,UNSW,ToN,password,993718,75761,0.07623993929867427,False,False
+undersampling 1:1,S1,UNSW,ToN,ransomware,3357,353,0.1051534107834376,False,False
+undersampling 1:1,S1,UNSW,ToN,scanning,3002169,145555,0.048483279921949764,False,False
+undersampling 1:1,S1,UNSW,ToN,xss,2449955,659236,0.26908086066886944,False,False
+undersampling 1:1,S1,UNSW,CIC,bot,143097,0,0.0,False,False
+undersampling 1:1,S1,UNSW,CIC,brute force -web,2143,205,0.09566028931404573,False,False
+undersampling 1:1,S1,UNSW,CIC,brute force -xss,927,165,0.1779935275080906,False,False
+undersampling 1:1,S1,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+undersampling 1:1,S1,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+undersampling 1:1,S1,UNSW,CIC,ddos attacks-loic-http,307300,26966,0.08775138301334201,False,False
+undersampling 1:1,S1,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+undersampling 1:1,S1,UNSW,CIC,dos attacks-hulk,432648,333,0.0007696788151106673,False,True
+undersampling 1:1,S1,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,S1,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+undersampling 1:1,S1,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,S1,UNSW,CIC,infilteration,116361,46981,0.40375211625888396,False,False
+undersampling 1:1,S1,UNSW,CIC,sql injection,432,2,0.004629629629629629,False,False
+undersampling 1:1,S1,UNSW,CIC,ssh-bruteforce,94979,32,0.00033691658156013434,False,False
+undersampling 1:1,S2,UNSW,ToN,backdoor,16259,113,0.006949996924780121,True,True
+undersampling 1:1,S2,UNSW,ToN,ddos,1746590,47170,0.027006910608671754,False,False
+undersampling 1:1,S2,UNSW,ToN,dos,654359,52854,0.08077217551833168,True,True
+undersampling 1:1,S2,UNSW,ToN,injection,660467,20666,0.03128998117998325,False,False
+undersampling 1:1,S2,UNSW,ToN,mitm,7682,2722,0.3543348086435824,False,False
+undersampling 1:1,S2,UNSW,ToN,password,993718,89189,0.08975282726085268,False,False
+undersampling 1:1,S2,UNSW,ToN,ransomware,3357,317,0.09442955019362526,False,False
+undersampling 1:1,S2,UNSW,ToN,scanning,3002169,213450,0.07109859571529784,False,False
+undersampling 1:1,S2,UNSW,ToN,xss,2449955,43423,0.017723999012226755,False,False
+undersampling 1:1,S2,UNSW,CIC,bot,143097,0,0.0,False,False
+undersampling 1:1,S2,UNSW,CIC,brute force -web,2143,65,0.03033131124591694,False,False
+undersampling 1:1,S2,UNSW,CIC,brute force -xss,927,47,0.05070118662351672,False,False
+undersampling 1:1,S2,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+undersampling 1:1,S2,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+undersampling 1:1,S2,UNSW,CIC,ddos attacks-loic-http,307300,17335,0.05641067360885128,False,False
+undersampling 1:1,S2,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+undersampling 1:1,S2,UNSW,CIC,dos attacks-hulk,432648,333,0.0007696788151106673,False,True
+undersampling 1:1,S2,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,S2,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+undersampling 1:1,S2,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,S2,UNSW,CIC,infilteration,116361,32916,0.28287828396112097,False,False
+undersampling 1:1,S2,UNSW,CIC,sql injection,432,0,0.0,False,False
+undersampling 1:1,S2,UNSW,CIC,ssh-bruteforce,94979,34,0.00035797386790764276,False,False
+undersampling 1:1,S3,UNSW,ToN,backdoor,16259,13,0.0007995571683375362,True,True
+undersampling 1:1,S3,UNSW,ToN,ddos,1746590,20770,0.011891743339879423,False,False
+undersampling 1:1,S3,UNSW,ToN,dos,654359,25503,0.038974018848980455,True,True
+undersampling 1:1,S3,UNSW,ToN,injection,660467,10216,0.015467843207911978,False,False
+undersampling 1:1,S3,UNSW,ToN,mitm,7682,2649,0.34483207498047386,False,False
+undersampling 1:1,S3,UNSW,ToN,password,993718,52130,0.05245955089874592,False,False
+undersampling 1:1,S3,UNSW,ToN,ransomware,3357,34,0.01012809055704498,False,False
+undersampling 1:1,S3,UNSW,ToN,scanning,3002169,14440,0.00480985580758445,False,False
+undersampling 1:1,S3,UNSW,ToN,xss,2449955,28738,0.011730011367555731,False,False
+undersampling 1:1,S3,UNSW,CIC,bot,143097,1,6.988266700210347e-06,False,False
+undersampling 1:1,S3,UNSW,CIC,brute force -web,2143,68,0.03173121791880541,False,False
+undersampling 1:1,S3,UNSW,CIC,brute force -xss,927,48,0.05177993527508091,False,False
+undersampling 1:1,S3,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+undersampling 1:1,S3,UNSW,CIC,ddos attack-loic-udp,2060,2060,1.0,False,False
+undersampling 1:1,S3,UNSW,CIC,ddos attacks-loic-http,307300,17814,0.05796941099902376,False,False
+undersampling 1:1,S3,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+undersampling 1:1,S3,UNSW,CIC,dos attacks-hulk,432648,115,0.00026580499620938963,False,True
+undersampling 1:1,S3,UNSW,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,S3,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+undersampling 1:1,S3,UNSW,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,S3,UNSW,CIC,infilteration,116361,9155,0.07867756378855459,False,False
+undersampling 1:1,S3,UNSW,CIC,sql injection,432,5,0.011574074074074073,False,False
+undersampling 1:1,S3,UNSW,CIC,ssh-bruteforce,94979,37,0.00038955979742890534,False,False
+undersampling 1:1,S4,UNSW,ToN,backdoor,16259,16216,0.9973553109047297,True,True
+undersampling 1:1,S4,UNSW,ToN,ddos,1746590,305370,0.17483782685117857,False,False
+undersampling 1:1,S4,UNSW,ToN,dos,654359,550309,0.8409894262935178,True,True
+undersampling 1:1,S4,UNSW,ToN,injection,660467,441179,0.667980383577075,False,False
+undersampling 1:1,S4,UNSW,ToN,mitm,7682,4527,0.5892996615464723,False,False
+undersampling 1:1,S4,UNSW,ToN,password,993718,712124,0.7166258435491759,False,False
+undersampling 1:1,S4,UNSW,ToN,ransomware,3357,68,0.02025618111408996,False,False
+undersampling 1:1,S4,UNSW,ToN,scanning,3002169,69509,0.023152927100373095,False,False
+undersampling 1:1,S4,UNSW,ToN,xss,2449955,1662685,0.6786594039482358,False,False
+undersampling 1:1,S4,UNSW,CIC,bot,143097,0,0.0,False,False
+undersampling 1:1,S4,UNSW,CIC,brute force -web,2143,45,0.020998600093327113,False,False
+undersampling 1:1,S4,UNSW,CIC,brute force -xss,927,33,0.03559870550161812,False,False
+undersampling 1:1,S4,UNSW,CIC,ddos attack-hoic,1080858,0,0.0,False,False
+undersampling 1:1,S4,UNSW,CIC,ddos attack-loic-udp,2060,2,0.000970873786407767,False,False
+undersampling 1:1,S4,UNSW,CIC,ddos attacks-loic-http,307300,1619,0.005268467295802148,False,False
+undersampling 1:1,S4,UNSW,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+undersampling 1:1,S4,UNSW,CIC,dos attacks-hulk,432648,194,0.00044840147186627464,False,True
+undersampling 1:1,S4,UNSW,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+undersampling 1:1,S4,UNSW,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+undersampling 1:1,S4,UNSW,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+undersampling 1:1,S4,UNSW,CIC,infilteration,116361,23826,0.2047593265784928,False,False
+undersampling 1:1,S4,UNSW,CIC,sql injection,432,0,0.0,False,False
+undersampling 1:1,S4,UNSW,CIC,ssh-bruteforce,94979,57,0.0006001326609039893,False,False
+undersampling 1:1,Baseline,ToN,UNSW,analysis,770,381,0.4948051948051948,False,False
+undersampling 1:1,Baseline,ToN,UNSW,backdoor,833,311,0.37334933973589435,True,True
+undersampling 1:1,Baseline,ToN,UNSW,dos,4172,3278,0.7857142857142857,True,True
+undersampling 1:1,Baseline,ToN,UNSW,exploits,29905,28700,0.959705734826952,False,False
+undersampling 1:1,Baseline,ToN,UNSW,fuzzers,20645,15296,0.7409057883264712,False,False
+undersampling 1:1,Baseline,ToN,UNSW,generic,5992,2990,0.49899866488651534,False,False
+undersampling 1:1,Baseline,ToN,UNSW,reconnaissance,11171,6379,0.571032136782741,False,False
+undersampling 1:1,Baseline,ToN,UNSW,shellcode,1427,710,0.49754730203223546,False,False
+undersampling 1:1,Baseline,ToN,UNSW,worms,164,143,0.8719512195121951,False,False
+undersampling 1:1,Baseline,ToN,CIC,bot,143097,140112,0.9791400238998721,False,False
+undersampling 1:1,Baseline,ToN,CIC,brute force -web,2143,2087,0.9738684087727485,False,False
+undersampling 1:1,Baseline,ToN,CIC,brute force -xss,927,892,0.9622437971952535,False,False
+undersampling 1:1,Baseline,ToN,CIC,ddos attack-hoic,1080858,1080858,1.0,False,True
+undersampling 1:1,Baseline,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+undersampling 1:1,Baseline,ToN,CIC,ddos attacks-loic-http,307300,279851,0.9106768630003255,False,True
+undersampling 1:1,Baseline,ToN,CIC,dos attacks-goldeneye,27723,27715,0.9997114309418172,False,True
+undersampling 1:1,Baseline,ToN,CIC,dos attacks-hulk,432648,432315,0.9992303211848893,False,True
+undersampling 1:1,Baseline,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+undersampling 1:1,Baseline,ToN,CIC,dos attacks-slowloris,9512,3291,0.34598402018502944,False,True
+undersampling 1:1,Baseline,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+undersampling 1:1,Baseline,ToN,CIC,infilteration,116361,19730,0.169558529060424,False,False
+undersampling 1:1,Baseline,ToN,CIC,sql injection,432,427,0.9884259259259259,False,True
+undersampling 1:1,Baseline,ToN,CIC,ssh-bruteforce,94979,94945,0.9996420261320924,False,False
+undersampling 1:1,S1,ToN,UNSW,analysis,770,0,0.0,False,False
+undersampling 1:1,S1,ToN,UNSW,backdoor,833,1,0.0012004801920768306,True,True
+undersampling 1:1,S1,ToN,UNSW,dos,4172,114,0.02732502396931927,True,True
+undersampling 1:1,S1,ToN,UNSW,exploits,29905,1351,0.04517639190770774,False,False
+undersampling 1:1,S1,ToN,UNSW,fuzzers,20645,48,0.0023250181642044078,False,False
+undersampling 1:1,S1,ToN,UNSW,generic,5992,207,0.03454606141522029,False,False
+undersampling 1:1,S1,ToN,UNSW,reconnaissance,11171,5,0.0004475875033569063,False,False
+undersampling 1:1,S1,ToN,UNSW,shellcode,1427,0,0.0,False,False
+undersampling 1:1,S1,ToN,UNSW,worms,164,12,0.07317073170731707,False,False
+undersampling 1:1,S1,ToN,CIC,bot,143097,169,0.0011810170723355487,False,False
+undersampling 1:1,S1,ToN,CIC,brute force -web,2143,9,0.004199720018665422,False,False
+undersampling 1:1,S1,ToN,CIC,brute force -xss,927,1,0.0010787486515641855,False,False
+undersampling 1:1,S1,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+undersampling 1:1,S1,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+undersampling 1:1,S1,ToN,CIC,ddos attacks-loic-http,307300,9638,0.031363488447770906,False,True
+undersampling 1:1,S1,ToN,CIC,dos attacks-goldeneye,27723,0,0.0,False,True
+undersampling 1:1,S1,ToN,CIC,dos attacks-hulk,432648,31,7.165178158687894e-05,False,True
+undersampling 1:1,S1,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,S1,ToN,CIC,dos attacks-slowloris,9512,0,0.0,False,True
+undersampling 1:1,S1,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,S1,ToN,CIC,infilteration,116361,26612,0.22870205653096828,False,False
+undersampling 1:1,S1,ToN,CIC,sql injection,432,38,0.08796296296296297,False,True
+undersampling 1:1,S1,ToN,CIC,ssh-bruteforce,94979,24,0.00025268743617010077,False,False
+undersampling 1:1,S2,ToN,UNSW,analysis,770,0,0.0,False,False
+undersampling 1:1,S2,ToN,UNSW,backdoor,833,10,0.012004801920768308,True,True
+undersampling 1:1,S2,ToN,UNSW,dos,4172,16,0.003835091083413231,True,True
+undersampling 1:1,S2,ToN,UNSW,exploits,29905,24,0.0008025413810399598,False,False
+undersampling 1:1,S2,ToN,UNSW,fuzzers,20645,1,4.843787842092516e-05,False,False
+undersampling 1:1,S2,ToN,UNSW,generic,5992,7,0.0011682242990654205,False,False
+undersampling 1:1,S2,ToN,UNSW,reconnaissance,11171,0,0.0,False,False
+undersampling 1:1,S2,ToN,UNSW,shellcode,1427,0,0.0,False,False
+undersampling 1:1,S2,ToN,UNSW,worms,164,0,0.0,False,False
+undersampling 1:1,S2,ToN,CIC,bot,143097,145,0.0010132986715305002,False,False
+undersampling 1:1,S2,ToN,CIC,brute force -web,2143,1,0.0004666355576294914,False,False
+undersampling 1:1,S2,ToN,CIC,brute force -xss,927,0,0.0,False,False
+undersampling 1:1,S2,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+undersampling 1:1,S2,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+undersampling 1:1,S2,ToN,CIC,ddos attacks-loic-http,307300,9631,0.03134070940449073,False,True
+undersampling 1:1,S2,ToN,CIC,dos attacks-goldeneye,27723,2488,0.08974497709483101,False,True
+undersampling 1:1,S2,ToN,CIC,dos attacks-hulk,432648,2,4.622695586250254e-06,False,True
+undersampling 1:1,S2,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,S2,ToN,CIC,dos attacks-slowloris,9512,364,0.038267451640033645,False,True
+undersampling 1:1,S2,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,S2,ToN,CIC,infilteration,116361,28638,0.24611338850645834,False,False
+undersampling 1:1,S2,ToN,CIC,sql injection,432,5,0.011574074074074073,False,True
+undersampling 1:1,S2,ToN,CIC,ssh-bruteforce,94979,34,0.00035797386790764276,False,False
+undersampling 1:1,S3,ToN,UNSW,analysis,770,0,0.0,False,False
+undersampling 1:1,S3,ToN,UNSW,backdoor,833,14,0.01680672268907563,True,True
+undersampling 1:1,S3,ToN,UNSW,dos,4172,181,0.04338446788111218,True,True
+undersampling 1:1,S3,ToN,UNSW,exploits,29905,2604,0.08707573984283565,False,False
+undersampling 1:1,S3,ToN,UNSW,fuzzers,20645,13,0.0006296924194720272,False,False
+undersampling 1:1,S3,ToN,UNSW,generic,5992,591,0.09863150867823765,False,False
+undersampling 1:1,S3,ToN,UNSW,reconnaissance,11171,6,0.0005371050040282875,False,False
+undersampling 1:1,S3,ToN,UNSW,shellcode,1427,0,0.0,False,False
+undersampling 1:1,S3,ToN,UNSW,worms,164,22,0.13414634146341464,False,False
+undersampling 1:1,S3,ToN,CIC,bot,143097,11,7.687093370231382e-05,False,False
+undersampling 1:1,S3,ToN,CIC,brute force -web,2143,3,0.0013999066728884741,False,False
+undersampling 1:1,S3,ToN,CIC,brute force -xss,927,0,0.0,False,False
+undersampling 1:1,S3,ToN,CIC,ddos attack-hoic,1080858,142,0.0001313771096665797,False,True
+undersampling 1:1,S3,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+undersampling 1:1,S3,ToN,CIC,ddos attacks-loic-http,307300,9633,0.031347217702570776,False,True
+undersampling 1:1,S3,ToN,CIC,dos attacks-goldeneye,27723,15537,0.5604371821231469,False,True
+undersampling 1:1,S3,ToN,CIC,dos attacks-hulk,432648,7545,0.017439119099129083,False,True
+undersampling 1:1,S3,ToN,CIC,dos attacks-slowhttptest,14116,0,0.0,False,True
+undersampling 1:1,S3,ToN,CIC,dos attacks-slowloris,9512,558,0.05866274179983179,False,True
+undersampling 1:1,S3,ToN,CIC,ftp-bruteforce,25933,0,0.0,False,False
+undersampling 1:1,S3,ToN,CIC,infilteration,116361,26618,0.22875362019920764,False,False
+undersampling 1:1,S3,ToN,CIC,sql injection,432,3,0.006944444444444444,False,True
+undersampling 1:1,S3,ToN,CIC,ssh-bruteforce,94979,32,0.00033691658156013434,False,False
+undersampling 1:1,S4,ToN,UNSW,analysis,770,0,0.0,False,False
+undersampling 1:1,S4,ToN,UNSW,backdoor,833,0,0.0,True,True
+undersampling 1:1,S4,ToN,UNSW,dos,4172,198,0.047459252157238736,True,True
+undersampling 1:1,S4,ToN,UNSW,exploits,29905,1159,0.03875606085938806,False,False
+undersampling 1:1,S4,ToN,UNSW,fuzzers,20645,868,0.04204407846936304,False,False
+undersampling 1:1,S4,ToN,UNSW,generic,5992,114,0.019025367156208277,False,False
+undersampling 1:1,S4,ToN,UNSW,reconnaissance,11171,1,8.951750067138126e-05,False,False
+undersampling 1:1,S4,ToN,UNSW,shellcode,1427,0,0.0,False,False
+undersampling 1:1,S4,ToN,UNSW,worms,164,5,0.03048780487804878,False,False
+undersampling 1:1,S4,ToN,CIC,bot,143097,98,0.000684850136620614,False,False
+undersampling 1:1,S4,ToN,CIC,brute force -web,2143,2,0.0009332711152589828,False,False
+undersampling 1:1,S4,ToN,CIC,brute force -xss,927,0,0.0,False,False
+undersampling 1:1,S4,ToN,CIC,ddos attack-hoic,1080858,0,0.0,False,True
+undersampling 1:1,S4,ToN,CIC,ddos attack-loic-udp,2060,0,0.0,False,True
+undersampling 1:1,S4,ToN,CIC,ddos attacks-loic-http,307300,9635,0.03135372600065083,False,True
+undersampling 1:1,S4,ToN,CIC,dos attacks-goldeneye,27723,15864,0.5722324423763662,False,True
+undersampling 1:1,S4,ToN,CIC,dos attacks-hulk,432648,7658,0.017700301399752223,False,True
+undersampling 1:1,S4,ToN,CIC,dos attacks-slowhttptest,14116,14116,1.0,False,True
+undersampling 1:1,S4,ToN,CIC,dos attacks-slowloris,9512,2843,0.2988856181665265,False,True
+undersampling 1:1,S4,ToN,CIC,ftp-bruteforce,25933,25933,1.0,False,False
+undersampling 1:1,S4,ToN,CIC,infilteration,116361,29363,0.2523439984187142,False,False
+undersampling 1:1,S4,ToN,CIC,sql injection,432,3,0.006944444444444444,False,True
+undersampling 1:1,S4,ToN,CIC,ssh-bruteforce,94979,14179,0.14928563156066077,False,False
+undersampling 1:1,Baseline,CIC,UNSW,analysis,770,71,0.09220779220779221,False,False
+undersampling 1:1,Baseline,CIC,UNSW,backdoor,833,54,0.06482593037214886,False,False
+undersampling 1:1,Baseline,CIC,UNSW,dos,4172,500,0.11984659635666348,False,True
+undersampling 1:1,Baseline,CIC,UNSW,exploits,29905,2860,0.09563618124059522,False,False
+undersampling 1:1,Baseline,CIC,UNSW,fuzzers,20645,2346,0.11363526277549044,False,False
+undersampling 1:1,Baseline,CIC,UNSW,generic,5992,400,0.06675567423230974,False,False
+undersampling 1:1,Baseline,CIC,UNSW,reconnaissance,11171,784,0.0701817205263629,False,False
+undersampling 1:1,Baseline,CIC,UNSW,shellcode,1427,52,0.036440084092501754,False,False
+undersampling 1:1,Baseline,CIC,UNSW,worms,164,28,0.17073170731707318,False,False
+undersampling 1:1,Baseline,CIC,ToN,backdoor,16259,9342,0.5745740820468663,False,False
+undersampling 1:1,Baseline,CIC,ToN,ddos,1746590,157981,0.09045110758678339,False,True
+undersampling 1:1,Baseline,CIC,ToN,dos,654359,163,0.0002490987363205824,False,True
+undersampling 1:1,Baseline,CIC,ToN,injection,660467,9146,0.013847777405986975,False,True
+undersampling 1:1,Baseline,CIC,ToN,mitm,7682,37,0.0048164540484248895,False,False
+undersampling 1:1,Baseline,CIC,ToN,password,993718,67946,0.06837553511157089,False,False
+undersampling 1:1,Baseline,CIC,ToN,ransomware,3357,73,0.021745606196008342,False,False
+undersampling 1:1,Baseline,CIC,ToN,scanning,3002169,324318,0.10802789583131396,False,False
+undersampling 1:1,Baseline,CIC,ToN,xss,2449955,54987,0.02244408570769667,False,False
+undersampling 1:1,S1,CIC,UNSW,analysis,770,6,0.007792207792207792,False,False
+undersampling 1:1,S1,CIC,UNSW,backdoor,833,77,0.09243697478991597,False,False
+undersampling 1:1,S1,CIC,UNSW,dos,4172,296,0.07094918504314478,False,True
+undersampling 1:1,S1,CIC,UNSW,exploits,29905,3605,0.12054840327704397,False,False
+undersampling 1:1,S1,CIC,UNSW,fuzzers,20645,3051,0.14778396706224267,False,False
+undersampling 1:1,S1,CIC,UNSW,generic,5992,94,0.01568758344459279,False,False
+undersampling 1:1,S1,CIC,UNSW,reconnaissance,11171,6148,0.550353594127652,False,False
+undersampling 1:1,S1,CIC,UNSW,shellcode,1427,538,0.3770147161878066,False,False
+undersampling 1:1,S1,CIC,UNSW,worms,164,14,0.08536585365853659,False,False
+undersampling 1:1,S1,CIC,ToN,backdoor,16259,2,0.0001230087951288517,False,False
+undersampling 1:1,S1,CIC,ToN,ddos,1746590,3496,0.00200161457468553,False,True
+undersampling 1:1,S1,CIC,ToN,dos,654359,13764,0.021034325194579734,False,True
+undersampling 1:1,S1,CIC,ToN,injection,660467,3147,0.004764810353885963,False,True
+undersampling 1:1,S1,CIC,ToN,mitm,7682,58,0.007550117156990367,False,False
+undersampling 1:1,S1,CIC,ToN,password,993718,19613,0.01973698775709004,False,False
+undersampling 1:1,S1,CIC,ToN,ransomware,3357,156,0.04647006255585344,False,False
+undersampling 1:1,S1,CIC,ToN,scanning,3002169,320180,0.10664955903548401,False,False
+undersampling 1:1,S1,CIC,ToN,xss,2449955,856,0.00034939417254602635,False,False
+undersampling 1:1,S2,CIC,UNSW,analysis,770,313,0.4064935064935065,False,False
+undersampling 1:1,S2,CIC,UNSW,backdoor,833,356,0.42737094837935174,False,False
+undersampling 1:1,S2,CIC,UNSW,dos,4172,656,0.15723873441994246,False,True
+undersampling 1:1,S2,CIC,UNSW,exploits,29905,877,0.029326199632168534,False,False
+undersampling 1:1,S2,CIC,UNSW,fuzzers,20645,5922,0.2868491160087188,False,False
+undersampling 1:1,S2,CIC,UNSW,generic,5992,903,0.15070093457943926,False,False
+undersampling 1:1,S2,CIC,UNSW,reconnaissance,11171,4596,0.4114224330856682,False,False
+undersampling 1:1,S2,CIC,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+undersampling 1:1,S2,CIC,UNSW,worms,164,21,0.12804878048780488,False,False
+undersampling 1:1,S2,CIC,ToN,backdoor,16259,3,0.00018451319269327757,False,False
+undersampling 1:1,S2,CIC,ToN,ddos,1746590,28835,0.016509312431652535,False,True
+undersampling 1:1,S2,CIC,ToN,dos,654359,14292,0.02184122171468567,False,True
+undersampling 1:1,S2,CIC,ToN,injection,660467,4657,0.007051071438845544,False,True
+undersampling 1:1,S2,CIC,ToN,mitm,7682,22,0.002863837542306691,False,False
+undersampling 1:1,S2,CIC,ToN,password,993718,31105,0.031301636882898366,False,False
+undersampling 1:1,S2,CIC,ToN,ransomware,3357,112,0.0333631218349717,False,False
+undersampling 1:1,S2,CIC,ToN,scanning,3002169,324122,0.10796260969985368,False,False
+undersampling 1:1,S2,CIC,ToN,xss,2449955,10204,0.004164974458714548,False,False
+undersampling 1:1,S3,CIC,UNSW,analysis,770,313,0.4064935064935065,False,False
+undersampling 1:1,S3,CIC,UNSW,backdoor,833,352,0.4225690276110444,False,False
+undersampling 1:1,S3,CIC,UNSW,dos,4172,602,0.14429530201342283,False,True
+undersampling 1:1,S3,CIC,UNSW,exploits,29905,743,0.024845343588028757,False,False
+undersampling 1:1,S3,CIC,UNSW,fuzzers,20645,5276,0.25555824654880116,False,False
+undersampling 1:1,S3,CIC,UNSW,generic,5992,891,0.14869826435246997,False,False
+undersampling 1:1,S3,CIC,UNSW,reconnaissance,11171,4596,0.4114224330856682,False,False
+undersampling 1:1,S3,CIC,UNSW,shellcode,1427,716,0.5017519271198319,False,False
+undersampling 1:1,S3,CIC,UNSW,worms,164,21,0.12804878048780488,False,False
+undersampling 1:1,S3,CIC,ToN,backdoor,16259,1,6.150439756442585e-05,False,False
+undersampling 1:1,S3,CIC,ToN,ddos,1746590,14019,0.008026497346257565,False,True
+undersampling 1:1,S3,CIC,ToN,dos,654359,19176,0.029305014525665574,False,True
+undersampling 1:1,S3,CIC,ToN,injection,660467,16607,0.02514432969398925,False,True
+undersampling 1:1,S3,CIC,ToN,mitm,7682,44,0.005727675084613382,False,False
+undersampling 1:1,S3,CIC,ToN,password,993718,265209,0.2668855751833015,False,False
+undersampling 1:1,S3,CIC,ToN,ransomware,3357,169,0.050342567768841225,False,False
+undersampling 1:1,S3,CIC,ToN,scanning,3002169,325519,0.10842793993276195,False,False
+undersampling 1:1,S3,CIC,ToN,xss,2449955,293103,0.11963607494831538,False,False
+undersampling 1:1,S4,CIC,UNSW,analysis,770,13,0.016883116883116882,False,False
+undersampling 1:1,S4,CIC,UNSW,backdoor,833,80,0.09603841536614646,False,False
+undersampling 1:1,S4,CIC,UNSW,dos,4172,139,0.03331735378715245,False,True
+undersampling 1:1,S4,CIC,UNSW,exploits,29905,800,0.02675137936799866,False,False
+undersampling 1:1,S4,CIC,UNSW,fuzzers,20645,1161,0.056236376846694115,False,False
+undersampling 1:1,S4,CIC,UNSW,generic,5992,93,0.015520694259012017,False,False
+undersampling 1:1,S4,CIC,UNSW,reconnaissance,11171,754,0.06749619550622146,False,False
+undersampling 1:1,S4,CIC,UNSW,shellcode,1427,49,0.03433777154870357,False,False
+undersampling 1:1,S4,CIC,UNSW,worms,164,8,0.04878048780487805,False,False
+undersampling 1:1,S4,CIC,ToN,backdoor,16259,97,0.005965926563749308,False,False
+undersampling 1:1,S4,CIC,ToN,ddos,1746590,6120,0.0035039705941291317,False,True
+undersampling 1:1,S4,CIC,ToN,dos,654359,36297,0.0554695511179643,False,True
+undersampling 1:1,S4,CIC,ToN,injection,660467,24721,0.0374295763452224,False,True
+undersampling 1:1,S4,CIC,ToN,mitm,7682,62,0.00807081489195522,False,False
+undersampling 1:1,S4,CIC,ToN,password,993718,304264,0.3061874696845584,False,False
+undersampling 1:1,S4,CIC,ToN,ransomware,3357,183,0.05451295799821269,False,False
+undersampling 1:1,S4,CIC,ToN,scanning,3002169,324071,0.1079456219819737,False,False
+undersampling 1:1,S4,CIC,ToN,xss,2449955,290364,0.11851809523032056,False,False
