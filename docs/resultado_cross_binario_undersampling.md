@@ -109,26 +109,47 @@ O tempo inclui treinar a árvore e testar nos outros dois datasets.
    custo no recall do benigno. Contra o E2 original (0,692), o recall é menor, e o do
    benigno é muito maior.
 
-## Complemento: regra de decisão sem retreino no E3 (só validação)
+## Complemento: regra de decisão sem retreino no E3 (validação e teste)
 
-Eu calibrei na validação o limiar por classe e a correção de prior para as MLPs S22 e
-S10. A classe guardada, escolhida pela regra dos 5 % dos falsos alarmes, foi
-`infilteration`. **O teste ainda não foi lido**, e os números de validação são otimistas.
+Eu calibrei na validação o limiar por classe e a correção de prior para as MLPs do
+baseline, da S22 e da S10. A classe guardada, escolhida pela regra dos 5 % dos falsos
+alarmes, foi `infilteration`. As escolhas ficaram gravadas em
+`limiares_antes_do_teste.json`, e o teste foi lido uma única vez, em 02/12/2026.
 
-| Solução | Regra | F1-macro | Recall do benigno | Recall de ataque | Precisão de ataque |
-|---|---|---|---|---|---|
-| S22 | atual | 0,551 | 0,456 | 0,984 | 0,483 |
-| S22 | limiar de 0,8 em `infilteration` | 0,559 | 0,887 | 0,976 | 0,817 |
-| S22 | correção de prior, alfa 0,2 | 0,571 | 0,842 | 0,974 | 0,761 |
-| S10 | atual | 0,464 | 0,353 | 0,986 | 0,441 |
-| S10 | limiar de 0,8 em `infilteration` | 0,468 | 0,815 | 0,977 | 0,732 |
-| S10 | correção de prior, alfa 0,1 | 0,479 | 0,574 | 0,979 | 0,543 |
+Teste reservado do E3:
 
-Na validação, um único limiar na classe `infilteration` quase dobra o recall do benigno
-da S22 (de 0,456 para 0,887), com perda de 0,008 no recall de ataque. No teste o ganho
-deve ser menor, porque lá 26,7 % dos falsos alarmes do baseline vão para `scanning`, e a
-validação não mostrou esse desvio (Entrada 009). O baseline do E3 ainda não foi
-calibrado.
+| Solução | Regra | F1-macro | Acurácia | Recall do benigno | Recall de ataque | Precisão de ataque |
+|---|---|---|---|---|---|---|
+| Baseline (37) | atual | 0,532 | 0,572 | 0,449 | 0,991 | 0,413 |
+| Baseline (37) | limiar de 0,95 em `infilteration` | 0,538 | 0,789 | 0,754 | 0,983 | 0,609 |
+| Baseline (37) | correção de prior, alfa 0,1 | 0,544 | 0,639 | 0,539 | 0,987 | 0,455 |
+| S22 (21) | atual | 0,533 | 0,574 | 0,463 | 0,990 | 0,418 |
+| S22 (21) | limiar de 0,8 em `infilteration` | 0,538 | 0,801 | 0,781 | 0,982 | 0,636 |
+| S22 (21) | correção de prior, alfa 0,2 | 0,550 | 0,784 | 0,756 | 0,980 | 0,611 |
+| S10 (8) | atual | 0,463 | 0,471 | 0,323 | 0,993 | 0,364 |
+| S10 (8) | limiar de 0,8 em `infilteration` | 0,462 | 0,689 | 0,627 | 0,984 | 0,507 |
+| S10 (8) | correção de prior, alfa 0,1 | 0,471 | 0,563 | 0,453 | 0,985 | 0,413 |
+
+Como eu leio:
+
+1. **Um único limiar, sem treinar de novo, recupera boa parte do tráfego benigno.** Na
+   S22, o recall do benigno sobe de 0,463 para 0,781, e os registros benignos barrados
+   caem de 2.013.024 para 820.646. O recall de ataque passa de 0,990 para 0,982.
+2. **A precisão de ataque sobe de 0,418 para 0,636.** De cada 1.000 alarmes da S22,
+   os falsos caem de cerca de 582 para cerca de 364.
+3. **O F1-macro quase não muda** (0,533 para 0,538 com o limiar; 0,550 com a correção de
+   prior). O ganho está no ponto de operação, que o F1-macro não mostrava.
+4. **O ganho no teste é menor que na validação**, como previsto: na validação o recall
+   do benigno da S22 chegou a 0,887. No teste, depois do limiar, 69,4 % dos falsos
+   alarmes que restam vão para `scanning`, desvio que a validação não mostrou. O recall
+   do benigno do ToN continua baixo (0,162 na S22), enquanto o do CIC sobe de 0,531 para
+   0,945.
+5. **A conclusão principal do E3 se mantém:** com qualquer das três regras, a S22
+   iguala ou supera o baseline com 21 dos 37 atributos.
+
+A ideia desta regra surgiu depois de eu ter visto a matriz de confusão do teste; a
+classe guardada e os limiares foram escolhidos só na validação, por regra declarada, mas
+a análise deve ser lida como exploratória.
 
 ## Limites
 
@@ -138,13 +159,15 @@ calibrado.
 - A árvore em binário não é o mesmo modelo do E2, que foi treinado com todas as classes.
 - O teste do cross-dataset é o dataset de destino inteiro, o mesmo usado pelo objetivo
   da busca do E2.
-- O resultado do E3 é de validação.
+- A regra de decisão do E3 é uma análise exploratória, feita depois de o teste já ter
+  sido visto uma vez com a regra atual.
 
 ## Arquivos
 
 - `Resultados/diagnosticos/cross_binario_undersampling/`: `01_medias_por_condicao`,
   `02_por_direcao_*`, `03_balanceamento_do_treino`, `05_` e `06_ataques_conhecidos_e_nunca_vistos`,
   `medias.csv`, `resultados.csv`, `recall_por_classe.csv`, `resumo.json` e `protocolo.json`.
-- `Resultados/diagnosticos/limiar_por_classe/`: curvas, gráficos de antes e depois na
-  validação e `limiares_antes_do_teste.json`.
+- `Resultados/diagnosticos/limiar_por_classe/`: `limiar_resumo_teste`, curvas, gráficos
+  de antes e depois na validação e no teste, `limiares_antes_do_teste.json` e
+  `teste_com_limiar.json`.
 - `Resultados/diagnosticos/cross_binario.log`: registro da execução.

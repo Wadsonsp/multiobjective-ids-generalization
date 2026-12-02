@@ -183,6 +183,26 @@ def fig_f1_por_classe(cms, classes, sol, parte, saida):
     salvar(fig, saida, f'limiar_f1_por_classe_{sol}_{parte}')
 
 
+def fig_resumo_teste(resultado, atributos, saida):
+    """Todas as soluções lado a lado no teste: regra atual contra as duas regras calibradas."""
+    solucoes = sorted(resultado, key=lambda s: -atributos.get(s, 0))
+    regras = list(resultado[solucoes[0]]['teste'])
+    grupos = [f'{s}\n({atributos[s]})' if s in atributos else s for s in solucoes]
+    paineis = [('recall_benigno', 'Recall do benigno'), ('recall_ataque', 'Recall de ataque'),
+               ('precisao_ataque', 'Precisão de ataque'), ('f1_macro', 'F1-macro (todas as classes)')]
+    fig, eixos = plt.subplots(1, len(paineis), figsize=(4.1*len(paineis), 4))
+    for ax, (chave, titulo) in zip(eixos, paineis):
+        valores = {g: {r: resultado[s]['teste'][r][chave] for r in regras} for g, s in zip(grupos, solucoes)}
+        barras_agrupadas(ax, grupos, regras, valores, [CINZA, AZUL, LARANJA])
+        ax.set_title(titulo, loc='left')
+    marcas, nomes = eixos[0].get_legend_handles_labels()
+    fig.legend(marcas, nomes, ncol=len(regras), loc='lower center')
+    fig.suptitle('E3, teste reservado: a mesma MLP com três regras de decisão, sem treinar de novo '
+                 '(entre parênteses, o número de atributos)', x=.01, ha='left', fontsize=10)
+    fig.tight_layout(rect=[0, .07, 1, 1])
+    salvar(fig, saida, 'limiar_resumo_teste')
+
+
 def executar(experimento, saida, dados=None, modelos=None, solucoes=None, criterio='f1_macro',
              perda_maxima=.01, parte_minima=.05, guardadas=None, testar=False, lote=65536):
     experimento, saida = Path(experimento), Path(saida)
@@ -235,6 +255,7 @@ def executar(experimento, saida, dados=None, modelos=None, solucoes=None, criter
                               matrizes={n: cm.sum(axis=0).tolist() for n, cm in cms.items()})
         fig_antes_depois(resultado[sol]['teste'], sol, 'teste', saida)
         fig_f1_por_classe(cms, classes, sol, 'teste', saida)
+    fig_resumo_teste(resultado, {s: v['atributos'] for s, v in gravado['solucoes'].items()}, saida)
     (saida/'teste_com_limiar.json').write_text(json.dumps(resultado, ensure_ascii=False, indent=2))
     salvar_csv(saida/'teste_com_limiar.csv',
                [dict(solucao=s, regra=n, **m) for s, r in resultado.items() for n, m in r['teste'].items()])

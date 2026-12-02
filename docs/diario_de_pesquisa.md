@@ -1018,6 +1018,44 @@ leva o F1-macro a 0,571 e o recall do benigno a 0,842. Na S10, o limiar leva o
 recall do benigno de 0,353 para 0,815. O teste ainda não foi lido. O baseline
 do E3 não aparece em `limiares_antes_do_teste.json`.
 
+**Acréscimo no mesmo dia: teste do E3 com a regra de decisão.** Calibrei
+também o baseline (limiar de 0,95 em `infilteration`; alfa de 0,1) e li o teste
+uma única vez, com as escolhas já gravadas em `limiares_antes_do_teste.json`
+(commit `e502df8`).
+
+| Solução | Regra | F1-macro | Recall do benigno | Recall de ataque | Precisão de ataque |
+|---|---|---|---|---|---|
+| Baseline (37) | atual | 0,532 | 0,449 | 0,991 | 0,413 |
+| Baseline (37) | limiar | 0,538 | 0,754 | 0,983 | 0,609 |
+| Baseline (37) | correção de prior | 0,544 | 0,539 | 0,987 | 0,455 |
+| S22 (21) | atual | 0,533 | 0,463 | 0,990 | 0,418 |
+| S22 (21) | limiar | 0,538 | 0,781 | 0,982 | 0,636 |
+| S22 (21) | correção de prior | 0,550 | 0,756 | 0,980 | 0,611 |
+| S10 (8) | atual | 0,463 | 0,323 | 0,993 | 0,364 |
+| S10 (8) | limiar | 0,462 | 0,627 | 0,984 | 0,507 |
+| S10 (8) | correção de prior | 0,471 | 0,453 | 0,985 | 0,413 |
+
+Sem treinar de novo, o limiar na classe `infilteration` leva o recall do
+benigno da S22 de 0,463 para 0,781 e a precisão de ataque de 0,418 para 0,636,
+com o recall de ataque passando de 0,990 para 0,982. Os registros benignos
+barrados caem de 2.013.024 para 820.646. O F1-macro quase não muda (0,533 para
+0,538). O ganho no teste é menor que na validação (0,887), como eu esperava:
+depois do limiar, 69,4 % dos falsos alarmes que restam vão para `scanning`, e
+o recall do benigno do ToN fica em 0,162, enquanto o do CIC sobe de 0,531 para
+0,945. Com as três regras, a S22 iguala ou supera o baseline com 21 dos 37
+atributos.
+
+Isso é compatível com a hipótese da Entrada 006: os pesos deslocaram o ponto
+de operação. Não a demonstra, porque eu não treinei com outros pesos. A
+análise é exploratória: a ideia surgiu depois de eu ter visto o teste com a
+regra atual, embora a classe guardada e os limiares tenham sido escolhidos só
+na validação.
+
+Durante a execução apareceu o aviso "divide by zero encountered in log". Ele
+vem de probabilidades iguais a zero em precisão simples e não altera as
+decisões; eu comparei as duas versões do código em 200.000 registros e
+corrigi a origem do aviso.
+
 **Decisão que tomei.** Nenhuma ainda. Levo o resultado aos orientadores em
 04/12/2026.
 
@@ -1033,8 +1071,9 @@ generalização precisa ser refeito em binário antes de qualquer busca nova: as
 máscaras atuais não servem para o E5. O undersampling de 1 para 1 passa a ser
 o balanceamento padrão que eu proponho para a árvore em binário.
 
-**Próximo passo.** Calibrar o baseline do E3 e ler o teste uma única vez com
-`--testar`; apresentar o resultado em 04/12/2026.
+**Próximo passo.** Apresentar o resultado em 04/12/2026. Executar
+`src/diagnostico_conflitos_rotulos.py` para medir quanto do desvio para
+`scanning` vem de registros idênticos com rótulos diferentes.
 
 **Arquivos que preservo como evidência.**
 `Resultados/diagnosticos/cross_binario_undersampling/`,
