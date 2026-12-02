@@ -52,6 +52,8 @@ def log_frequencia(meta):
 
 def aplicar(P, limiares=None, alfa=0., log_freq=None):
     """Eu transformo probabilidades em classes segundo a regra pedida."""
+    # As probabilidades da MLP chegam em float32; em float64 o piso de 1e-300 existe e o log não vira -inf.
+    P = np.asarray(P, dtype=np.float64)
     S = np.log(np.clip(P, 1e-300, None))
     if alfa:
         S = S + alfa*log_freq

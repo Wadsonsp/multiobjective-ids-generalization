@@ -117,6 +117,15 @@ def test_regras_de_decisao():
     assert limiar.aplicar(P, alfa=1., log_freq=log_freq).tolist() == [0, 1, 0]
 
 
+def test_regras_aceitam_probabilidades_float32_com_zeros():
+    import warnings
+    P = np.array([[0., .6, .4], [1., 0., 0.], [.2, 0., .8]], dtype='float32')
+    with warnings.catch_warnings():
+        warnings.simplefilter('error')
+        assert limiar.aplicar(P).tolist() == [1, 0, 2]
+        assert limiar.aplicar(P, {1: .9}, alfa=.5, log_freq=np.log([.5, .25, .25])).tolist() == [2, 0, 2]
+
+
 def test_escolha_respeita_o_recall_de_ataque():
     medidas = {'atual': dict(f1_macro=.50, recall_ataque=.99), 'a': dict(f1_macro=.60, recall_ataque=.90),
                'b': dict(f1_macro=.55, recall_ataque=.985), 'c': dict(f1_macro=.49, recall_ataque=.99)}
