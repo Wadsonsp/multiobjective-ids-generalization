@@ -1,0 +1,75 @@
+nohup: ignoring input
+[base] NF-UNSW-NB15-v2: 1986745 registros, 75079 de ataque, 10 classes
+[higienizacao] NF-ToN-IoT-v2: removi 131 fluxos com NaN, infinito ou valor fora do intervalo float32
+[base] NF-ToN-IoT-v2: 13135750 registros, 9534556 de ataque, 10 classes
+[higienizacao] NF-CSE-CIC-IDS2018-v2: removi 253 fluxos com NaN, infinito ou valor fora do intervalo float32
+[base] NF-CSE-CIC-IDS2018-v2: 18893455 registros, 2258089 de ataque, 15 classes
+[undersampling] NF-UNSW-NB15-v2: 1986745 -> 150158 registros; classe reduzida: benigno
+[undersampling] NF-ToN-IoT-v2: 13135750 -> 7202388 registros; classe reduzida: ataque
+[undersampling] NF-CSE-CIC-IDS2018-v2: 18893455 -> 4516178 registros; classe reduzida: benigno
+[cross] pesos balanceados | UNSW | Baseline: 41.5 s
+[cross] pesos balanceados | UNSW | S1: 11.3 s
+[cross] pesos balanceados | UNSW | S2: 10.5 s
+[cross] pesos balanceados | UNSW | S3: 12.2 s
+[cross] pesos balanceados | UNSW | S4: 14.1 s
+[cross] pesos balanceados | ToN | Baseline: 183.3 s
+[cross] pesos balanceados | ToN | S1: 39.6 s
+[cross] pesos balanceados | ToN | S2: 36.4 s
+[cross] pesos balanceados | ToN | S3: 52.5 s
+[cross] pesos balanceados | ToN | S4: 53.0 s
+[cross] pesos balanceados | CIC | Baseline: 426.2 s
+[cross] pesos balanceados | CIC | S1: 108.1 s
+[cross] pesos balanceados | CIC | S2: 96.1 s
+[cross] pesos balanceados | CIC | S3: 145.6 s
+[cross] pesos balanceados | CIC | S4: 150.3 s
+[cross] sem pesos | UNSW | Baseline: 37.3 s
+[cross] sem pesos | UNSW | S1: 11.8 s
+[cross] sem pesos | UNSW | S2: 11.2 s
+[cross] sem pesos | UNSW | S3: 12.8 s
+[cross] sem pesos | UNSW | S4: 13.0 s
+[cross] sem pesos | ToN | Baseline: 158.4 s
+[cross] sem pesos | ToN | S1: 34.2 s
+[cross] sem pesos | ToN | S2: 30.4 s
+[cross] sem pesos | ToN | S3: 44.6 s
+[cross] sem pesos | ToN | S4: 45.2 s
+[cross] sem pesos | CIC | Baseline: 392.1 s
+[cross] sem pesos | CIC | S1: 90.8 s
+[cross] sem pesos | CIC | S2: 86.1 s
+[cross] sem pesos | CIC | S3: 125.6 s
+[cross] sem pesos | CIC | S4: 132.4 s
+[cross] undersampling 1:1 | UNSW | Baseline: 12.8 s
+[cross] undersampling 1:1 | UNSW | S1: 4.6 s
+[cross] undersampling 1:1 | UNSW | S2: 4.8 s
+[cross] undersampling 1:1 | UNSW | S3: 5.6 s
+[cross] undersampling 1:1 | UNSW | S4: 6.5 s
+[cross] undersampling 1:1 | ToN | Baseline: 113.3 s
+[cross] undersampling 1:1 | ToN | S1: 22.7 s
+[cross] undersampling 1:1 | ToN | S2: 21.6 s
+[cross] undersampling 1:1 | ToN | S3: 31.9 s
+[cross] undersampling 1:1 | ToN | S4: 33.5 s
+[cross] undersampling 1:1 | CIC | Baseline: 94.0 s
+[cross] undersampling 1:1 | CIC | S1: 20.3 s
+[cross] undersampling 1:1 | CIC | S2: 18.6 s
+[cross] undersampling 1:1 | CIC | S3: 30.1 s
+[cross] undersampling 1:1 | CIC | S4: 30.7 s
+E2 original (todas as classes)   Baseline  recall de ataque 0,698 (conhecidos 0,824; nunca vistos 0,692) | recall do benigno 0,281 | F1-macro binário 0,356
+E2 original (todas as classes)   S1        recall de ataque 0,548 (conhecidos 0,888; nunca vistos 0,540) | recall do benigno 0,390 | F1-macro binário 0,369
+E2 original (todas as classes)   S2        recall de ataque 0,205 (conhecidos 0,124; nunca vistos 0,209) | recall do benigno 0,609 | F1-macro binário 0,396
+E2 original (todas as classes)   S3        recall de ataque 0,428 (conhecidos 0,411; nunca vistos 0,430) | recall do benigno 0,552 | F1-macro binário 0,392
+E2 original (todas as classes)   S4        recall de ataque 0,501 (conhecidos 0,559; nunca vistos 0,497) | recall do benigno 0,525 | F1-macro binário 0,422
+pesos balanceados                Baseline  recall de ataque 0,362 (conhecidos 0,395; nunca vistos 0,366) | recall do benigno 0,779 | F1-macro binário 0,450
+pesos balanceados                S1        recall de ataque 0,022 (conhecidos 0,075; nunca vistos 0,021) | recall do benigno 0,842 | F1-macro binário 0,369
+pesos balanceados                S2        recall de ataque 0,044 (conhecidos 0,026; nunca vistos 0,043) | recall do benigno 0,873 | F1-macro binário 0,398
+pesos balanceados                S3        recall de ataque 0,062 (conhecidos 0,037; nunca vistos 0,062) | recall do benigno 0,873 | F1-macro binário 0,403
+pesos balanceados                S4        recall de ataque 0,070 (conhecidos 0,442; nunca vistos 0,061) | recall do benigno 0,880 | F1-macro binário 0,419
+sem pesos                        Baseline  recall de ataque 0,237 (conhecidos 0,312; nunca vistos 0,238) | recall do benigno 0,694 | F1-macro binário 0,351
+sem pesos                        S1        recall de ataque 0,032 (conhecidos 0,057; nunca vistos 0,032) | recall do benigno 0,861 | F1-macro binário 0,382
+sem pesos                        S2        recall de ataque 0,027 (conhecidos 0,045; nunca vistos 0,027) | recall do benigno 0,883 | F1-macro binário 0,388
+sem pesos                        S3        recall de ataque 0,035 (conhecidos 0,044; nunca vistos 0,035) | recall do benigno 0,877 | F1-macro binário 0,385
+sem pesos                        S4        recall de ataque 0,055 (conhecidos 0,037; nunca vistos 0,055) | recall do benigno 0,854 | F1-macro binário 0,384
+undersampling 1:1                Baseline  recall de ataque 0,401 (conhecidos 0,687; nunca vistos 0,400) | recall do benigno 0,745 | F1-macro binário 0,464
+undersampling 1:1                S1        recall de ataque 0,073 (conhecidos 0,301; nunca vistos 0,067) | recall do benigno 0,799 | F1-macro binário 0,390
+undersampling 1:1                S2        recall de ataque 0,054 (conhecidos 0,042; nunca vistos 0,054) | recall do benigno 0,832 | F1-macro binário 0,392
+undersampling 1:1                S3        recall de ataque 0,063 (conhecidos 0,039; nunca vistos 0,063) | recall do benigno 0,867 | F1-macro binário 0,403
+undersampling 1:1                S4        recall de ataque 0,109 (conhecidos 0,442; nunca vistos 0,103) | recall do benigno 0,860 | F1-macro binário 0,442
+Saídas em /home/wadson.pereira/multiobjective-ids-generalization/Resultados/diagnosticos/cross_binario_undersampling
