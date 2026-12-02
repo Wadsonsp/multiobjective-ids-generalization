@@ -16,6 +16,11 @@ O que eu faço aqui:
 O sorteio é feito uma vez por dataset de treino, com a seed do protocolo, e vale
 para todas as máscaras. Eu gravo as contagens e o SHA-256 dos índices sorteados.
 
+Eu também separo o recall de ataque em duas partes, por direção e por condição:
+ataques de classes que existiam no dataset de treino e ataques de classes que o
+modelo nunca viu. A classe conta como conhecida pelo nome exato; como leitura
+complementar, também pela categoria-pai (por exemplo, "dos attacks-hulk" e "dos").
+
 Eu não refaço a busca do NSGA-II: as máscaras foram escolhidas com o objetivo antigo.
 Por isso não há HV (hipervolume) novo. Eu não escrevo nada nas pastas do E2.
 """
@@ -67,11 +72,14 @@ def carregar_bases(config, linhas=None):
     import gc
     from Modulos.carregamento import carregar_dataset
     from Modulos.preprocessamento import preprocessar_base
-    bases = {}
+    bases, classes = {}, {}
     for nome in config['datasets']['bases']:
         X, y = preprocessar_base(carregar_dataset(nome, config, nrows=linhas), config['preprocessamento'], nome)
+        nomes, cod = np.unique(y.to_numpy().astype(str), return_inverse=True)
+        classes[nome] = (cod.astype(np.int16), [str(n) for n in nomes])
         bases[nome] = (X.to_numpy(dtype='float32'), list(X.columns), binarizar(y.to_numpy()))
-        print(f'[base] {nome}: {len(y)} registros, {int(bases[nome][2].sum())} de ataque', flush=True)
+        print(f'[base] {nome}: {len(y)} registros, {int(bases[nome][2].sum())} de ataque, '
+              f'{len(nomes)} classes', flush=True)
         del X, y
         gc.collect()
     # Atributos comuns, na ordem do primeiro dataset: a mesma regra de alinhar_colunas.
@@ -80,7 +88,7 @@ def carregar_bases(config, linhas=None):
     saida = {}
     for nome, (X, colunas, y) in bases.items():
         saida[nome] = (X if colunas == ordem else X[:, [colunas.index(c) for c in ordem]], y)
-    return saida, ordem
+    return saida, ordem, classes
 
 
 def ler_mascaras(pasta, ordem):
@@ -138,6 +146,35 @@ def medidas(cm):
     return m
 
 
+def pai(classe):
+    return dm.CATEGORIAS_PAI.get(classe.casefold(), classe.casefold())
+
+
+def resumir_quebra(por_classe):
+    """Recall de ataque nas classes conhecidas e nas nunca vistas, pelo nome e pela categoria-pai."""
+    saida = {}
+    for sufixo, chave in [('', 'conhecida'), ('_pai', 'conhecida_pela_categoria_pai')]:
+        for grupo, valor in [('conhecidos', True), ('nunca_vistos', False)]:
+            sel = [l for l in por_classe if l[chave] == valor]
+            total = sum(l['registros'] for l in sel)
+            saida[f'ataques_{grupo}{sufixo}'] = int(total)
+            saida[f'classes_{grupo}{sufixo}'] = len(sel)
+            saida[f'recall_ataque_{grupo}{sufixo}'] = sum(l['detectados'] for l in sel)/total if total else None
+    return saida
+
+
+def quebra_por_classe(cod, nomes, pred, nomes_treino):
+    """Uma linha por classe de ataque do destino: quantos registros e quantos foram sinalizados."""
+    total = np.bincount(cod, minlength=len(nomes))
+    detectados = np.bincount(cod[np.asarray(pred) == 1], minlength=len(nomes))
+    ataques_treino = {n for n in nomes_treino if n.casefold() != 'benign'}
+    pais_treino = {pai(n) for n in ataques_treino}
+    return [dict(classe=n, registros=int(total[i]), detectados=int(detectados[i]),
+                 recall=float(detectados[i]/total[i]), conhecida=n in ataques_treino,
+                 conhecida_pela_categoria_pai=pai(n) in pais_treino)
+            for i, n in enumerate(nomes) if n.casefold() != 'benign' and total[i]]
+
+
 def treinar(X, y, indices_atributos, condicao, seed, linhas=None):
     modelo = DecisionTreeClassifier(max_depth=PROFUNDIDADE, class_weight=CONDICOES[condicao]['class_weight'],
                                     random_state=seed)
@@ -145,7 +182,8 @@ def treinar(X, y, indices_atributos, condicao, seed, linhas=None):
     return modelo.fit(X, y if linhas is None else y[linhas])
 
 
-def avaliar_cross(bases, mascaras, condicoes, seed, proporcao, feitas, registrar):
+def avaliar_cross(bases, mascaras, condicoes, seed, proporcao, feitas, registrar, classes=None,
+                  registrar_classe=None):
     """Uma árvore por condição, dataset de treino e máscara; teste nos outros datasets."""
     amostras = {}
     for origem, (X, y) in bases.items():
@@ -165,9 +203,17 @@ def avaliar_cross(bases, mascaras, condicoes, seed, proporcao, feitas, registrar
                 modelo = treinar(X, y, atributos, condicao, seed, linhas)
                 for destino in destinos:
                     Xd, yd = bases[destino]
+                    pred = modelo.predict(Xd[:, atributos])
+                    quebra = {}
+                    if classes:
+                        por_classe = quebra_por_classe(*classes[destino], pred, classes[origem][1])
+                        quebra = resumir_quebra(por_classe)
+                        for l in por_classe:
+                            registrar_classe(dict(condicao=condicao, solucao=solucao, origem=origem,
+                                                  destino=destino, **l))
                     registrar(dict(tipo='cross', condicao=condicao, solucao=solucao, atributos=int(len(atributos)),
                                    origem=origem, destino=destino, registros_de_treino=int(len(y) if linhas is None else len(linhas)),
-                                   **medidas(matriz(yd, modelo.predict(Xd[:, atributos])))))
+                                   **medidas(matriz(yd, pred)), **quebra))
                 print(f'[cross] {condicao} | {ABREV.get(origem, origem)} | {solucao}: '
                       f'{time.perf_counter()-inicio:.1f} s', flush=True)
     return {o: info for o, (_, info) in amostras.items()}
@@ -194,8 +240,31 @@ def avaliar_intra(bases, mascaras, condicoes, seed, proporcao, feitas, registrar
 
 
 def referencia_original(pasta):
-    """Leitura binária do E2 já gravado: árvore treinada com todas as classes e pesos balanceados."""
+    """Leitura binária do E2 já gravado: árvore treinada com todas as classes e pesos balanceados.
+
+    A matriz gravada tem uma linha por classe do destino; o ataque conta como sinalizado
+    quando não foi previsto como benigno. Devolvo as linhas por direção e as linhas por classe.
+    """
+    pasta = Path(pasta)
     cross, _ = dm.ler_cross(pasta)
+    arquivos = [pasta/'avaliacao_baseline.json'] + sorted(pasta.glob('avaliacao_solucao_*.json'))
+    quebras, por_classe = {}, []
+    for n, arquivo in enumerate(a for a in arquivos if a.exists()):
+        solucao = 'Baseline' if n == 0 else f'S{n}'
+        for direcao, diag in dm.ler_json(arquivo)['avaliacoes'][0]['diagnostico_cross'].items():
+            cm = np.asarray(diag['matriz_confusao'], dtype=float)
+            teste = diag['classes_teste']
+            b = teste.index('benign')
+            ataques_treino = {c for c in diag['classes_treino'] if c != 'benign'}
+            pais_treino = {pai(c) for c in ataques_treino}
+            linhas = [dict(classe=c, registros=int(cm[i].sum()), detectados=int(cm[i].sum() - cm[i, b]),
+                           recall=float(1 - cm[i, b]/cm[i].sum()), conhecida=c in ataques_treino,
+                           conhecida_pela_categoria_pai=pai(c) in pais_treino)
+                      for i, c in enumerate(teste) if c != 'benign' and cm[i].sum()]
+            origem, destino = dm.curto(direcao).split('→')
+            quebras[(solucao, origem, destino)] = resumir_quebra(linhas)
+            por_classe += [dict(condicao=ORIGINAL, solucao=solucao, origem=origem, destino=destino, **l)
+                           for l in linhas]
     linhas = []
     for l in cross:
         origem, destino = l['direcao'].split('→')
@@ -205,8 +274,13 @@ def referencia_original(pasta):
                            recall_ataque=l['recall_ataque'], precisao_ataque=l['precisao_ataque'],
                            f1_macro_binario=l['f1_macro_binario'], acuracia_binaria=l['acuracia_binaria'],
                            acuracia_balanceada=(l['recall_benigno'] + l['recall_ataque'])/2, proporcao_ataque=p,
-                           trivial_sempre_benigno=(1-p)/(2-p), trivial_sempre_ataque=p/(1+p)))
-    return linhas
+                           trivial_sempre_benigno=(1-p)/(2-p), trivial_sempre_ataque=p/(1+p),
+                           **quebras[(l['solucao'], origem, destino)]))
+    return linhas, por_classe
+
+
+QUEBRA = ('recall_ataque_conhecidos', 'recall_ataque_nunca_vistos', 'recall_ataque_conhecidos_pai',
+          'recall_ataque_nunca_vistos_pai')
 
 
 def medias(linhas, tipo='cross'):
@@ -216,8 +290,14 @@ def medias(linhas, tipo='cross'):
     for condicao in dict.fromkeys(l['condicao'] for l in linhas if l['tipo'] == tipo):
         for solucao in dict.fromkeys(l['solucao'] for l in linhas if l['tipo'] == tipo and l['condicao'] == condicao):
             sel = [l for l in linhas if (l['tipo'], l['condicao'], l['solucao']) == (tipo, condicao, solucao)]
-            saida.append(dict(tipo=tipo, condicao=condicao, solucao=solucao, atributos=sel[0]['atributos'],
-                              avaliacoes=len(sel), **{k: float(np.mean([l[k] for l in sel])) for k in chaves}))
+            linha = dict(tipo=tipo, condicao=condicao, solucao=solucao, atributos=sel[0]['atributos'],
+                         avaliacoes=len(sel), **{k: float(np.mean([l[k] for l in sel])) for k in chaves})
+            for k in QUEBRA:
+                # A média só considera as direções em que o grupo existe no destino.
+                valores = [l[k] for l in sel if l.get(k) is not None]
+                linha[k] = float(np.mean(valores)) if valores else None
+                linha['direcoes_com_' + k.replace('recall_ataque_', '')] = len(valores)
+            saida.append(linha)
     return saida
 
 
@@ -277,6 +357,36 @@ def fig_direcoes(linhas, condicao, saida):
     salvar(fig, saida, '02_por_direcao_' + condicao.replace(' ', '_').replace(':', 'para'))
 
 
+def fig_conhecidos(med, saida):
+    """Recall de ataque nas classes conhecidas e nas nunca vistas, com o custo no recall do benigno."""
+    med = [m for m in med if m.get('recall_ataque_nunca_vistos') is not None]
+    if not med:
+        return
+    condicoes = list(dict.fromkeys(m['condicao'] for m in med))
+    solucoes = list(dict.fromkeys(m['solucao'] for m in med))
+    valor = {(m['condicao'], m['solucao']): m for m in med}
+    paineis = [('recall_ataque_conhecidos', 'Recall de ataque: classes que existiam no treino'),
+               ('recall_ataque_nunca_vistos', 'Recall de ataque: classes nunca vistas'),
+               ('recall_benigno', 'Recall do benigno (o custo)')]
+    for sufixo, nome, criterio in [('', '05_ataques_conhecidos_e_nunca_vistos', 'pelo nome exato da classe'),
+                                   ('_pai', '06_ataques_conhecidos_e_nunca_vistos_categoria_pai',
+                                    'pela categoria-pai')]:
+        fig, eixos = plt.subplots(1, 3, figsize=(15, 4.2))
+        for ax, (chave, titulo) in zip(eixos, paineis):
+            chave = chave + sufixo if chave != 'recall_benigno' else chave
+            valores = {s: {c: (valor[(c, s)][chave] or 0.) for c in condicoes if (c, s) in valor}
+                       for s in solucoes}
+            dm.barras_agrupadas(ax, solucoes, condicoes, valores, [CORES.get(c, LARANJA) for c in condicoes])
+            n = valor[(condicoes[-1], solucoes[0])].get('direcoes_com_' + chave.replace('recall_ataque_', ''))
+            ax.set_title(titulo + (f' ({n} direções)' if n is not None else ''), loc='left', fontsize=9)
+        marcas, nomes = eixos[0].get_legend_handles_labels()
+        fig.legend(marcas, nomes, ncol=len(condicoes), loc='lower center')
+        fig.suptitle(f'Cross-dataset em binário: ataques conhecidos e nunca vistos, {criterio} '
+                     '(média das direções em que o grupo existe)', x=.01, ha='left', fontsize=10)
+        fig.tight_layout(rect=[0, .07, 1, 1])
+        salvar(fig, saida, nome)
+
+
 def fig_balanceamento(amostragem, saida):
     nomes = list(amostragem)
     fig, ax = plt.subplots(figsize=(8.5, 3.8))
@@ -328,7 +438,7 @@ def fig_intra(linhas, saida):
 # ----------------------------------------------------------------------------- principal
 
 def executar(bases, mascaras, saida, seed=42, proporcao=1., condicoes=None, intra=False, original=None,
-             descricao=None):
+             descricao=None, classes=None):
     saida = Path(saida)
     saida.mkdir(parents=True, exist_ok=True)
     condicoes = list(condicoes or CONDICOES)
@@ -347,17 +457,31 @@ def executar(bases, mascaras, saida, seed=42, proporcao=1., condicoes=None, intr
     linhas = [json.loads(l) for l in registro.read_text().splitlines()] if registro.exists() else []
     feitas = {(l['tipo'], l['condicao'], l['solucao'], l['origem'], l['destino']) for l in linhas}
 
+    registro_classes = saida/'por_classe.jsonl'
+    por_classe = [json.loads(l) for l in registro_classes.read_text().splitlines()] if registro_classes.exists() else []
+
     def registrar(linha):
         linhas.append(linha)
         with registro.open('a') as f:
             f.write(json.dumps(linha, ensure_ascii=False) + '\n')
 
-    amostragem = avaliar_cross(bases, mascaras, condicoes, seed, proporcao, feitas, registrar)
+    def registrar_classe(linha):
+        por_classe.append(linha)
+        with registro_classes.open('a') as f:
+            f.write(json.dumps(linha, ensure_ascii=False) + '\n')
+
+    amostragem = avaliar_cross(bases, mascaras, condicoes, seed, proporcao, feitas, registrar, classes,
+                               registrar_classe)
     if intra:
         avaliar_intra(bases, mascaras, condicoes, seed, proporcao, feitas, registrar)
-    todas = (referencia_original(original) if original else []) + linhas
+    originais, classes_originais = referencia_original(original) if original else ([], [])
+    todas = originais + linhas
     med = medias(todas)
-    salvar_csv(saida/'resultados.csv', [{k: l.get(k, '') for k in todas[-1]} for l in todas])
+    def curtos(l):
+        return {**l, 'origem': ABREV.get(l['origem'], l['origem']), 'destino': ABREV.get(l['destino'], l['destino'])}
+    salvar_csv(saida/'resultados.csv', [curtos({k: l.get(k, '') for k in todas[-1]}) for l in todas])
+    salvar_csv(saida/'recall_por_classe.csv', [curtos(l) for l in classes_originais + por_classe])
+    fig_conhecidos(med, saida)
     salvar_csv(saida/'medias.csv', med + medias(todas, 'intra'))
     fig_medias(med, saida)
     for condicao in dict.fromkeys(l['condicao'] for l in linhas if l['tipo'] == 'cross'):
@@ -386,12 +510,16 @@ def main():
         sorted(caminho_local(config['resultados']['pasta_metricas']).glob('pareto_*'))[0]
     padrao = 'cross_binario_undersampling' + ('_ensaio' if args.linhas else '')
     saida = args.saida or RAIZ/'Resultados/diagnosticos'/padrao
-    bases, ordem = carregar_bases(config, args.linhas)
+    bases, ordem, classes = carregar_bases(config, args.linhas)
     resumo = executar(bases, ler_mascaras(metricas, ordem), saida, args.seed, args.proporcao, args.condicoes,
                       args.intra, None if args.linhas else metricas,
-                      descricao=f'linhas={args.linhas}; config={Path(args.config).name}; metricas={metricas.name}')
+                      descricao=f'linhas={args.linhas}; config={Path(args.config).name}; metricas={metricas.name}',
+                      classes=classes)
     for m in resumo['medias_cross']:
-        print(f"{m['condicao']:32s} {m['solucao']:9s} recall de ataque {br(m['recall_ataque'])} | "
+        vistos, novos = m.get('recall_ataque_conhecidos'), m.get('recall_ataque_nunca_vistos')
+        print(f"{m['condicao']:32s} {m['solucao']:9s} recall de ataque {br(m['recall_ataque'])} "
+              f"(conhecidos {br(vistos) if vistos is not None else 'não há'}; "
+              f"nunca vistos {br(novos) if novos is not None else 'não há'}) | "
               f"recall do benigno {br(m['recall_benigno'])} | F1-macro binário {br(m['f1_macro_binario'])}")
     print(f'Saídas em {saida}')
 

@@ -889,6 +889,22 @@ nas máscaras que o E2 já escolheu, sem refazer a busca.
 6. A leitura binária do E2 já gravado entra nos gráficos como referência.
 7. Saídas em pasta nova (`Resultados/diagnosticos/cross_binario_undersampling`);
    as pastas do E2 não são alteradas.
+8. O recall de ataque é separado em duas partes, por direção e por condição:
+   ataques de classes que existiam no dataset de treino e ataques de classes
+   que o modelo nunca viu. A classe conta como conhecida pelo nome exato; como
+   leitura complementar, também pela categoria-pai.
+
+**O que os resultados já gravados do E2 mostram sobre ataques nunca vistos.**
+Eu fiz essa separação nas matrizes de confusão do E2, antes de qualquer
+treino novo. Quase todos os ataques do destino são de classes que o modelo
+não conhecia: em quatro das seis direções, todos; de UNSW para ToN, 8.863.938
+de 9.534.556 (93,0 %); de ToN para UNSW, 70.074 de 75.079 (93,3 %). O baseline
+sinaliza como ataque 0,692 dos ataques de classes nunca vistas (média das
+seis direções) e 0,824 dos de classes conhecidas (duas direções, entre UNSW
+e ToN), com recall do benigno de 0,281. A S2 sinaliza 0,209 dos nunca vistos
+e 0,124 dos conhecidos, com recall do benigno de 0,609. Esses são os valores
+de partida para medir se o undersampling sobe o recall dos nunca vistos e
+quanto de recall do benigno isso custa.
 
 **Ordem do balanceamento, atualizada.** Binário como nível principal da
 generalização; random undersampling com seed fixa como primeira técnica;
@@ -905,8 +921,8 @@ pesos atuais e "sem pesos" como referências; SMOTE como alternativa posterior.
   derrubar o recall do benigno.
 
 **Configuração, experimento e commit que utilizei.** Script novo
-`src/cross_binario_undersampling.py`, com 8 testes em
-`tests/test_cross_binario_undersampling.py`; a suíte tem 103 testes. O script
+`src/cross_binario_undersampling.py`, com 9 testes em
+`tests/test_cross_binario_undersampling.py`; a suíte tem 104 testes. O script
 foi testado com dados sintéticos e com Parquets sintéticos no formato NF-v2.
 Ele ainda não foi executado nos dados reais.
 

@@ -29,6 +29,55 @@ def tres():
 
 
 MASCARAS = {'Baseline': [1]*6, 'S1': [1, 0, 1, 0, 0, 0]}
+NOMES = {'A': ['benign', 'dos', 'worms'], 'B': ['benign', 'dos', 'scanning'],
+         'C': ['benign', 'bot', 'dos attacks-hulk']}
+
+
+@pytest.fixture
+def classes(tres):
+    """Cada dataset com dois tipos de ataque; só 'dos' se repete pelo nome (em A e B)."""
+    saida = {}
+    for nome, (_, y) in tres.items():
+        rng = np.random.default_rng(len(nome) + int(y.sum()))
+        cod = np.where(y == 0, 0, rng.integers(1, 3, len(y))).astype(np.int16)
+        saida[nome] = (cod, NOMES[nome])
+    return saida
+
+
+def test_quebra_em_conhecidos_e_nunca_vistos(tres, classes, tmp_path):
+    resumo = cb.executar(tres, MASCARAS, tmp_path, seed=42, condicoes=['undersampling 1:1'], classes=classes)
+    linhas = {(l['solucao'], l['origem'], l['destino']): l
+              for l in map(json.loads, (tmp_path/'resultados.jsonl').read_text().splitlines())}
+    por_classe = [json.loads(l) for l in (tmp_path/'por_classe.jsonl').read_text().splitlines()]
+    # A -> B: 'dos' existia no treino; 'scanning' nunca foi visto.
+    l = linhas[('Baseline', 'A', 'B')]
+    (Xa, ya), (Xb, yb) = tres['A'], tres['B']
+    idx, _ = cb.subamostrar(ya, 42)
+    pred = DecisionTreeClassifier(max_depth=8, random_state=42).fit(Xa[idx], ya[idx]).predict(Xb)
+    cod = classes['B'][0]
+    assert l['recall_ataque_conhecidos'] == pytest.approx(pred[cod == 1].mean())
+    assert l['recall_ataque_nunca_vistos'] == pytest.approx(pred[cod == 2].mean())
+    assert (l['ataques_conhecidos'], l['ataques_nunca_vistos']) == (int((cod == 1).sum()), int((cod == 2).sum()))
+    for l in linhas.values():
+        # As duas partes somam todos os ataques do destino e recompõem o recall de ataque.
+        total = l['ataques_conhecidos'] + l['ataques_nunca_vistos']
+        assert total == l['vp'] + l['fn']
+        soma = (l['recall_ataque_conhecidos'] or 0)*l['ataques_conhecidos'] + \
+            (l['recall_ataque_nunca_vistos'] or 0)*l['ataques_nunca_vistos']
+        assert soma/total == pytest.approx(l['recall_ataque'])
+    # A -> C: nenhum ataque em comum pelo nome; pela categoria-pai, 'dos attacks-hulk' é conhecido.
+    l = linhas[('Baseline', 'A', 'C')]
+    assert l['recall_ataque_conhecidos'] is None and l['classes_conhecidos'] == 0
+    assert l['classes_conhecidos_pai'] == 1 and l['recall_ataque_conhecidos_pai'] is not None
+    sel = [x for x in por_classe if (x['solucao'], x['origem'], x['destino']) == ('Baseline', 'A', 'C')]
+    assert {(x['classe'], x['conhecida'], x['conhecida_pela_categoria_pai']) for x in sel} == \
+        {('bot', False, False), ('dos attacks-hulk', False, True)}
+    m = resumo['medias_cross'][0]
+    # 'dos' só é comum entre A e B: duas direções com ataques conhecidos pelo nome.
+    assert m['direcoes_com_conhecidos'] == 2 and m['direcoes_com_nunca_vistos'] == 6
+    for nome in ['05_ataques_conhecidos_e_nunca_vistos.png',
+                 '06_ataques_conhecidos_e_nunca_vistos_categoria_pai.png', 'recall_por_classe.csv']:
+        assert (tmp_path/nome).stat().st_size > 0
 
 
 def test_binarizar():
@@ -123,7 +172,21 @@ def test_mascaras_e_referencia_do_e2_gravado():
     assert [sum(m) for m in mascaras.values()] == [37, 7, 8, 11, 12]
     with pytest.raises(ValueError, match='não coincidem'):
         cb.ler_mascaras(pastas[0], ordem[::-1])
-    med = {(m['condicao'], m['solucao']): m for m in cb.medias(cb.referencia_original(pastas[0]))}
+    linhas, por_classe = cb.referencia_original(pastas[0])
+    for l in linhas:
+        # A quebra lida da matriz gravada recompõe o recall de ataque já calculado.
+        total = l['ataques_conhecidos'] + l['ataques_nunca_vistos']
+        soma = (l['recall_ataque_conhecidos'] or 0)*l['ataques_conhecidos'] + \
+            (l['recall_ataque_nunca_vistos'] or 0)*l['ataques_nunca_vistos']
+        assert soma/total == pytest.approx(l['recall_ataque'])
+    # De UNSW para CIC não há classe de ataque em comum: todo ataque sinalizado é de classe nunca vista.
+    l = next(x for x in linhas if (x['solucao'], x['origem'], x['destino']) == ('Baseline', 'UNSW', 'CIC'))
+    assert l['recall_ataque_conhecidos'] is None and l['classes_conhecidos'] == 0
+    assert l['recall_ataque_nunca_vistos'] == pytest.approx(0.752, abs=5e-4)
+    assert {x['classe'] for x in por_classe if x['conhecida'] and x['origem'] == 'UNSW' and x['destino'] == 'ToN'} \
+        == {'backdoor', 'dos'}
+    med = {(m['condicao'], m['solucao']): m for m in cb.medias(linhas)}
+    assert med[(cb.ORIGINAL, 'Baseline')]['direcoes_com_conhecidos'] == 2
     assert med[(cb.ORIGINAL, 'S2')]['recall_ataque'] == pytest.approx(0.205, abs=5e-4)
     assert med[(cb.ORIGINAL, 'Baseline')]['f1_macro_binario'] == pytest.approx(0.356, abs=5e-4)
     assert med[(cb.ORIGINAL, 'Baseline')]['trivial_sempre_benigno'] == pytest.approx(0.391, abs=5e-4)
@@ -162,3 +225,7 @@ def test_linha_de_comando_com_parquets(tmp_path, monkeypatch):
     assert list(resumo['protocolo']['mascaras']) == ['Baseline', 'S1']
     assert resumo['amostragem']['NF-ToN-IoT-v2']['classe_reduzida'] == 'ataque'
     assert len(resumo['medias_cross']) == 2 and (tmp_path/'saida/01_medias_por_condicao.png').exists()
+    # Cada dataset sintético tem um tipo de ataque diferente: todos os ataques do destino são nunca vistos.
+    assert resumo['medias_cross'][0]['recall_ataque_conhecidos'] is None
+    assert resumo['medias_cross'][0]['direcoes_com_nunca_vistos'] == 6
+    assert (tmp_path/'saida/05_ataques_conhecidos_e_nunca_vistos.png').exists()
