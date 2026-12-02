@@ -133,6 +133,59 @@
           "f1_macro_categorias_pai": 0.4018904110882092
         }
       }
+    },
+    "Baseline": {
+      "mascara": "1111111111111111111111111111111111111",
+      "atributos": 37,
+      "classes_guardadas": [
+        "infilteration"
+      ],
+      "regras": {
+        "atual": {},
+        "limiar por classe": {
+          "limiares": {
+            "23": 0.95
+          }
+        },
+        "correção de prior": {
+          "alfa": 0.1
+        }
+      },
+      "validacao": {
+        "atual": {
+          "f1_macro": 0.5155872771413368,
+          "acuracia": 0.5920203014176983,
+          "acuracia_balanceada": 0.7445940062737441,
+          "mcc": 0.5771310437898102,
+          "recall_benigno": 0.42958331938348115,
+          "recall_ataque": 0.9878562874741255,
+          "precisao_ataque": 0.47242111576315743,
+          "f1_macro_binario": 0.6187673796411925,
+          "f1_macro_categorias_pai": 0.4602462431055262
+        },
+        "limiar por classe": {
+          "f1_macro": 0.5251729144442843,
+          "acuracia": 0.8657140388094567,
+          "acuracia_balanceada": 0.736160495987666,
+          "mcc": 0.7903799417840325,
+          "recall_benigno": 0.8455601585173098,
+          "recall_ataque": 0.9803568617053543,
+          "precisao_ataque": 0.7664752377851517,
+          "f1_macro_binario": 0.8858126254189616,
+          "f1_macro_categorias_pai": 0.47612727648166653
+        },
+        "correção de prior": {
+          "f1_macro": 0.5302090998172219,
+          "acuracia": 0.6699356335040295,
+          "acuracia_balanceada": 0.743983287582691,
+          "mcc": 0.6232049715015813,
+          "recall_benigno": 0.544807923750989,
+          "recall_ataque": 0.9840932837779167,
+          "precisao_ataque": 0.5278221029008189,
+          "f1_macro_binario": 0.6943576865977507,
+          "f1_macro_categorias_pai": 0.4791932938757732
+        }
+      }
     }
   }
 }
