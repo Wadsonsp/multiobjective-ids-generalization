@@ -960,6 +960,89 @@ os testes estão no branch `diagnostico-metricas-2026-11-30`.
 **Discussão com os orientadores.** A orientação de 01/12/2026 está registrada
 no início desta entrada.
 
+## Entrada 012 — 02/12/2026: resultado do cross-dataset em binário com random undersampling
+
+**Data do evento.** 02/12/2026. Executei na máquina virtual Linux os scripts da
+Entrada 011, no commit `4b34d40`, e gravei as saídas no commit `bf3cabc`.
+
+**Pergunta que investiguei.** O random undersampling, com rótulo binário,
+melhora o cross-dataset do E2? E ele ajuda a detectar ataques de classes que
+o modelo nunca viu?
+
+**Configuração, experimento e commit que utilizei.**
+`src/cross_binario_undersampling.py`, com `src/config_tres_datasets.yaml` e as
+máscaras de `pareto_20260910_053058_decision_tree`: seed 42, árvore de
+profundidade 8, undersampling de 1 para 1 no treino, três condições, cinco
+máscaras, seis direções. O treino passou de 1.986.745 para 150.158 registros
+no UNSW (benigno reduzido), de 13.135.750 para 7.202.388 no ToN (ataque
+reduzido) e de 18.893.455 para 4.516.178 no CIC (benigno reduzido). Os SHA-256
+dos índices sorteados estão em `resumo.json`.
+
+**Resultado que observei.** As tabelas completas estão em
+[resultado_cross_binario_undersampling.md](resultado_cross_binario_undersampling.md).
+Média das seis direções, baseline (37 atributos):
+
+| Condição | Recall de ataque | Recall do benigno | F1-macro binário | Acurácia balanceada |
+|---|---|---|---|---|
+| E2 original (todas as classes, pesos) | 0,698 | 0,281 | 0,356 | 0,490 |
+| Binário, pesos balanceados | 0,362 | 0,779 | 0,450 | 0,571 |
+| Binário, sem pesos | 0,237 | 0,694 | 0,351 | 0,466 |
+| Binário, undersampling de 1 para 1 | 0,401 | 0,745 | 0,464 | 0,573 |
+
+1. O undersampling melhorou o baseline: maior F1-macro binário e maior
+   acurácia balanceada das quatro condições. Contra o treino sem
+   balanceamento, sobem o recall de ataque e o do benigno.
+2. Em binário, undersampling e pesos balanceados quase empatam (0,464 e
+   0,450). O undersampling treina mais rápido: no CIC, 94,0 s contra 426,2 s
+   por máscara.
+3. O excesso de alarmes do E2 original vinha do treino com todas as classes.
+   Em binário o recall do benigno passa de 0,281 para 0,745.
+4. As máscaras escolhidas pelo E2 não transferem a detecção de ataques. Com
+   undersampling, o recall de ataque de S1 a S4 fica entre 0,054 e 0,109, e a
+   acurácia balanceada fica abaixo de 0,500 (0,436; 0,443; 0,465; 0,484). O
+   baseline é melhor que todas.
+5. Responder sempre "benigno" dá F1-macro binário médio de 0,391. A melhor
+   resposta fixa por destino dá 0,460. O baseline com undersampling (0,464)
+   supera a primeira e empata com a segunda: ganha com folga em UNSW→ToN
+   (0,590) e em ToN→CIC (0,733), fica 0,020 acima em CIC→UNSW e perde nas
+   outras três direções.
+6. Ataques de classes nunca vistas (seis direções), baseline: 0,692 no E2
+   original, 0,366 com pesos, 0,238 sem pesos e 0,400 com undersampling. Nas
+   classes conhecidas (duas direções): 0,824; 0,395; 0,312; 0,687.
+
+**Complemento no E3, só na validação.** `src/limiar_por_classe.py` calibrou as
+MLPs S22 e S10. A classe guardada foi `infilteration`. Na S22, o limiar de 0,8
+leva o recall do benigno de 0,456 para 0,887 e o recall de ataque de 0,984
+para 0,976, com F1-macro de 0,551 para 0,559; a correção de prior com alfa 0,2
+leva o F1-macro a 0,571 e o recall do benigno a 0,842. Na S10, o limiar leva o
+recall do benigno de 0,353 para 0,815. O teste ainda não foi lido. O baseline
+do E3 não aparece em `limiares_antes_do_teste.json`.
+
+**Decisão que tomei.** Nenhuma ainda. Levo o resultado aos orientadores em
+04/12/2026.
+
+**Limitações que reconheci.** Uma seed. As máscaras vêm da busca com o
+objetivo antigo; não houve busca nova nem HV (hipervolume) novo. A árvore em
+binário não é o mesmo modelo do E2. O dataset de destino inteiro, usado aqui
+como teste, é o mesmo que o objetivo da busca do E2 usou. O resultado do E3 é
+de validação e, por isso, otimista: no teste, 26,7 % dos falsos alarmes do
+baseline vão para `scanning`, desvio que a validação não mostrou.
+
+**O que isso muda na proposta da Entrada 010.** Reforça que o objetivo de
+generalização precisa ser refeito em binário antes de qualquer busca nova: as
+máscaras atuais não servem para o E5. O undersampling de 1 para 1 passa a ser
+o balanceamento padrão que eu proponho para a árvore em binário.
+
+**Próximo passo.** Calibrar o baseline do E3 e ler o teste uma única vez com
+`--testar`; apresentar o resultado em 04/12/2026.
+
+**Arquivos que preservo como evidência.**
+`Resultados/diagnosticos/cross_binario_undersampling/`,
+`Resultados/diagnosticos/limiar_por_classe/` e
+`Resultados/diagnosticos/cross_binario.log`.
+
+**Discussão com os orientadores.** Ainda não registrada.
+
 ## Como vou acrescentar minhas próximas entradas
 
 Eu vou registrar mudanças de dataset, métrica, taxonomia, seed, população,
