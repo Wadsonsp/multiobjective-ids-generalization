@@ -7,8 +7,9 @@ O que este script faz, na ordem:
      que ficam de fora;
   2. lê cada dataset em lotes, descarta os registros inválidos e conta benignos, ataques e
      tipos de ataque;
-  3. mede quantos registros são cópias idênticas de outro (mesmos atributos) e quantos
-     grupos de cópias têm rótulos em conflito (um benigno e um ataque idênticos);
+  3. mede quantos registros são cópias idênticas de outro (mesmos atributos), quantos
+     grupos de cópias têm rótulos em conflito (um benigno e um ataque idênticos) e quais
+     rótulos estão nesses grupos;
   4. mede quantos registros idênticos aparecem em mais de um dataset;
   5. grava as tabelas em resultados/, as figuras em figuras/ e confere as contas.
 
@@ -22,6 +23,7 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
@@ -50,22 +52,25 @@ def retratar_dataset(config, apelido, atributos):
     """Lê um dataset inteiro e devolve o resumo, a contagem por tipo e as assinaturas."""
     info = config['datasets']['arquivos'][apelido]
     lidos = discordancias = 0
-    tipos = Counter()
-    partes_assinatura, partes_ataque = [], []
+    codigo_do_tipo = {}   # nome do tipo -> número, para guardar o tipo de cada registro
+    partes_assinatura, partes_ataque, partes_tipo = [], [], []
     for lote in dados.ler_em_lotes(config, apelido, atributos):
         lidos += lote['lidos']
-        tipos.update(lote['tipo'].tolist())
+        codigos, nomes = pd.factorize(lote['tipo'])
+        globais = np.array([codigo_do_tipo.setdefault(nome, len(codigo_do_tipo))
+                            for nome in nomes], dtype=np.int16)
+        partes_tipo.append(globais[codigos] if len(codigos) else np.array([], np.int16))
         # A coluna binária original deve dizer o mesmo que o tipo de ataque.
         discordancias += int(((lote['rotulo'] != 0) != lote['ataque']).sum())
         partes_assinatura.append(dados.assinaturas(lote['X']))
         partes_ataque.append(lote['ataque'])
     assinatura = np.concatenate(partes_assinatura) if partes_assinatura else np.array([], np.uint64)
     ataque = np.concatenate(partes_ataque) if partes_ataque else np.array([], bool)
+    tipo = np.concatenate(partes_tipo) if partes_tipo else np.array([], np.int16)
 
     benigno_nome = config['colunas']['nome_do_benigno'].casefold()
     registros = len(assinatura)
     ataques = int(ataque.sum())
-    tipos_de_ataque = {tipo: n for tipo, n in tipos.items() if tipo != benigno_nome}
 
     # Registros repetidos: mesma assinatura, ou seja, os mesmos valores em todos os atributos.
     distintos = np.unique(assinatura)
@@ -73,6 +78,20 @@ def retratar_dataset(config, apelido, atributos):
     so_ataque = np.unique(assinatura[ataque])
     # Conflito: o mesmo vetor de atributos aparece como benigno e como ataque.
     em_conflito = np.intersect1d(so_benigno, so_ataque, assume_unique=True)
+    no_conflito = np.isin(assinatura, em_conflito)
+
+    # Por rótulo (benigno e cada tipo de ataque): registros, vetores distintos e conflitos.
+    por_rotulo = {}
+    for nome, codigo in codigo_do_tipo.items():
+        deste = tipo == codigo
+        por_rotulo[nome] = {'registros': int(deste.sum()),
+                            'vetores_distintos': len(np.unique(assinatura[deste])),
+                            'registros_em_conflito': int((deste & no_conflito).sum())}
+    tipos_de_ataque = {nome: medidas for nome, medidas in por_rotulo.items()
+                       if nome != benigno_nome}
+    conflitos = [{'dataset': apelido, 'rotulo': nome,
+                  'registros_em_conflito': medidas['registros_em_conflito']}
+                 for nome, medidas in por_rotulo.items() if medidas['registros_em_conflito']]
 
     resumo = {
         'dataset': apelido,
@@ -87,20 +106,25 @@ def retratar_dataset(config, apelido, atributos):
         'discordancias_entre_rotulos': discordancias,
         'vetores_distintos': len(distintos),
         'copias_repetidas': registros - len(distintos),
+        'vetores_distintos_benignos': len(so_benigno),
+        'vetores_distintos_ataques': len(so_ataque),
         'grupos_em_conflito': len(em_conflito),
-        'registros_em_conflito': int(np.isin(assinatura, em_conflito).sum()),
+        'registros_em_conflito': int(no_conflito.sum()),
+        'benignos_em_conflito': int((no_conflito & ~ataque).sum()),
+        'ataques_em_conflito': int((no_conflito & ataque).sum()),
     }
-    return resumo, tipos_de_ataque, distintos
+    return resumo, tipos_de_ataque, distintos, conflitos
 
 
 def retratar(config):
     """Mede os três datasets. Devolve tudo o que as tabelas e as figuras precisam."""
     atributos, colunas = dados.descrever_colunas(config)
-    resumos, tipos, distintos = {}, {}, {}
+    resumos, tipos, distintos, conflitos = {}, {}, {}, []
     for apelido in config['datasets']['arquivos']:
         print(f'Lendo {apelido}...', flush=True)
-        resumos[apelido], tipos[apelido], distintos[apelido] = retratar_dataset(
+        resumos[apelido], tipos[apelido], distintos[apelido], do_dataset = retratar_dataset(
             config, apelido, atributos)
+        conflitos += sorted(do_dataset, key=lambda item: -item['registros_em_conflito'])
 
     # Vetores de atributos idênticos que aparecem em dois datasets diferentes.
     compartilhados = [{'datasets': f'{a} e {b}',
@@ -110,14 +134,17 @@ def retratar(config):
 
     # Em quantos datasets cada nome de tipo de ataque aparece.
     presenca = Counter(tipo for contagem in tipos.values() for tipo in contagem)
-    tabela_tipos = [{'dataset': apelido, 'tipo': tipo, 'registros': n,
-                     'parte_dos_ataques': round(n / resumos[apelido]['ataques'], 6),
+    tabela_tipos = [{'dataset': apelido, 'tipo': tipo, 'registros': m['registros'],
+                     'parte_dos_ataques': round(m['registros'] / resumos[apelido]['ataques'], 6),
+                     'vetores_distintos': m['vetores_distintos'],
+                     'registros_em_conflito': m['registros_em_conflito'],
                      'em_quantos_datasets': presenca[tipo]}
                     for apelido, contagem in tipos.items()
-                    for tipo, n in sorted(contagem.items(), key=lambda item: -item[1])]
+                    for tipo, m in sorted(contagem.items(), key=lambda item: -item[1]['registros'])]
     return {'atributos': atributos, 'colunas': colunas, 'datasets': resumos,
             'tipos': tabela_tipos, 'compartilhados': compartilhados,
-            'presenca': dict(presenca)}
+            'conflitos': conflitos, 'presenca': dict(presenca),
+            'nome_do_benigno': config['colunas']['nome_do_benigno'].casefold()}
 
 
 # --------------------------------------------------------------------------------------
@@ -143,6 +170,16 @@ def verificar(retrato):
         registrar(f'{apelido}: vetores distintos + cópias repetidas = registros válidos',
                   r['vetores_distintos'] + r['copias_repetidas'] == r['registros'],
                   f"{r['vetores_distintos']} + {r['copias_repetidas']} = {r['registros']}")
+        registrar(f'{apelido}: distintos benignos + distintos de ataque - grupos em conflito = '
+                  'vetores distintos',
+                  r['vetores_distintos_benignos'] + r['vetores_distintos_ataques']
+                  - r['grupos_em_conflito'] == r['vetores_distintos'],
+                  f"{r['vetores_distintos_benignos']} + {r['vetores_distintos_ataques']} - "
+                  f"{r['grupos_em_conflito']} = {r['vetores_distintos']}")
+        registrar(f'{apelido}: benignos em conflito + ataques em conflito = registros em conflito',
+                  r['benignos_em_conflito'] + r['ataques_em_conflito'] == r['registros_em_conflito'],
+                  f"{r['benignos_em_conflito']} + {r['ataques_em_conflito']} = "
+                  f"{r['registros_em_conflito']}")
         registrar(f'{apelido}: tem benignos e tem ataques',
                   r['benignos'] > 0 and r['ataques'] > 0,
                   f"{r['benignos']} benignos, {r['ataques']} ataques")
@@ -238,6 +275,40 @@ def figura_registros_repetidos(retrato, pasta):
     return salvar(fig, pasta, 'p01_c_registros_repetidos')
 
 
+def figura_rotulos_em_conflito(retrato, pasta):
+    """Quem está nos grupos em conflito: benignos e cada tipo de ataque, por dataset."""
+    resumos = retrato['datasets']
+    benigno_nome = retrato['nome_do_benigno']
+    linhas_por_dataset = {apelido: [c for c in retrato['conflitos'] if c['dataset'] == apelido][::-1]
+                          for apelido in resumos}
+    maior = max((len(linhas) for linhas in linhas_por_dataset.values()), default=1)
+    fig, eixos = plt.subplots(1, len(resumos), figsize=(4.4 * len(resumos), .32 * max(maior, 3) + 1.9),
+                              squeeze=False)
+    for ax, (apelido, r) in zip(eixos[0], resumos.items()):
+        linhas = linhas_por_dataset[apelido]
+        nomes = ['benigno' if c['rotulo'] == benigno_nome else c['rotulo'] for c in linhas]
+        valores = [c['registros_em_conflito'] for c in linhas]
+        cores = [BENIGNO if c['rotulo'] == benigno_nome else ATAQUE for c in linhas]
+        ax.barh(nomes, valores, color=cores)
+        for i, valor in enumerate(valores):
+            ax.text(valor * 1.15, i, milhar(valor), va='center', fontsize=7.5)
+        ax.set_xscale('log')
+        ax.set_xlim(.8, max(valores, default=1) * 40)
+        ax.xaxis.set_visible(False)
+        ax.spines['bottom'].set_visible(False)
+        ax.tick_params(axis='y', labelsize=8)
+        ax.set_title(f"{apelido}: {milhar(r['registros_em_conflito'])} registros em conflito "
+                     f"({pct(r['registros_em_conflito'], r['registros'])})", loc='left')
+    partes = [f"{pct(r['registros_em_conflito'], r['registros'])} no {apelido}"
+              for apelido, r in resumos.items()]
+    fig.suptitle('Registros com rótulos em conflito: ' + enumerar(partes), x=.01, ha='left')
+    fig.text(.01, .0, 'Conflito: registros com os mesmos atributos, uns rotulados como benigno e '
+             'outros como ataque. Comprimento das barras em escala logarítmica.',
+             fontsize=8, color=CINZA)
+    fig.tight_layout(rect=[0, .05, 1, 1])
+    return salvar(fig, pasta, 'p01_d_rotulos_em_conflito')
+
+
 # --------------------------------------------------------------------------------------
 # 4. Execução
 # --------------------------------------------------------------------------------------
@@ -256,7 +327,10 @@ def executar(caminho_config=None, pasta=PASTA):
     })
     salvar_csv(resultados / 'p01_resumo.csv', list(retrato['datasets'].values()))
     salvar_csv(resultados / 'p01_tipos_de_ataque.csv', retrato['tipos'],
-               ['dataset', 'tipo', 'registros', 'parte_dos_ataques', 'em_quantos_datasets'])
+               ['dataset', 'tipo', 'registros', 'parte_dos_ataques', 'vetores_distintos',
+                'registros_em_conflito', 'em_quantos_datasets'])
+    salvar_csv(resultados / 'p01_conflitos.csv', retrato['conflitos'],
+               ['dataset', 'rotulo', 'registros_em_conflito'])
     salvar_csv(resultados / 'p01_colunas.csv', retrato['colunas'])
     salvar_json(resultados / 'p01_verificacoes.json', verificacoes)
 
@@ -264,6 +338,7 @@ def executar(caminho_config=None, pasta=PASTA):
     figura_benigno_e_ataque(retrato, figuras)
     figura_tipos_de_ataque(retrato, figuras)
     figura_registros_repetidos(retrato, figuras)
+    figura_rotulos_em_conflito(retrato, figuras)
 
     print(f"\nAtributos comuns aos três datasets: {len(retrato['atributos'])}")
     for apelido, r in retrato['datasets'].items():
@@ -272,7 +347,11 @@ def executar(caminho_config=None, pasta=PASTA):
               f"benigno {pct(r['benignos'], r['registros'])}; "
               f"{r['tipos_de_ataque']} tipos de ataque; "
               f"cópias repetidas {pct(r['copias_repetidas'], r['registros'])}; "
-              f"{milhar(r['grupos_em_conflito'])} grupos em conflito")
+              f"{milhar(r['grupos_em_conflito'])} grupos em conflito, com "
+              f"{milhar(r['benignos_em_conflito'])} benignos e "
+              f"{milhar(r['ataques_em_conflito'])} ataques; vetores distintos: "
+              f"{milhar(r['vetores_distintos_benignos'])} benignos e "
+              f"{milhar(r['vetores_distintos_ataques'])} de ataque")
     for item in retrato['compartilhados']:
         print(f"Vetores idênticos entre {item['datasets']}: {milhar(item['vetores_identicos'])}")
     print('\nVerificações:')

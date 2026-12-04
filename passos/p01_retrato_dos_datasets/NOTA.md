@@ -17,6 +17,8 @@ O script lê os três arquivos originais em lotes e mede, em cada um:
 
 Como rodar: `python passos/p01_retrato_dos_datasets/executar.py`
 
+Na primeira execução, as 16 verificações passaram.
+
 ## Decisões deste passo
 
 | Decisão | Motivo | Situação |
@@ -42,7 +44,52 @@ Escrito antes de rodar. Os números vêm das contagens que eu já tinha destes a
 
 ## Obtido
 
-Aguardando a execução na máquina onde estão os datasets.
+Execução de 04/12/2026, na máquina onde estão os datasets. Os números vêm de
+`resultados/p01_resumo.json` e `resultados/p01_tipos_de_ataque.csv`.
+
+| Dataset | Registros válidos | Inválidos | Benigno | Tipos de ataque |
+|---|---|---|---|---|
+| UNSW | 1.986.745 | 0 | 96,2 % | 9 |
+| ToN | 13.135.750 | 131 | 27,4 % | 9 |
+| CIC | 18.893.455 | 253 | 88,0 % | 14 |
+
+Atributos comuns: 37. A coluna `Label` concorda com o tipo de ataque em todos os registros.
+
+| Dataset | Registros distintos | Cópias repetidas | Grupos em conflito | Registros em conflito |
+|---|---|---|---|---|
+| UNSW | 236.929 | 1.749.816 (88,1 %) | 17 | 1.734 (0,1 %) |
+| ToN | 2.471.751 | 10.663.999 (81,2 %) | 287 | 3.819 (0,03 %) |
+| CIC | 8.848.890 | 10.044.565 (53,2 %) | 649 | 1.515.762 (8,0 %) |
+
+| Par de datasets | Vetores de atributos idênticos nos dois |
+|---|---|
+| UNSW e ToN | 76 |
+| UNSW e CIC | 1.551 |
+| ToN e CIC | 3.777 |
+
+Nomes de tipo de ataque: 30 ao todo. Nenhum aparece nos três datasets; 2 aparecem em dois
+(`dos` e `backdoor`, no UNSW e no ToN); 28 aparecem em um só.
+
+## Previsto contra obtido
+
+- **Confirmado:** registros válidos, inválidos, proporção de benigno, tipos de ataque e os 37
+  atributos saíram iguais ao previsto.
+- **Novo:** as cópias repetidas são a maior parte dos registros no UNSW (88,1 %) e no ToN
+  (81,2 %), e mais da metade no CIC (53,2 %). Eu esperava muitas, mas não tinha o número.
+- **Novo:** no CIC, 8,0 % dos registros estão em grupos com rótulos em conflito. No UNSW e no
+  ToN, isso é menos de 0,1 %.
+- **Novo:** os três datasets quase não têm registros idênticos entre si.
+
+## Leitura
+
+1. Os nomes dos ataques quase não coincidem entre os datasets (2 de 30). Isso sustenta o rótulo
+   binário.
+2. Com tantas cópias, um sorteio por registro escolhe principalmente cópias. O undersampling e a
+   divisão em 70, 15 e 15 precisam de uma regra para registros idênticos.
+3. O conflito do CIC é grande demais para ignorar. Antes de decidir o que fazer, preciso saber
+   quem está nesses grupos: quantos são benignos, quantos são ataques e de quais tipos. Essa
+   medida foi acrescentada ao script (figura `p01_d` e `resultados/p01_conflitos.csv`) e
+   aguarda nova execução.
 
 ## Gráficos
 
@@ -51,6 +98,7 @@ Aguardando a execução na máquina onde estão os datasets.
 | `figuras/p01_a_benigno_e_ataque.png` | Benignos e ataques em cada dataset, um painel por dataset |
 | `figuras/p01_b_tipos_de_ataque.png` | Tipos de ataque de cada dataset, coloridos pelo número de datasets em que o nome aparece |
 | `figuras/p01_c_registros_repetidos.png` | Registros distintos, cópias repetidas e rótulos em conflito |
+| `figuras/p01_d_rotulos_em_conflito.png` | Quem está nos grupos em conflito: benignos e cada tipo de ataque |
 
 ## Verificações
 
@@ -59,6 +107,8 @@ O script confere, para cada dataset, e grava em `resultados/p01_verificacoes.jso
 - benignos + ataques = registros válidos;
 - a soma dos tipos de ataque = ataques;
 - registros distintos + cópias repetidas = registros válidos;
+- distintos benignos + distintos de ataque − grupos em conflito = registros distintos;
+- benignos em conflito + ataques em conflito = registros em conflito;
 - o dataset tem benignos e tem ataques;
 - a coluna `Label` concorda com o tipo de ataque (se discordar, é aviso, não erro).
 

@@ -6,7 +6,7 @@ as verificações.
 
 | Passo | Pergunta | Nota | Gráfico principal | Resultado | Situação |
 |---|---|---|---|---|---|
-| 1 | Como são os três datasets antes de qualquer tratamento? | [p01](passos/p01_retrato_dos_datasets/NOTA.md) | `p01_a_benigno_e_ataque.png` | aguardando execução | script pronto |
+| 1 | Como são os três datasets antes de qualquer tratamento? | [p01](passos/p01_retrato_dos_datasets/NOTA.md) | `p01_c_registros_repetidos.png` | Tamanhos e proporções confirmados; cópias repetidas em 88,1 % (UNSW), 81,2 % (ToN) e 53,2 % (CIC); 8,0 % do CIC com rótulos em conflito | executado; falta a medida de quem está nos conflitos |
 | 2 | Como fica cada dataset depois do undersampling de 1 para 1? | | | | a fazer |
 | 3 | Como fica o dataset único, com um terço de cada dataset? | | | | a fazer |
 | 4 | A divisão em 70, 15 e 15 manteve a composição nas três partes? | | | | a fazer |

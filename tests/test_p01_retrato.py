@@ -50,6 +50,8 @@ def test_contagens_por_dataset(resultado):
     assert (a['registros'], a['benignos'], a['ataques'], a['tipos_de_ataque']) == (7, 4, 3, 2)
     assert (a['vetores_distintos'], a['copias_repetidas']) == (5, 2)
     assert (a['grupos_em_conflito'], a['registros_em_conflito']) == (1, 2)
+    assert (a['vetores_distintos_benignos'], a['vetores_distintos_ataques']) == (3, 3)
+    assert (a['benignos_em_conflito'], a['ataques_em_conflito']) == (1, 1)
     assert (b['registros_no_arquivo'], b['registros_invalidos'], b['registros']) == (6, 2, 4)
     assert (b['benignos'], b['ataques'], b['copias_repetidas']) == (2, 2, 0)
     assert b['discordancias_entre_rotulos'] == 1
@@ -63,6 +65,13 @@ def test_tipos_de_ataque_sao_comparados_sem_maiusculas_nem_espacos(resultado):
     exploits_a = next(t for t in retrato['tipos']
                       if t['dataset'] == 'A' and t['tipo'] == 'exploits')
     assert exploits_a['registros'] == 2 and exploits_a['em_quantos_datasets'] == 2
+    assert exploits_a['vetores_distintos'] == 2 and exploits_a['registros_em_conflito'] == 1
+
+
+def test_quem_esta_nos_grupos_em_conflito(resultado):
+    conflitos = {(c['dataset'], c['rotulo']): c['registros_em_conflito']
+                 for c in resultado[0]['conflitos']}
+    assert conflitos == {('A', 'benign'): 1, ('A', 'exploits'): 1}
 
 
 def test_vetores_identicos_entre_datasets(resultado):
@@ -78,8 +87,9 @@ def test_verificacoes_e_arquivos(resultado):
     resumo = ler_json(pasta / 'resultados' / 'p01_resumo.json')
     assert resumo['quantidade_de_atributos'] == 4
     for nome in ('p01_resumo.csv', 'p01_tipos_de_ataque.csv', 'p01_colunas.csv',
-                 'p01_verificacoes.json'):
+                 'p01_conflitos.csv', 'p01_verificacoes.json'):
         assert (pasta / 'resultados' / nome).stat().st_size > 0
-    for nome in ('p01_a_benigno_e_ataque', 'p01_b_tipos_de_ataque', 'p01_c_registros_repetidos'):
+    for nome in ('p01_a_benigno_e_ataque', 'p01_b_tipos_de_ataque', 'p01_c_registros_repetidos',
+                 'p01_d_rotulos_em_conflito'):
         assert (pasta / 'figuras' / f'{nome}.png').stat().st_size > 0
         assert (pasta / 'figuras' / f'{nome}.pdf').stat().st_size > 0
