@@ -1,0 +1,7 @@
+{
+  // Esconde do painel de arquivos do VS Code a pasta do estudo preliminar que ficou no disco.
+  // Só muda a visualização: a pasta continua no lugar, com tudo dentro.
+  "files.exclude": {
+    "Resultados": true
+  }
+}
