@@ -1,0 +1,33 @@
+dataset,tipo,registros,parte_dos_ataques,em_quantos_datasets
+UNSW,exploits,29905,0.398314,1
+UNSW,fuzzers,20645,0.274977,1
+UNSW,reconnaissance,11171,0.14879,1
+UNSW,generic,5992,0.079809,1
+UNSW,dos,4172,0.055568,2
+UNSW,shellcode,1427,0.019007,1
+UNSW,backdoor,833,0.011095,2
+UNSW,analysis,770,0.010256,1
+UNSW,worms,164,0.002184,1
+ToN,scanning,3002169,0.314872,1
+ToN,xss,2449955,0.256955,1
+ToN,ddos,1746590,0.183185,1
+ToN,password,993718,0.104223,1
+ToN,injection,660467,0.069271,1
+ToN,dos,654359,0.06863,2
+ToN,backdoor,16259,0.001705,2
+ToN,mitm,7682,0.000806,1
+ToN,ransomware,3357,0.000352,1
+CIC,ddos attack-hoic,1080858,0.47866,1
+CIC,dos attacks-hulk,432648,0.191599,1
+CIC,ddos attacks-loic-http,307300,0.136089,1
+CIC,bot,143097,0.063371,1
+CIC,infilteration,116361,0.051531,1
+CIC,ssh-bruteforce,94979,0.042062,1
+CIC,dos attacks-goldeneye,27723,0.012277,1
+CIC,ftp-bruteforce,25933,0.011484,1
+CIC,dos attacks-slowhttptest,14116,0.006251,1
+CIC,dos attacks-slowloris,9512,0.004212,1
+CIC,brute force -web,2143,0.000949,1
+CIC,ddos attack-loic-udp,2060,0.000912,1
+CIC,brute force -xss,927,0.000411,1
+CIC,sql injection,432,0.000191,1

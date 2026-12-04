@@ -1,0 +1,82 @@
+[
+  {
+    "verificacao": "Existe ao menos um atributo numérico comum aos três datasets",
+    "situacao": "ok",
+    "detalhe": "37 atributos"
+  },
+  {
+    "verificacao": "UNSW: benignos + ataques = registros válidos",
+    "situacao": "ok",
+    "detalhe": "1911666 + 75079 = 1986745"
+  },
+  {
+    "verificacao": "UNSW: a soma dos tipos de ataque = ataques",
+    "situacao": "ok",
+    "detalhe": "75079 = 75079"
+  },
+  {
+    "verificacao": "UNSW: vetores distintos + cópias repetidas = registros válidos",
+    "situacao": "ok",
+    "detalhe": "236929 + 1749816 = 1986745"
+  },
+  {
+    "verificacao": "UNSW: tem benignos e tem ataques",
+    "situacao": "ok",
+    "detalhe": "1911666 benignos, 75079 ataques"
+  },
+  {
+    "verificacao": "UNSW: a coluna binária concorda com o tipo de ataque",
+    "situacao": "ok",
+    "detalhe": "0 registros discordam"
+  },
+  {
+    "verificacao": "ToN: benignos + ataques = registros válidos",
+    "situacao": "ok",
+    "detalhe": "3601194 + 9534556 = 13135750"
+  },
+  {
+    "verificacao": "ToN: a soma dos tipos de ataque = ataques",
+    "situacao": "ok",
+    "detalhe": "9534556 = 9534556"
+  },
+  {
+    "verificacao": "ToN: vetores distintos + cópias repetidas = registros válidos",
+    "situacao": "ok",
+    "detalhe": "2471751 + 10663999 = 13135750"
+  },
+  {
+    "verificacao": "ToN: tem benignos e tem ataques",
+    "situacao": "ok",
+    "detalhe": "3601194 benignos, 9534556 ataques"
+  },
+  {
+    "verificacao": "ToN: a coluna binária concorda com o tipo de ataque",
+    "situacao": "ok",
+    "detalhe": "0 registros discordam"
+  },
+  {
+    "verificacao": "CIC: benignos + ataques = registros válidos",
+    "situacao": "ok",
+    "detalhe": "16635366 + 2258089 = 18893455"
+  },
+  {
+    "verificacao": "CIC: a soma dos tipos de ataque = ataques",
+    "situacao": "ok",
+    "detalhe": "2258089 = 2258089"
+  },
+  {
+    "verificacao": "CIC: vetores distintos + cópias repetidas = registros válidos",
+    "situacao": "ok",
+    "detalhe": "8848890 + 10044565 = 18893455"
+  },
+  {
+    "verificacao": "CIC: tem benignos e tem ataques",
+    "situacao": "ok",
+    "detalhe": "16635366 benignos, 2258089 ataques"
+  },
+  {
+    "verificacao": "CIC: a coluna binária concorda com o tipo de ataque",
+    "situacao": "ok",
+    "detalhe": "0 registros discordam"
+  }
+]

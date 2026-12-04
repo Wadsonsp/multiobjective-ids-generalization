@@ -1,0 +1,46 @@
+coluna,papel,UNSW,ToN,CIC
+L4_SRC_PORT,fora dos atributos (configuração),int32,int32,double
+L4_DST_PORT,fora dos atributos (configuração),int32,int32,double
+PROTOCOL,atributo,int16,int8,double
+L7_PROTO,atributo,float,float,double
+IN_BYTES,atributo,int32,int32,double
+IN_PKTS,atributo,int16,int32,double
+OUT_BYTES,atributo,int32,int32,double
+OUT_PKTS,atributo,int16,int32,double
+TCP_FLAGS,atributo,int8,int16,double
+CLIENT_TCP_FLAGS,atributo,int8,int16,double
+SERVER_TCP_FLAGS,atributo,int8,int16,double
+FLOW_DURATION_MILLISECONDS,atributo,int32,int32,double
+DURATION_IN,atributo,int16,int32,double
+DURATION_OUT,atributo,int16,int32,double
+MIN_TTL,fora dos atributos (configuração),int16,int16,double
+MAX_TTL,fora dos atributos (configuração),int16,int16,double
+LONGEST_FLOW_PKT,atributo,int16,int32,double
+SHORTEST_FLOW_PKT,atributo,int16,int16,double
+MIN_IP_PKT_LEN,atributo,int16,int16,double
+MAX_IP_PKT_LEN,atributo,int16,int32,double
+SRC_TO_DST_SECOND_BYTES,atributo,float,double,double
+DST_TO_SRC_SECOND_BYTES,atributo,float,double,double
+RETRANSMITTED_IN_BYTES,atributo,int32,int32,double
+RETRANSMITTED_IN_PKTS,atributo,int16,int16,double
+RETRANSMITTED_OUT_BYTES,atributo,int32,int32,double
+RETRANSMITTED_OUT_PKTS,atributo,int16,int16,double
+SRC_TO_DST_AVG_THROUGHPUT,atributo,int64,int64,double
+DST_TO_SRC_AVG_THROUGHPUT,atributo,int64,int64,double
+NUM_PKTS_UP_TO_128_BYTES,atributo,int16,int32,double
+NUM_PKTS_128_TO_256_BYTES,atributo,int16,int32,double
+NUM_PKTS_256_TO_512_BYTES,atributo,int16,int32,double
+NUM_PKTS_512_TO_1024_BYTES,atributo,int16,int16,double
+NUM_PKTS_1024_TO_1514_BYTES,atributo,int16,int32,double
+TCP_WIN_MAX_IN,atributo,int32,int32,double
+TCP_WIN_MAX_OUT,atributo,int32,int32,double
+ICMP_TYPE,atributo,int32,int32,double
+ICMP_IPV4_TYPE,atributo,int16,int16,double
+DNS_QUERY_ID,atributo,int32,int32,double
+DNS_QUERY_TYPE,atributo,int32,int16,double
+DNS_TTL_ANSWER,atributo,int64,int32,double
+FTP_COMMAND_RET_CODE,atributo,float,int16,double
+Label,rótulo,int8,int8,double
+Attack,rótulo,string,string,string
+IPV4_DST_ADDR,fora dos atributos (configuração),ausente,ausente,string
+IPV4_SRC_ADDR,fora dos atributos (configuração),ausente,ausente,string

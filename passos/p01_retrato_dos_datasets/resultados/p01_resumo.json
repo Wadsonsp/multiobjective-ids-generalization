@@ -1,0 +1,106 @@
+{
+  "atributos": [
+    "PROTOCOL",
+    "L7_PROTO",
+    "IN_BYTES",
+    "IN_PKTS",
+    "OUT_BYTES",
+    "OUT_PKTS",
+    "TCP_FLAGS",
+    "CLIENT_TCP_FLAGS",
+    "SERVER_TCP_FLAGS",
+    "FLOW_DURATION_MILLISECONDS",
+    "DURATION_IN",
+    "DURATION_OUT",
+    "LONGEST_FLOW_PKT",
+    "SHORTEST_FLOW_PKT",
+    "MIN_IP_PKT_LEN",
+    "MAX_IP_PKT_LEN",
+    "SRC_TO_DST_SECOND_BYTES",
+    "DST_TO_SRC_SECOND_BYTES",
+    "RETRANSMITTED_IN_BYTES",
+    "RETRANSMITTED_IN_PKTS",
+    "RETRANSMITTED_OUT_BYTES",
+    "RETRANSMITTED_OUT_PKTS",
+    "SRC_TO_DST_AVG_THROUGHPUT",
+    "DST_TO_SRC_AVG_THROUGHPUT",
+    "NUM_PKTS_UP_TO_128_BYTES",
+    "NUM_PKTS_128_TO_256_BYTES",
+    "NUM_PKTS_256_TO_512_BYTES",
+    "NUM_PKTS_512_TO_1024_BYTES",
+    "NUM_PKTS_1024_TO_1514_BYTES",
+    "TCP_WIN_MAX_IN",
+    "TCP_WIN_MAX_OUT",
+    "ICMP_TYPE",
+    "ICMP_IPV4_TYPE",
+    "DNS_QUERY_ID",
+    "DNS_QUERY_TYPE",
+    "DNS_TTL_ANSWER",
+    "FTP_COMMAND_RET_CODE"
+  ],
+  "quantidade_de_atributos": 37,
+  "datasets": {
+    "UNSW": {
+      "dataset": "UNSW",
+      "nome": "NF-UNSW-NB15-v2",
+      "arquivo": "NF-UNSW-NB15-V2.parquet",
+      "registros_no_arquivo": 1986745,
+      "registros_invalidos": 0,
+      "registros": 1986745,
+      "benignos": 1911666,
+      "ataques": 75079,
+      "tipos_de_ataque": 9,
+      "discordancias_entre_rotulos": 0,
+      "vetores_distintos": 236929,
+      "copias_repetidas": 1749816,
+      "grupos_em_conflito": 17,
+      "registros_em_conflito": 1734
+    },
+    "ToN": {
+      "dataset": "ToN",
+      "nome": "NF-ToN-IoT-v2",
+      "arquivo": "NF-ToN-IoT-V2.parquet",
+      "registros_no_arquivo": 13135881,
+      "registros_invalidos": 131,
+      "registros": 13135750,
+      "benignos": 3601194,
+      "ataques": 9534556,
+      "tipos_de_ataque": 9,
+      "discordancias_entre_rotulos": 0,
+      "vetores_distintos": 2471751,
+      "copias_repetidas": 10663999,
+      "grupos_em_conflito": 287,
+      "registros_em_conflito": 3819
+    },
+    "CIC": {
+      "dataset": "CIC",
+      "nome": "NF-CSE-CIC-IDS2018-v2",
+      "arquivo": "NF-CSE-CIC-IDS2018-V2.parquet",
+      "registros_no_arquivo": 18893708,
+      "registros_invalidos": 253,
+      "registros": 18893455,
+      "benignos": 16635366,
+      "ataques": 2258089,
+      "tipos_de_ataque": 14,
+      "discordancias_entre_rotulos": 0,
+      "vetores_distintos": 8848890,
+      "copias_repetidas": 10044565,
+      "grupos_em_conflito": 649,
+      "registros_em_conflito": 1515762
+    }
+  },
+  "vetores_identicos_entre_datasets": [
+    {
+      "datasets": "UNSW e ToN",
+      "vetores_identicos": 76
+    },
+    {
+      "datasets": "UNSW e CIC",
+      "vetores_identicos": 1551
+    },
+    {
+      "datasets": "ToN e CIC",
+      "vetores_identicos": 3777
+    }
+  ]
+}
