@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import numpy as np
 from sklearn.model_selection import StratifiedKFold
 from sklearn.tree import DecisionTreeClassifier
@@ -387,29 +388,46 @@ def fig_conhecidos(med, saida):
         salvar(fig, saida, nome)
 
 
-def fig_balanceamento(amostragem, saida):
+def fig_balanceamento(amostragem, saida, proporcao=1.):
+    """Um painel por dataset, cada um com a própria escala.
+
+    Com um eixo comum, o treino do UNSW depois do undersampling (150.158 registros) tinha menos de
+    1 % da altura do eixo, que ia até os 18.893.455 registros do CIC, e a barra não aparecia.
+    """
     nomes = list(amostragem)
-    fig, ax = plt.subplots(figsize=(8.5, 3.8))
-    x = np.arange(len(nomes))
-    for desloc, sufixo, hachura in [(-.2, 'antes', None), (.2, 'depois', '//')]:
-        ben = np.array([amostragem[n][f'benignos_{sufixo}'] for n in nomes], dtype=float)
-        atq = np.array([amostragem[n][f'ataques_{sufixo}'] for n in nomes], dtype=float)
-        ax.bar(x + desloc, ben, .38, color=AZUL, hatch=hachura, edgecolor='white',
-               label=f'Benigno, {sufixo}')
-        ax.bar(x + desloc, atq, .38, bottom=ben, color=LARANJA, hatch=hachura, edgecolor='white',
-               label=f'Ataque, {sufixo}')
-        for i in range(len(nomes)):
-            ax.text(x[i] + desloc, ben[i] + atq[i], f"{br(100*ben[i]/(ben[i]+atq[i]), 1)} %\nbenigno",
+    mil = lambda v: f'{int(v):,}'.replace(',', '.')
+    fig, eixos = plt.subplots(1, len(nomes), figsize=(3.5*len(nomes), 4.3), squeeze=False)
+    for ax, n in zip(eixos[0], nomes):
+        a = amostragem[n]
+        topo = a['registros_antes']
+        for i, (sufixo, hachura) in enumerate([('antes', None), ('depois', '//')]):
+            ben, atq = a[f'benignos_{sufixo}'], a[f'ataques_{sufixo}']
+            ax.bar(i, ben, .6, color=AZUL, hatch=hachura, edgecolor='white', label=f'Benigno, {sufixo}')
+            ax.bar(i, atq, .6, bottom=ben, color=LARANJA, hatch=hachura, edgecolor='white',
+                   label=f'Ataque, {sufixo}')
+            ax.text(i, ben + atq + topo*.02, f"{mil(ben + atq)} registros\n{br(100*ben/(ben + atq), 1)} % benigno",
                     ha='center', va='bottom', fontsize=7.5)
-    ax.set_xticks(x)
-    ax.set_xticklabels([ABREV.get(n, n) for n in nomes])
-    ax.set_ylabel('Registros no treino')
-    ax.set_ylim(0, ax.get_ylim()[1]*1.15)
-    ax.grid(axis='y', color=GRADE, lw=.6)
-    ax.set_axisbelow(True)
-    ax.set_title('Treino de cada dataset antes e depois do random undersampling', loc='left')
-    ax.legend(ncol=4, loc='upper center', bbox_to_anchor=(.5, -.1), fontsize=8)
-    fig.tight_layout()
+            for base, valor in [(0, ben), (ben, atq)]:
+                if valor > topo*.07:   # só escrevo dentro da barra quando o número cabe
+                    ax.text(i, base + valor/2, mil(valor), ha='center', va='center', fontsize=7,
+                            bbox=dict(boxstyle='round,pad=.2', fc='white', ec='none', alpha=.85))
+        ax.set_xticks([0, 1])
+        ax.set_xticklabels(['antes', 'depois'])
+        ax.set_xlim(-.6, 1.6)
+        ax.set_ylim(0, topo*1.2)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: mil(v)))
+        ax.tick_params(axis='y', labelsize=7.5)
+        ax.grid(axis='y', color=GRADE, lw=.6)
+        ax.set_axisbelow(True)
+        ax.set_title(f"{ABREV.get(n, n)}: sobra {br(100*a['registros_depois']/a['registros_antes'], 1)} % do treino\n"
+                     f"(classe reduzida: {a['classe_reduzida']})", loc='left', fontsize=9)
+    eixos[0][0].set_ylabel('Registros no treino (escala própria de cada dataset)')
+    fig.legend(*eixos[0][0].get_legend_handles_labels(), ncol=4, loc='lower center', fontsize=8)
+    semente = next(iter(amostragem.values()))['seed']
+    # proporcao é menor/maior depois do sorteio: 1 dá 1 para 1; 0,5 dá 1 para 2.
+    fig.suptitle(f'Treino de cada dataset antes e depois do random undersampling de 1 para {1/proporcao:g} '
+                 f'(seed {semente})', x=.01, ha='left', fontsize=10.5)
+    fig.tight_layout(rect=[0, .07, 1, .95])
     salvar(fig, saida, '03_balanceamento_do_treino')
 
 
@@ -486,7 +504,7 @@ def executar(bases, mascaras, saida, seed=42, proporcao=1., condicoes=None, intr
     fig_medias(med, saida)
     for condicao in dict.fromkeys(l['condicao'] for l in linhas if l['tipo'] == 'cross'):
         fig_direcoes(todas, condicao, saida)
-    fig_balanceamento(amostragem, saida)
+    fig_balanceamento(amostragem, saida, proporcao)
     fig_intra(todas, saida)
     resumo = dict(protocolo=protocolo, amostragem=amostragem, medias_cross=med, medias_intra=medias(todas, 'intra'))
     (saida/'resumo.json').write_text(json.dumps(resumo, ensure_ascii=False, indent=2))

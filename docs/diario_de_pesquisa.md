@@ -1080,6 +1080,56 @@ o balanceamento padrão que eu proponho para a árvore em binário.
 `Resultados/diagnosticos/limiar_por_classe/` e
 `Resultados/diagnosticos/cross_binario.log`.
 
+**Acréscimo de 03/12/2026: figura do balanceamento e leitura do "1 para 1".**
+Ao rever a figura `03_balanceamento_do_treino`, percebi que a barra do UNSW
+depois do undersampling não aparecia. O eixo era comum aos três datasets e ia
+até os 18.893.455 registros do CIC; o treino do UNSW depois do sorteio tem
+150.158 registros, menos de 1 % dessa altura. Refiz a figura com um painel por
+dataset, cada um com a própria escala, e escrevi em cada painel quanto sobra do
+treino: 7,6 % no UNSW, 54,8 % no ToN e 23,9 % no CIC. Nenhum número do
+experimento mudou. Mudou a função `fig_balanceamento`, em
+`src/cross_binario_undersampling.py`, e a figura foi gerada de novo a partir do
+`resumo.json`, sem executar o experimento outra vez.
+
+Registro três leituras que fiz ao preparar a reunião de 04/12/2026.
+
+*O que é o "1 para 1".* No treino, eu descarto por sorteio registros da classe
+maior até as duas classes terem o mesmo tamanho. No UNSW ficam os 75.079
+ataques e 75.079 dos 1.911.666 registros benignos. O binário define o que o
+modelo aprende (benigno ou ataque); o undersampling define quantos exemplos de
+cada classe entram no treino. São duas decisões, e o experimento as separa ao
+treinar a mesma árvore em binário com pesos balanceados, sem pesos e com
+undersampling.
+
+*O 1 para 1 não reduziu a detecção de ataque na média, mas o efeito não é
+uniforme.* Baseline, recall de ataque sem pesos e com undersampling:
+
+| Direção | Sem pesos | Undersampling de 1 para 1 |
+|---|---|---|
+| UNSW→ToN | 0,066 | 0,502 |
+| UNSW→CIC | 0,203 | 0,028 |
+| ToN→UNSW | 0,681 | 0,775 |
+| ToN→CIC | 0,377 | 0,940 |
+| CIC→UNSW | 0,037 | 0,095 |
+| CIC→ToN | 0,057 | 0,065 |
+| Média | 0,237 | 0,401 |
+
+Subiu em cinco direções e caiu em uma (UNSW→CIC). Com uma seed, eu não sei
+dizer se essa queda vem do método ou do sorteio. O que reduziu a detecção em
+relação ao E2 original (0,698) foi a troca para o treino binário: as três
+condições em binário ficam abaixo (0,362; 0,237; 0,401), e o E2 original
+reconhecia só 0,281 do benigno. Em três direções o recall de ataque fica abaixo
+de 0,100 mesmo com undersampling.
+
+*Balancear por categoria de ataque ainda não foi medido.* Igualar todas as
+classes à menor é inviável: no UNSW a menor classe de ataque é `worms`, com 164
+registros, e o treino cairia para 1.640 registros. Manter o binário e
+equilibrar as categorias dentro da metade de ataque, com um teto por categoria,
+é uma condição que eu posso acrescentar ao script: no UNSW, `exploits` e
+`fuzzers` somam 67,3 % dos ataques do treino. É proposta, e eu não espero que
+resolva o cross-dataset, porque de 93,0 % a 100,0 % dos ataques do destino são
+de classes que a origem não tem.
+
 **Discussão com os orientadores.** Ainda não registrada.
 
 ## Como vou acrescentar minhas próximas entradas
