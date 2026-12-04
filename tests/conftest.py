@@ -1,0 +1,59 @@
+"""Datasets pequenos, criados na hora, com contagens conhecidas de antemão."""
+import numpy as np
+import pandas as pd
+import pytest
+import yaml
+
+ATRIBUTOS = ['PROTOCOL', 'IN_BYTES', 'OUT_BYTES', 'TCP_FLAGS']
+
+
+def _tabela(linhas, tipo_numerico, rotulos, extra=False):
+    """linhas: lista de (PROTOCOL, IN_BYTES, OUT_BYTES, TCP_FLAGS, Attack)."""
+    df = pd.DataFrame([linha[:4] for linha in linhas], columns=ATRIBUTOS).astype(tipo_numerico)
+    df.insert(0, 'IPV4_SRC_ADDR', '10.0.0.1')
+    df.insert(1, 'L4_SRC_PORT', np.arange(len(df)) + 1000)
+    df.insert(2, 'IPV4_DST_ADDR', '10.0.0.2')
+    df.insert(3, 'L4_DST_PORT', 80)
+    df['MIN_TTL'] = 64
+    df['MAX_TTL'] = 64
+    if extra:
+        df['SO_NESTE_DATASET'] = 1.0
+    df['Label'] = rotulos
+    df['Attack'] = [linha[4] for linha in linhas]
+    return df
+
+
+@pytest.fixture
+def projeto(tmp_path):
+    """Cria três datasets e um config.yaml. Devolve o caminho do config."""
+    pasta = tmp_path / 'Datasets'
+    pasta.mkdir()
+    # A: 7 registros; 1 cópia benigna; 1 conflito (benigno e ataque com os mesmos atributos).
+    a = _tabela([(6, 100, 200, 2, 'Benign'), (6, 101, 200, 2, 'Benign'),
+                 (6, 102, 200, 2, 'Benign'), (6, 100, 200, 2, 'Benign'),
+                 (17, 50, 0, 0, 'Exploits'), (17, 51, 0, 0, 'Fuzzers'),
+                 (6, 102, 200, 2, 'Exploits')], 'int64', [0, 0, 0, 0, 1, 1, 1])
+    # B: 6 no arquivo; 2 inválidos (infinito e tipo vazio); 1 rótulo binário discordante.
+    b = _tabela([(6, 1, 1, 1, 'Benign'), (6, 2, 1, 1, 'benign'), (6, 3, 1, 1, ' Exploits '),
+                 (6, 4, 1, 1, 'DoS'), (np.inf, 5, 1, 1, 'DoS'), (6, 6, 1, 1, '')],
+                'float64', [0, 0, 1, 0, 1, 0])
+    # C: 4 registros; o primeiro tem os mesmos atributos do primeiro de A.
+    c = _tabela([(6, 100, 200, 2, 'Benign'), (1, 9, 9, 9, 'Benign'),
+                 (1, 8, 8, 8, 'Infilteration'), (1, 7, 7, 7, 'dos')],
+                'float64', [0.0, 0.0, 1.0, 1.0], extra=True)
+    arquivos = {}
+    for apelido, df in (('A', a), ('B', b), ('C', c)):
+        df.to_parquet(pasta / f'{apelido}.parquet', index=False)
+        arquivos[apelido] = {'nome': f'dataset-{apelido}', 'arquivo': f'{apelido}.parquet'}
+    config = {
+        'seed': 42,
+        'datasets': {'pasta': 'Datasets', 'arquivos': arquivos},
+        'colunas': {'tipo_de_ataque': 'Attack', 'rotulo_binario': 'Label',
+                    'nome_do_benigno': 'benign',
+                    'fora_dos_atributos': ['IPV4_SRC_ADDR', 'IPV4_DST_ADDR', 'L4_SRC_PORT',
+                                           'L4_DST_PORT', 'MIN_TTL', 'MAX_TTL']},
+        'leitura': {'lote': 3},
+    }
+    caminho = tmp_path / 'config.yaml'
+    caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
+    return caminho
