@@ -1,0 +1,23 @@
+# Ambiente e arquivos temporários do Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Datasets originais: ficam só na máquina (são grandes)
+Datasets/*.parquet
+Datasets/*.zip
+Datasets/*.tmp
+Datasets/*.json
+
+# Arquivos grandes gerados pelo pipeline (dataset único, partições, modelos)
+dados/
+
+# Sobras do estudo preliminar que podem existir na máquina; não fazem parte deste branch
+/Resultados/
+/Modulos/
+/src/
+/docs/
+/deploy/

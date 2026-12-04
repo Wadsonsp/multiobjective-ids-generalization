@@ -1,0 +1,33 @@
+# Configuração única do projeto. Todo passo lê este arquivo.
+
+seed: 42
+
+datasets:
+  pasta: Datasets
+  arquivos:
+    UNSW:
+      nome: NF-UNSW-NB15-v2
+      arquivo: NF-UNSW-NB15-V2.parquet
+    ToN:
+      nome: NF-ToN-IoT-v2
+      arquivo: NF-ToN-IoT-V2.parquet
+    CIC:
+      nome: NF-CSE-CIC-IDS2018-v2
+      arquivo: NF-CSE-CIC-IDS2018-V2.parquet
+
+colunas:
+  tipo_de_ataque: Attack        # nome do tipo de ataque, ou "Benign"
+  rotulo_binario: Label         # 0 = benigno, 1 = ataque
+  nome_do_benigno: benign       # comparado em minúsculas
+  # Colunas que não entram como atributo: identificam máquinas, serviços ou a
+  # topologia de cada laboratório, e não o comportamento do tráfego.
+  fora_dos_atributos:
+    - IPV4_SRC_ADDR
+    - IPV4_DST_ADDR
+    - L4_SRC_PORT
+    - L4_DST_PORT
+    - MIN_TTL
+    - MAX_TTL
+
+leitura:
+  lote: 500000                  # registros lidos por vez
