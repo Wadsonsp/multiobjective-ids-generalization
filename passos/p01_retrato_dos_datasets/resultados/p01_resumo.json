@@ -53,8 +53,12 @@
       "discordancias_entre_rotulos": 0,
       "vetores_distintos": 236929,
       "copias_repetidas": 1749816,
+      "vetores_distintos_benignos": 199805,
+      "vetores_distintos_ataques": 37141,
       "grupos_em_conflito": 17,
-      "registros_em_conflito": 1734
+      "registros_em_conflito": 1734,
+      "benignos_em_conflito": 103,
+      "ataques_em_conflito": 1631
     },
     "ToN": {
       "dataset": "ToN",
@@ -69,8 +73,12 @@
       "discordancias_entre_rotulos": 0,
       "vetores_distintos": 2471751,
       "copias_repetidas": 10663999,
+      "vetores_distintos_benignos": 608007,
+      "vetores_distintos_ataques": 1864031,
       "grupos_em_conflito": 287,
-      "registros_em_conflito": 3819
+      "registros_em_conflito": 3819,
+      "benignos_em_conflito": 1321,
+      "ataques_em_conflito": 2498
     },
     "CIC": {
       "dataset": "CIC",
@@ -85,8 +93,12 @@
       "discordancias_entre_rotulos": 0,
       "vetores_distintos": 8848890,
       "copias_repetidas": 10044565,
+      "vetores_distintos_benignos": 8305831,
+      "vetores_distintos_ataques": 543708,
       "grupos_em_conflito": 649,
-      "registros_em_conflito": 1515762
+      "registros_em_conflito": 1515762,
+      "benignos_em_conflito": 1506088,
+      "ataques_em_conflito": 9674
     }
   },
   "vetores_identicos_entre_datasets": [

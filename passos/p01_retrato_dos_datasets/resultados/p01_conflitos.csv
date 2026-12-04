@@ -1,0 +1,19 @@
+dataset,rotulo,registros_em_conflito
+UNSW,fuzzers,1567
+UNSW,benign,103
+UNSW,shellcode,42
+UNSW,exploits,10
+UNSW,generic,8
+UNSW,dos,3
+UNSW,reconnaissance,1
+ToN,scanning,2471
+ToN,benign,1321
+ToN,password,19
+ToN,injection,7
+ToN,ransomware,1
+CIC,benign,1506088
+CIC,infilteration,9638
+CIC,bot,26
+CIC,sql injection,5
+CIC,brute force -web,4
+CIC,brute force -xss,1

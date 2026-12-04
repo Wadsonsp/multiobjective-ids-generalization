@@ -20,6 +20,16 @@
     "detalhe": "236929 + 1749816 = 1986745"
   },
   {
+    "verificacao": "UNSW: distintos benignos + distintos de ataque - grupos em conflito = vetores distintos",
+    "situacao": "ok",
+    "detalhe": "199805 + 37141 - 17 = 236929"
+  },
+  {
+    "verificacao": "UNSW: benignos em conflito + ataques em conflito = registros em conflito",
+    "situacao": "ok",
+    "detalhe": "103 + 1631 = 1734"
+  },
+  {
     "verificacao": "UNSW: tem benignos e tem ataques",
     "situacao": "ok",
     "detalhe": "1911666 benignos, 75079 ataques"
@@ -45,6 +55,16 @@
     "detalhe": "2471751 + 10663999 = 13135750"
   },
   {
+    "verificacao": "ToN: distintos benignos + distintos de ataque - grupos em conflito = vetores distintos",
+    "situacao": "ok",
+    "detalhe": "608007 + 1864031 - 287 = 2471751"
+  },
+  {
+    "verificacao": "ToN: benignos em conflito + ataques em conflito = registros em conflito",
+    "situacao": "ok",
+    "detalhe": "1321 + 2498 = 3819"
+  },
+  {
     "verificacao": "ToN: tem benignos e tem ataques",
     "situacao": "ok",
     "detalhe": "3601194 benignos, 9534556 ataques"
@@ -68,6 +88,16 @@
     "verificacao": "CIC: vetores distintos + cópias repetidas = registros válidos",
     "situacao": "ok",
     "detalhe": "8848890 + 10044565 = 18893455"
+  },
+  {
+    "verificacao": "CIC: distintos benignos + distintos de ataque - grupos em conflito = vetores distintos",
+    "situacao": "ok",
+    "detalhe": "8305831 + 543708 - 649 = 8848890"
+  },
+  {
+    "verificacao": "CIC: benignos em conflito + ataques em conflito = registros em conflito",
+    "situacao": "ok",
+    "detalhe": "1506088 + 9674 = 1515762"
   },
   {
     "verificacao": "CIC: tem benignos e tem ataques",
