@@ -17,7 +17,7 @@ O script lê os três arquivos originais em lotes e mede, em cada um:
 
 Como rodar: `python passos/p01_retrato_dos_datasets/executar.py`
 
-Na primeira execução, as 16 verificações passaram.
+Na execução de 04/12/2026, as 22 verificações passaram.
 
 ## Decisões deste passo
 
@@ -67,6 +67,33 @@ Atributos comuns: 37. A coluna `Label` concorda com o tipo de ataque em todos os
 | UNSW e CIC | 1.551 |
 | ToN e CIC | 3.777 |
 
+Registros distintos por rótulo (cada combinação diferente de atributos conta uma vez):
+
+| Dataset | Benignos | Benignos distintos | Ataques | Ataques distintos |
+|---|---|---|---|---|
+| UNSW | 1.911.666 | 199.805 | 75.079 | 37.141 |
+| ToN | 3.601.194 | 608.007 | 9.534.556 | 1.864.031 |
+| CIC | 16.635.366 | 8.305.831 | 2.258.089 | 543.708 |
+
+Quem está nos grupos em conflito (`resultados/p01_conflitos.csv`):
+
+| Dataset | Grupos | Benignos em conflito | Ataques em conflito | Tipo de ataque mais presente |
+|---|---|---|---|---|
+| UNSW | 17 | 103 | 1.631 | `fuzzers` (1.567) |
+| ToN | 287 | 1.321 | 2.498 | `scanning` (2.471) |
+| CIC | 649 | 1.506.088 | 9.674 | `infilteration` (9.638) |
+
+Alguns tipos de ataque têm muitos registros e poucas combinações diferentes
+(`resultados/p01_tipos_de_ataque.csv`):
+
+| Dataset | Tipo | Registros | Combinações distintas |
+|---|---|---|---|
+| CIC | `ftp-bruteforce` | 25.933 | 19 |
+| CIC | `dos attacks-slowhttptest` | 14.116 | 15 |
+| CIC | `bot` | 143.097 | 472 |
+| ToN | `backdoor` | 16.259 | 137 |
+| ToN | `scanning` | 3.002.169 | 26.523 |
+
 Nomes de tipo de ataque: 30 ao todo. Nenhum aparece nos três datasets; 2 aparecem em dois
 (`dos` e `backdoor`, no UNSW e no ToN); 28 aparecem em um só.
 
@@ -76,8 +103,8 @@ Nomes de tipo de ataque: 30 ao todo. Nenhum aparece nos três datasets; 2 aparec
   atributos saíram iguais ao previsto.
 - **Novo:** as cópias repetidas são a maior parte dos registros no UNSW (88,1 %) e no ToN
   (81,2 %), e mais da metade no CIC (53,2 %). Eu esperava muitas, mas não tinha o número.
-- **Novo:** no CIC, 8,0 % dos registros estão em grupos com rótulos em conflito. No UNSW e no
-  ToN, isso é menos de 0,1 %.
+- **Novo:** no CIC, 8,0 % dos registros estão em grupos com rótulos em conflito. No UNSW
+  (0,09 %) e no ToN (0,03 %), isso é menos de 0,1 %.
 - **Novo:** os três datasets quase não têm registros idênticos entre si.
 
 ## Leitura
@@ -86,10 +113,13 @@ Nomes de tipo de ataque: 30 ao todo. Nenhum aparece nos três datasets; 2 aparec
    binário.
 2. Com tantas cópias, um sorteio por registro escolhe principalmente cópias. O undersampling e a
    divisão em 70, 15 e 15 precisam de uma regra para registros idênticos.
-3. O conflito do CIC é grande demais para ignorar. Antes de decidir o que fazer, preciso saber
-   quem está nesses grupos: quantos são benignos, quantos são ataques e de quais tipos. Essa
-   medida foi acrescentada ao script (figura `p01_d` e `resultados/p01_conflitos.csv`) e
-   aguarda nova execução.
+3. O conflito do CIC tem um dono: 1.506.088 registros benignos (9,1 % dos benignos do CIC) têm
+   exatamente os mesmos atributos de 9.638 registros de `infilteration`. Com estes 37 atributos,
+   nenhum modelo separa os dois lados.
+4. O menor grupo do projeto é o de ataques do UNSW: 75.079 registros, mas só 37.141
+   combinações distintas. É ele que define o tamanho do dataset único.
+5. Vários tipos de ataque são quase só repetição. O `ftp-bruteforce` tem 25.933 registros e 19
+   combinações distintas.
 
 ## Gráficos
 
@@ -114,6 +144,8 @@ O script confere, para cada dataset, e grava em `resultados/p01_verificacoes.jso
 
 ## O que este passo decide para o próximo
 
-- Se houver muitas cópias repetidas, o undersampling (Passo 2) e a divisão (Passo 4) precisam
-  de uma regra para elas. Eu decido com o número na mão.
-- Se houver rótulos em conflito, preciso decidir o que fazer com esses registros antes do Passo 2.
+Duas decisões ficam abertas, e eu as tomo antes de começar o Passo 2:
+
+- **Cópias repetidas:** o sorteio do undersampling é feito sobre os registros como estão ou
+  sobre as combinações distintas?
+- **Rótulos em conflito:** os registros em conflito entram no dataset único ou ficam de fora?

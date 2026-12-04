@@ -298,8 +298,9 @@ def figura_rotulos_em_conflito(retrato, pasta):
         ax.spines['bottom'].set_visible(False)
         ax.tick_params(axis='y', labelsize=8)
         ax.set_title(f"{apelido}: {milhar(r['registros_em_conflito'])} registros em conflito "
-                     f"({pct(r['registros_em_conflito'], r['registros'])})", loc='left')
-    partes = [f"{pct(r['registros_em_conflito'], r['registros'])} no {apelido}"
+                     f"({pct(r['registros_em_conflito'], r['registros'], 2)})", loc='left')
+    # Duas casas: no UNSW e no ToN a parte em conflito é menor que 0,1 %.
+    partes = [f"{pct(r['registros_em_conflito'], r['registros'], 2)} no {apelido}"
               for apelido, r in resumos.items()]
     fig.suptitle('Registros com rótulos em conflito: ' + enumerar(partes), x=.01, ha='left')
     fig.text(.01, .0, 'Conflito: registros com os mesmos atributos, uns rotulados como benigno e '
