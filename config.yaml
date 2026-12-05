@@ -35,3 +35,9 @@ leitura:
 # Arquivos grandes gerados pelo pipeline (não vão para o GitHub)
 dados:
   pasta: dados
+
+# Divisão de cada dataset limpo (Passo 3)
+divisao:
+  treino: 0.70
+  validacao: 0.15
+  teste: 0.15

@@ -58,3 +58,35 @@ def projeto(tmp_path):
     caminho = tmp_path / 'config.yaml'
     caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
     return caminho
+
+
+@pytest.fixture
+def projeto_medio(tmp_path):
+    """Três datasets de 300 registros, todos diferentes entre si, com tipos de vários tamanhos.
+
+    Em cada dataset: 200 benignos e três tipos de ataque com 60, 25 e 15 registros.
+    """
+    pasta = tmp_path / 'Datasets'
+    pasta.mkdir()
+    arquivos = {}
+    for k, apelido in enumerate(('A', 'B', 'C')):
+        rotulos = ['Benign'] * 200 + ['grande'] * 60 + ['medio'] * 25 + ['raro'] * 15
+        linhas = [(6, 1000 * k + i, i % 7, i % 3, rotulo) for i, rotulo in enumerate(rotulos)]
+        df = _tabela(linhas, 'float64', [0 if r == 'Benign' else 1 for r in rotulos])
+        df = df.sample(frac=1, random_state=k).reset_index(drop=True)   # mistura a ordem
+        df.to_parquet(pasta / f'{apelido}.parquet', index=False)
+        arquivos[apelido] = {'nome': f'dataset-{apelido}', 'arquivo': f'{apelido}.parquet'}
+    config = {
+        'seed': 42,
+        'datasets': {'pasta': 'Datasets', 'arquivos': arquivos},
+        'colunas': {'tipo_de_ataque': 'Attack', 'rotulo_binario': 'Label',
+                    'nome_do_benigno': 'benign',
+                    'fora_dos_atributos': ['IPV4_SRC_ADDR', 'IPV4_DST_ADDR', 'L4_SRC_PORT',
+                                           'L4_DST_PORT', 'MIN_TTL', 'MAX_TTL']},
+        'leitura': {'lote': 64},
+        'dados': {'pasta': 'dados'},
+        'divisao': {'treino': .70, 'validacao': .15, 'teste': .15},
+    }
+    caminho = tmp_path / 'config.yaml'
+    caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
+    return caminho
