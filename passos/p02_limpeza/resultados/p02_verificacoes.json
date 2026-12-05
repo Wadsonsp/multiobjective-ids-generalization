@@ -1,0 +1,107 @@
+[
+  {
+    "verificacao": "UNSW: registros sem cópias - conflitos retirados = registros depois",
+    "situacao": "ok",
+    "detalhe": "236946 - 34 = 236912"
+  },
+  {
+    "verificacao": "UNSW: benignos + ataques = registros depois",
+    "situacao": "ok",
+    "detalhe": "199788 + 37124 = 236912"
+  },
+  {
+    "verificacao": "UNSW: o arquivo limpo não tem cópias repetidas",
+    "situacao": "ok",
+    "detalhe": "0 cópias"
+  },
+  {
+    "verificacao": "UNSW: o arquivo limpo não tem rótulos em conflito",
+    "situacao": "ok",
+    "detalhe": "0 conflitos"
+  },
+  {
+    "verificacao": "UNSW: sobraram benignos e ataques",
+    "situacao": "ok",
+    "detalhe": "199788 benignos, 37124 ataques"
+  },
+  {
+    "verificacao": "UNSW: os registros de entrada são os do Passo 1",
+    "situacao": "ok",
+    "detalhe": "1986745 = 1986745"
+  },
+  {
+    "verificacao": "UNSW: registros depois = distintos - grupos em conflito do Passo 1",
+    "situacao": "ok",
+    "detalhe": "236912 = 236912"
+  },
+  {
+    "verificacao": "ToN: registros sem cópias - conflitos retirados = registros depois",
+    "situacao": "ok",
+    "detalhe": "2472038 - 574 = 2471464"
+  },
+  {
+    "verificacao": "ToN: benignos + ataques = registros depois",
+    "situacao": "ok",
+    "detalhe": "607720 + 1863744 = 2471464"
+  },
+  {
+    "verificacao": "ToN: o arquivo limpo não tem cópias repetidas",
+    "situacao": "ok",
+    "detalhe": "0 cópias"
+  },
+  {
+    "verificacao": "ToN: o arquivo limpo não tem rótulos em conflito",
+    "situacao": "ok",
+    "detalhe": "0 conflitos"
+  },
+  {
+    "verificacao": "ToN: sobraram benignos e ataques",
+    "situacao": "ok",
+    "detalhe": "607720 benignos, 1863744 ataques"
+  },
+  {
+    "verificacao": "ToN: os registros de entrada são os do Passo 1",
+    "situacao": "ok",
+    "detalhe": "13135750 = 13135750"
+  },
+  {
+    "verificacao": "ToN: registros depois = distintos - grupos em conflito do Passo 1",
+    "situacao": "ok",
+    "detalhe": "2471464 = 2471464"
+  },
+  {
+    "verificacao": "CIC: registros sem cópias - conflitos retirados = registros depois",
+    "situacao": "ok",
+    "detalhe": "8849539 - 1298 = 8848241"
+  },
+  {
+    "verificacao": "CIC: benignos + ataques = registros depois",
+    "situacao": "ok",
+    "detalhe": "8305182 + 543059 = 8848241"
+  },
+  {
+    "verificacao": "CIC: o arquivo limpo não tem cópias repetidas",
+    "situacao": "ok",
+    "detalhe": "0 cópias"
+  },
+  {
+    "verificacao": "CIC: o arquivo limpo não tem rótulos em conflito",
+    "situacao": "ok",
+    "detalhe": "0 conflitos"
+  },
+  {
+    "verificacao": "CIC: sobraram benignos e ataques",
+    "situacao": "ok",
+    "detalhe": "8305182 benignos, 543059 ataques"
+  },
+  {
+    "verificacao": "CIC: os registros de entrada são os do Passo 1",
+    "situacao": "ok",
+    "detalhe": "18893455 = 18893455"
+  },
+  {
+    "verificacao": "CIC: registros depois = distintos - grupos em conflito do Passo 1",
+    "situacao": "ok",
+    "detalhe": "8848241 = 8848241"
+  }
+]

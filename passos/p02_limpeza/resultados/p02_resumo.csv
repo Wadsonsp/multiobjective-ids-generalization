@@ -1,0 +1,4 @@
+dataset,registros_no_arquivo_original,registros_antes,benignos_antes,ataques_antes,copias_retiradas,maior_grupo_de_copias,registros_sem_copias,benignos_sem_copias,ataques_sem_copias,grupos_em_conflito,conflitos_retirados,registros_depois,benignos_depois,ataques_depois,copias_que_sobraram,conflitos_que_sobraram,arquivo,tamanho_mb
+UNSW,1986745,1986745,1911666,75079,1749799,41089,236946,199805,37141,17,34,236912,199788,37124,0,0,p02_limpo/UNSW.parquet,5.9
+ToN,13135881,13135750,3601194,9534556,10663712,1764020,2472038,608007,1864031,287,574,2471464,607720,1863744,0,0,p02_limpo/ToN.parquet,40.7
+CIC,18893708,18893455,16635366,2258089,10043916,398419,8849539,8305831,543708,649,1298,8848241,8305182,543059,0,0,p02_limpo/CIC.parquet,201.8
