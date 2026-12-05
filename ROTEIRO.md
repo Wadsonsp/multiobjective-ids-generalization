@@ -8,7 +8,7 @@ as verificações.
 |---|---|---|---|---|---|
 | 1 | Como são os três datasets antes de qualquer tratamento? | [p01](passos/p01_retrato_dos_datasets/NOTA.md) | `p01_c_registros_repetidos.png` | Tamanhos e proporções confirmados; cópias repetidas em 88,1 % (UNSW), 81,2 % (ToN) e 53,2 % (CIC); 8,0 % do CIC com rótulos em conflito | validado em 04/12/2026 |
 | 2 | Quanto de cada dataset sobra depois de retirar as cópias e os conflitos? | [p02](passos/p02_limpeza/NOTA.md) | `p02_a_antes_e_depois.png` | Ficam 11,9 % do UNSW (236.912 registros), 18,8 % do ToN (2.471.464) e 46,8 % do CIC (8.848.241); em cada dataset, um tipo de ataque passa a ser mais da metade dos ataques | validado em 04/12/2026 |
-| 3 | A divisão em 70, 15 e 15 manteve a composição nas três partes? | [p03](passos/p03_divisao_70_15_15/NOTA.md) | `p03_a_partes.png` | aguardando execução | script pronto |
+| 3 | A divisão em 70, 15 e 15 manteve a composição nas três partes? | [p03](passos/p03_divisao_70_15_15/NOTA.md) | `p03_a_partes.png` | Sim: cada dataset ficou com 70, 15 e 15 e com a mesma proporção de benigno nas três partes (84,3 % no UNSW, 24,6 % no ToN, 93,9 % no CIC); os 35 tipos aparecem nas três partes; o previsto bateu exatamente | executado em 04/12/2026, aguardando validação |
 | 4 | Como fica o treino balanceado, com a mesma quantidade dos três datasets? | | | | a fazer |
 | 5 | Quanto a linha de base, com todos os atributos, atinge nos três objetivos? | | | | a fazer |
 | 6 | Qual é a quantidade ótima de atributos? (NSGA-II, 1ª passada) | | | | a fazer |

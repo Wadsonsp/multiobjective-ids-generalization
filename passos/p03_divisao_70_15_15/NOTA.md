@@ -73,7 +73,43 @@ Tipos mais raros (treino, validação, teste):
 
 ## Obtido
 
-Aguardando a execução na máquina onde estão os datasets.
+Executado em 04/12/2026 na máquina onde estão os datasets (commit `9c2db6a`). Os números são os
+de `resultados/p03_resumo.json` e `resultados/p03_tipos_por_parte.csv`.
+
+**O previsto bateu exatamente, em todos os números.**
+
+| Dataset | Treino | Validação | Teste | Benigno no treino, na validação e no teste |
+|---|---|---|---|---|
+| UNSW | 165.840 | 35.537 | 35.535 | 84,3 % nas três |
+| ToN | 1.730.025 | 370.722 | 370.717 | 24,6 % nas três |
+| CIC | 6.193.772 | 1.327.236 | 1.327.233 | 93,9 % nas três |
+
+| Dataset | Ataques no treino | Ataques na validação | Ataques no teste | Benignos no treino | Benignos na validação | Benignos no teste |
+|---|---|---|---|---|---|---|
+| UNSW | 25.988 | 5.569 | 5.567 | 139.852 | 29.968 | 29.968 |
+| ToN | 1.304.621 | 279.564 | 279.559 | 425.404 | 91.158 | 91.158 |
+| CIC | 380.144 | 81.459 | 81.456 | 5.813.628 | 1.245.777 | 1.245.777 |
+
+Tipos mais raros (treino, validação, teste):
+
+| Dataset | Tipo | Registros | Estratificado | Chance de parte vazia no sorteio simples |
+|---|---|---|---|---|
+| CIC | `dos attacks-slowhttptest` | 15 | 11, 2 e 2 | 17,0 % |
+| CIC | `ftp-bruteforce` | 19 | 13, 3 e 3 | 9,0 % |
+| CIC | `sql injection` | 46 | 32, 7 e 7 | 0,1 % |
+| UNSW | `worms` | 50 | 35, 8 e 7 | 0,1 % |
+| ToN | `backdoor` | 137 | 96, 21 e 20 | menos de 0,1 % |
+
+O que os números mostram:
+
+- **Nenhum registro aparece em duas partes**, nos três datasets (0 registros).
+- **Os 35 tipos (32 de ataque e o benigno de cada dataset) aparecem nas três partes.** A tabela
+  completa está em `resultados/p03_tipos_por_parte.csv`.
+- **As 18 verificações passaram** (6 por dataset), gravadas em `resultados/p03_verificacoes.json`.
+- **A validação e o teste de alguns tipos são muito pequenos.** O `dos attacks-slowhttptest` tem
+  2 registros na validação e 2 no teste; o `ftp-bruteforce`, 3 e 3. Qualquer métrica calculada
+  só sobre esses tipos não teria significado. Isso não afeta a medida binária (benigno contra
+  ataque), mas pesa na decisão futura sobre a medida por tipo de ataque.
 
 ## Gráficos
 
@@ -98,5 +134,8 @@ O script confere, para cada dataset, e grava em `resultados/p03_verificacoes.jso
 
 - O Passo 4 usa só os arquivos de treino: undersampling de 1 para 1 em cada dataset e a mesma
   quantidade de registros dos três.
-- O menor grupo é o de ataques do treino do UNSW, com 25.988 registros previstos. Ele define o
-  tamanho do treino balanceado: 51.976 registros por dataset, 155.928 no total.
+- O menor grupo é o de ataques do treino do UNSW, com 25.988 registros (confirmado). Ele define
+  o tamanho do treino balanceado: 51.976 registros por dataset, 155.928 no total.
+- Decisão aberta para o Passo 4: sortear os ataques ao acaso ou por cota de tipo. No treino, um
+  tipo responde por mais da metade dos ataques de cada dataset: `exploits` no UNSW (15.406 de
+  25.988), `xss` no ToN (667.670 de 1.304.621) e `dos attacks-hulk` no CIC (218.074 de 380.144).
