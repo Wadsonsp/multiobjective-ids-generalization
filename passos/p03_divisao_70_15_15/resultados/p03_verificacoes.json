@@ -1,0 +1,92 @@
+[
+  {
+    "verificacao": "UNSW: treino + validação + teste = registros do dataset limpo",
+    "situacao": "ok",
+    "detalhe": "165840 + 35537 + 35535 = 236912"
+  },
+  {
+    "verificacao": "UNSW: as partes têm 70 %, 15 % e 15 % (tolerância de 0,1 ponto)",
+    "situacao": "ok",
+    "detalhe": "70,00 %, 15,00 %, 15,00 %"
+  },
+  {
+    "verificacao": "UNSW: a proporção de benigno é a mesma nas três partes (tolerância de 0,1 ponto)",
+    "situacao": "ok",
+    "detalhe": "84,33 %, 84,33 %, 84,33 % (dataset: 84,33 %)"
+  },
+  {
+    "verificacao": "UNSW: nenhum registro aparece em duas partes",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "UNSW: todo tipo com 3 registros ou mais aparece nas três partes",
+    "situacao": "ok",
+    "detalhe": "todos aparecem"
+  },
+  {
+    "verificacao": "UNSW: os registros de entrada são os do Passo 2",
+    "situacao": "ok",
+    "detalhe": "236912 = 236912"
+  },
+  {
+    "verificacao": "ToN: treino + validação + teste = registros do dataset limpo",
+    "situacao": "ok",
+    "detalhe": "1730025 + 370722 + 370717 = 2471464"
+  },
+  {
+    "verificacao": "ToN: as partes têm 70 %, 15 % e 15 % (tolerância de 0,1 ponto)",
+    "situacao": "ok",
+    "detalhe": "70,00 %, 15,00 %, 15,00 %"
+  },
+  {
+    "verificacao": "ToN: a proporção de benigno é a mesma nas três partes (tolerância de 0,1 ponto)",
+    "situacao": "ok",
+    "detalhe": "24,59 %, 24,59 %, 24,59 % (dataset: 24,59 %)"
+  },
+  {
+    "verificacao": "ToN: nenhum registro aparece em duas partes",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "ToN: todo tipo com 3 registros ou mais aparece nas três partes",
+    "situacao": "ok",
+    "detalhe": "todos aparecem"
+  },
+  {
+    "verificacao": "ToN: os registros de entrada são os do Passo 2",
+    "situacao": "ok",
+    "detalhe": "2471464 = 2471464"
+  },
+  {
+    "verificacao": "CIC: treino + validação + teste = registros do dataset limpo",
+    "situacao": "ok",
+    "detalhe": "6193772 + 1327236 + 1327233 = 8848241"
+  },
+  {
+    "verificacao": "CIC: as partes têm 70 %, 15 % e 15 % (tolerância de 0,1 ponto)",
+    "situacao": "ok",
+    "detalhe": "70,00 %, 15,00 %, 15,00 %"
+  },
+  {
+    "verificacao": "CIC: a proporção de benigno é a mesma nas três partes (tolerância de 0,1 ponto)",
+    "situacao": "ok",
+    "detalhe": "93,86 %, 93,86 %, 93,86 % (dataset: 93,86 %)"
+  },
+  {
+    "verificacao": "CIC: nenhum registro aparece em duas partes",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "CIC: todo tipo com 3 registros ou mais aparece nas três partes",
+    "situacao": "ok",
+    "detalhe": "todos aparecem"
+  },
+  {
+    "verificacao": "CIC: os registros de entrada são os do Passo 2",
+    "situacao": "ok",
+    "detalhe": "8848241 = 8848241"
+  }
+]

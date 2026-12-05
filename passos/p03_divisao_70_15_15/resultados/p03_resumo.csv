@@ -1,0 +1,4 @@
+dataset,registros,benignos,ataques,treino_registros,treino_benignos,treino_ataques,validacao_registros,validacao_benignos,validacao_ataques,teste_registros,teste_benignos,teste_ataques,registros_em_duas_partes
+UNSW,236912,199788,37124,165840,139852,25988,35537,29968,5569,35535,29968,5567,0
+ToN,2471464,607720,1863744,1730025,425404,1304621,370722,91158,279564,370717,91158,279559,0
+CIC,8848241,8305182,543059,6193772,5813628,380144,1327236,1245777,81459,1327233,1245777,81456,0

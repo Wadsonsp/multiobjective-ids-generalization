@@ -1,0 +1,36 @@
+dataset,tipo,registros,treino,validacao,teste,chance_de_parte_vazia_no_sorteio_simples
+UNSW,benign,199788,139852,29968,29968,0.0
+UNSW,exploits,22008,15406,3301,3301,0.0
+UNSW,fuzzers,6742,4720,1011,1011,0.0
+UNSW,generic,3606,2524,541,541,0.0
+UNSW,dos,3125,2187,469,469,0.0
+UNSW,analysis,757,530,114,113,0.0
+UNSW,reconnaissance,362,254,54,54,0.0
+UNSW,backdoor,262,184,39,39,0.0
+UNSW,shellcode,212,148,32,32,0.0
+UNSW,worms,50,35,8,7,0.000591
+ToN,xss,953814,667670,143072,143072,0.0
+ToN,benign,607720,425404,91158,91158,0.0
+ToN,dos,278171,194720,41726,41725,0.0
+ToN,ddos,251713,176199,37757,37757,0.0
+ToN,password,182604,127823,27391,27390,0.0
+ToN,injection,162893,114025,24434,24434,0.0
+ToN,scanning,26250,18375,3938,3937,0.0
+ToN,mitm,7605,5323,1141,1141,0.0
+ToN,ransomware,557,390,84,83,0.0
+ToN,backdoor,137,96,21,20,0.0
+CIC,benign,8305182,5813628,1245777,1245777,0.0
+CIC,dos attacks-hulk,311534,218074,46730,46730,0.0
+CIC,ddos attack-hoic,95602,66922,14340,14340,0.0
+CIC,infilteration,74262,51984,11139,11139,0.0
+CIC,dos attacks-goldeneye,27018,18912,4053,4053,0.0
+CIC,ddos attacks-loic-http,16791,11754,2519,2518,0.0
+CIC,ssh-bruteforce,14701,10291,2205,2205,0.0
+CIC,ddos attack-loic-udp,2055,1439,308,308,0.0
+CIC,bot,471,330,71,70,0.0
+CIC,brute force -web,221,155,33,33,0.0
+CIC,dos attacks-slowloris,188,132,28,28,0.0
+CIC,brute force -xss,136,95,21,20,0.0
+CIC,sql injection,46,32,7,7,0.001133
+CIC,ftp-bruteforce,19,13,3,3,0.090059
+CIC,dos attacks-slowhttptest,15,11,2,2,0.169961

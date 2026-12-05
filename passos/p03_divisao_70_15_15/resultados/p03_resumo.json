@@ -1,0 +1,59 @@
+{
+  "seed": 42,
+  "proporcoes": {
+    "treino": 0.7,
+    "validacao": 0.15,
+    "teste": 0.15
+  },
+  "estratificado_por": "tipo do registro (benigno ou tipo de ataque)",
+  "datasets": {
+    "UNSW": {
+      "dataset": "UNSW",
+      "registros": 236912,
+      "benignos": 199788,
+      "ataques": 37124,
+      "treino_registros": 165840,
+      "treino_benignos": 139852,
+      "treino_ataques": 25988,
+      "validacao_registros": 35537,
+      "validacao_benignos": 29968,
+      "validacao_ataques": 5569,
+      "teste_registros": 35535,
+      "teste_benignos": 29968,
+      "teste_ataques": 5567,
+      "registros_em_duas_partes": 0
+    },
+    "ToN": {
+      "dataset": "ToN",
+      "registros": 2471464,
+      "benignos": 607720,
+      "ataques": 1863744,
+      "treino_registros": 1730025,
+      "treino_benignos": 425404,
+      "treino_ataques": 1304621,
+      "validacao_registros": 370722,
+      "validacao_benignos": 91158,
+      "validacao_ataques": 279564,
+      "teste_registros": 370717,
+      "teste_benignos": 91158,
+      "teste_ataques": 279559,
+      "registros_em_duas_partes": 0
+    },
+    "CIC": {
+      "dataset": "CIC",
+      "registros": 8848241,
+      "benignos": 8305182,
+      "ataques": 543059,
+      "treino_registros": 6193772,
+      "treino_benignos": 5813628,
+      "treino_ataques": 380144,
+      "validacao_registros": 1327236,
+      "validacao_benignos": 1245777,
+      "validacao_ataques": 81459,
+      "teste_registros": 1327233,
+      "teste_benignos": 1245777,
+      "teste_ataques": 81456,
+      "registros_em_duas_partes": 0
+    }
+  }
+}
