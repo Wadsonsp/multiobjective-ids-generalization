@@ -181,6 +181,8 @@ O que os números mostram:
 - **As verificações:** 25 passaram e 1 ficou como aviso (a do item anterior). Nenhuma falhou.
   Nenhum registro foi sorteado duas vezes e nenhum veio da validação ou do teste.
 
+Validado em 04/12/2026.
+
 ## Gráficos
 
 | Arquivo | O que mostra |
