@@ -1,0 +1,33 @@
+dataset,tipo,no_treino,parte_dos_ataques_no_treino,no_treino_balanceado,parte_dos_ataques_no_treino_balanceado,esperado_ao_acaso,minimo_95,maximo_95,dentro_do_intervalo_de_99_9
+UNSW,exploits,15406,59.28,15406,59.28,15406.0,15406,15406,True
+UNSW,fuzzers,4720,18.16,4720,18.16,4720.0,4720,4720,True
+UNSW,generic,2524,9.71,2524,9.71,2524.0,2524,2524,True
+UNSW,dos,2187,8.42,2187,8.42,2187.0,2187,2187,True
+UNSW,analysis,530,2.04,530,2.04,530.0,530,530,True
+UNSW,reconnaissance,254,0.98,254,0.98,254.0,254,254,True
+UNSW,backdoor,184,0.71,184,0.71,184.0,184,184,True
+UNSW,shellcode,148,0.57,148,0.57,148.0,148,148,True
+UNSW,worms,35,0.13,35,0.13,35.0,35,35,True
+ToN,xss,667670,51.18,13105,50.43,13300.0,13144,13456,True
+ToN,dos,194720,14.93,3991,15.36,3878.8,3768,3991,True
+ToN,ddos,176199,13.51,3551,13.66,3509.9,3403,3617,True
+ToN,password,127823,9.8,2581,9.93,2546.2,2454,2640,True
+ToN,injection,114025,8.74,2261,8.7,2271.4,2183,2360,True
+ToN,scanning,18375,1.41,381,1.47,366.0,330,403,True
+ToN,mitm,5323,0.41,102,0.39,106.0,87,126,True
+ToN,ransomware,390,0.03,12,0.05,7.8,3,14,True
+ToN,backdoor,96,0.01,4,0.02,1.9,0,5,True
+CIC,dos attacks-hulk,218074,57.37,15062,57.96,14908.3,14757,15059,True
+CIC,ddos attack-hoic,66922,17.6,4456,17.15,4575.0,4459,4691,True
+CIC,infilteration,51984,13.67,3549,13.66,3553.8,3449,3659,True
+CIC,dos attacks-goldeneye,18912,4.97,1247,4.8,1292.9,1227,1360,True
+CIC,ddos attacks-loic-http,11754,3.09,826,3.18,803.5,751,857,True
+CIC,ssh-bruteforce,10291,2.71,717,2.76,703.5,654,753,True
+CIC,ddos attack-loic-udp,1439,0.38,81,0.31,98.4,80,117,True
+CIC,bot,330,0.09,20,0.08,22.6,14,32,True
+CIC,brute force -web,155,0.04,13,0.05,10.6,5,17,True
+CIC,dos attacks-slowloris,132,0.03,11,0.04,9.0,4,15,True
+CIC,brute force -xss,95,0.02,3,0.01,6.5,2,12,True
+CIC,sql injection,32,0.01,3,0.01,2.2,0,5,True
+CIC,ftp-bruteforce,13,0.0,0,0.0,0.9,0,3,True
+CIC,dos attacks-slowhttptest,11,0.0,0,0.0,0.8,0,3,True

@@ -1,0 +1,62 @@
+{
+  "seed": 42,
+  "regra": "random undersampling ao acaso, sem cota por tipo de ataque: 1 para 1 em cada dataset e, depois, a mesma quantidade dos datasets",
+  "por_classe_em_cada_dataset": 25988,
+  "registros_por_dataset": 51976,
+  "total_registros": 155928,
+  "total_benignos": 77964,
+  "total_ataques": 77964,
+  "dataset_que_define_o_tamanho": "UNSW",
+  "classe_que_define_o_tamanho": "ataque",
+  "entre_datasets": {
+    "combinacoes_em_mais_de_um_dataset": 4,
+    "com_rotulos_diferentes": 3
+  },
+  "datasets": {
+    "UNSW": {
+      "dataset": "UNSW",
+      "treino_registros": 165840,
+      "treino_benignos": 139852,
+      "treino_ataques": 25988,
+      "etapa1_registros": 51976,
+      "etapa1_benignos": 25988,
+      "etapa1_ataques": 25988,
+      "balanceado_registros": 51976,
+      "balanceado_benignos": 25988,
+      "balanceado_ataques": 25988,
+      "classe_menor_no_treino": "ataque",
+      "registros_repetidos": 0,
+      "registros_da_validacao_ou_do_teste": 0
+    },
+    "ToN": {
+      "dataset": "ToN",
+      "treino_registros": 1730025,
+      "treino_benignos": 425404,
+      "treino_ataques": 1304621,
+      "etapa1_registros": 850808,
+      "etapa1_benignos": 425404,
+      "etapa1_ataques": 425404,
+      "balanceado_registros": 51976,
+      "balanceado_benignos": 25988,
+      "balanceado_ataques": 25988,
+      "classe_menor_no_treino": "benigno",
+      "registros_repetidos": 0,
+      "registros_da_validacao_ou_do_teste": 0
+    },
+    "CIC": {
+      "dataset": "CIC",
+      "treino_registros": 6193772,
+      "treino_benignos": 5813628,
+      "treino_ataques": 380144,
+      "etapa1_registros": 760288,
+      "etapa1_benignos": 380144,
+      "etapa1_ataques": 380144,
+      "balanceado_registros": 51976,
+      "balanceado_benignos": 25988,
+      "balanceado_ataques": 25988,
+      "classe_menor_no_treino": "ataque",
+      "registros_repetidos": 0,
+      "registros_da_validacao_ou_do_teste": 0
+    }
+  }
+}

@@ -1,0 +1,4 @@
+dataset,treino_registros,treino_benignos,treino_ataques,etapa1_registros,etapa1_benignos,etapa1_ataques,balanceado_registros,balanceado_benignos,balanceado_ataques,classe_menor_no_treino,registros_repetidos,registros_da_validacao_ou_do_teste
+UNSW,165840,139852,25988,51976,25988,25988,51976,25988,25988,ataque,0,0
+ToN,1730025,425404,1304621,850808,425404,425404,51976,25988,25988,benigno,0,0
+CIC,6193772,5813628,380144,760288,380144,380144,51976,25988,25988,ataque,0,0

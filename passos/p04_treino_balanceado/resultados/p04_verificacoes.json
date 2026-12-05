@@ -1,0 +1,132 @@
+[
+  {
+    "verificacao": "UNSW: a entrada é o treino do Passo 3",
+    "situacao": "ok",
+    "detalhe": "165840 registros, 139852 benignos e 25988 ataques"
+  },
+  {
+    "verificacao": "UNSW: depois do 1º sorteio, benigno e ataque têm o tamanho da classe menor do treino",
+    "situacao": "ok",
+    "detalhe": "25988 benignos e 25988 ataques (classe menor: 25988)"
+  },
+  {
+    "verificacao": "UNSW: no arquivo gravado, benigno e ataque estão em 1 para 1",
+    "situacao": "ok",
+    "detalhe": "25988 benignos e 25988 ataques"
+  },
+  {
+    "verificacao": "UNSW: nenhum registro foi sorteado duas vezes",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "UNSW: nenhum registro do treino balanceado está na validação ou no teste",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "UNSW: os tipos de ataque do arquivo gravado são os do sorteio",
+    "situacao": "ok",
+    "detalhe": "9 de 9 tipos presentes"
+  },
+  {
+    "verificacao": "UNSW: cada tipo de ataque ficou dentro do que se espera de um sorteio ao acaso (intervalo de 99,9 %)",
+    "situacao": "ok",
+    "detalhe": "todos dentro"
+  },
+  {
+    "verificacao": "ToN: a entrada é o treino do Passo 3",
+    "situacao": "ok",
+    "detalhe": "1730025 registros, 425404 benignos e 1304621 ataques"
+  },
+  {
+    "verificacao": "ToN: depois do 1º sorteio, benigno e ataque têm o tamanho da classe menor do treino",
+    "situacao": "ok",
+    "detalhe": "425404 benignos e 425404 ataques (classe menor: 425404)"
+  },
+  {
+    "verificacao": "ToN: no arquivo gravado, benigno e ataque estão em 1 para 1",
+    "situacao": "ok",
+    "detalhe": "25988 benignos e 25988 ataques"
+  },
+  {
+    "verificacao": "ToN: nenhum registro foi sorteado duas vezes",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "ToN: nenhum registro do treino balanceado está na validação ou no teste",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "ToN: os tipos de ataque do arquivo gravado são os do sorteio",
+    "situacao": "ok",
+    "detalhe": "9 de 9 tipos presentes"
+  },
+  {
+    "verificacao": "ToN: cada tipo de ataque ficou dentro do que se espera de um sorteio ao acaso (intervalo de 99,9 %)",
+    "situacao": "ok",
+    "detalhe": "todos dentro"
+  },
+  {
+    "verificacao": "CIC: a entrada é o treino do Passo 3",
+    "situacao": "ok",
+    "detalhe": "6193772 registros, 5813628 benignos e 380144 ataques"
+  },
+  {
+    "verificacao": "CIC: depois do 1º sorteio, benigno e ataque têm o tamanho da classe menor do treino",
+    "situacao": "ok",
+    "detalhe": "380144 benignos e 380144 ataques (classe menor: 380144)"
+  },
+  {
+    "verificacao": "CIC: no arquivo gravado, benigno e ataque estão em 1 para 1",
+    "situacao": "ok",
+    "detalhe": "25988 benignos e 25988 ataques"
+  },
+  {
+    "verificacao": "CIC: nenhum registro foi sorteado duas vezes",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "CIC: nenhum registro do treino balanceado está na validação ou no teste",
+    "situacao": "ok",
+    "detalhe": "0 registros"
+  },
+  {
+    "verificacao": "CIC: os tipos de ataque do arquivo gravado são os do sorteio",
+    "situacao": "ok",
+    "detalhe": "12 de 14 tipos presentes"
+  },
+  {
+    "verificacao": "CIC: cada tipo de ataque ficou dentro do que se espera de um sorteio ao acaso (intervalo de 99,9 %)",
+    "situacao": "ok",
+    "detalhe": "todos dentro"
+  },
+  {
+    "verificacao": "Os datasets entram com a mesma quantidade de registros",
+    "situacao": "ok",
+    "detalhe": "51976, 51976 e 51976"
+  },
+  {
+    "verificacao": "A quantidade por classe é a do menor grupo entre os treinos (nada foi descartado além do necessário)",
+    "situacao": "ok",
+    "detalhe": "25988 = 25988"
+  },
+  {
+    "verificacao": "O arquivo tem 2 x (quantidade por classe) x (número de datasets) registros",
+    "situacao": "ok",
+    "detalhe": "155928 = 2 x 25988 x 3"
+  },
+  {
+    "verificacao": "O arquivo tem os 37 atributos, o rótulo, o tipo e o dataset de origem",
+    "situacao": "ok",
+    "detalhe": "41 colunas"
+  },
+  {
+    "verificacao": "Nenhuma combinação de atributos aparece como benigno em um dataset e como ataque em outro",
+    "situacao": "atenção",
+    "detalhe": "3 combinações com rótulos diferentes; 4 combinações em mais de um dataset"
+  }
+]
