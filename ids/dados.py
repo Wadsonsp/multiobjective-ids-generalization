@@ -104,3 +104,30 @@ def assinaturas(X):
     milhões de registros, a chance é desprezível.
     """
     return pd.util.hash_pandas_object(pd.DataFrame(X), index=False).to_numpy(dtype=np.uint64)
+
+
+def ler_assinaturas(config, apelido, atributos):
+    """Lê um dataset inteiro e guarda só três valores por registro válido.
+
+    Devolve (assinatura, ataque, tipo, nomes, lidos):
+      assinatura   número de 64 bits, igual para registros com os mesmos atributos
+      ataque       True quando o registro é de ataque
+      tipo         código numérico do tipo; `nomes[codigo]` dá o nome
+      lidos        registros no arquivo, contando os inválidos
+    """
+    codigo_do_tipo, lidos = {}, 0
+    partes_assinatura, partes_ataque, partes_tipo = [], [], []
+    for lote in ler_em_lotes(config, apelido, atributos):
+        lidos += lote['lidos']
+        codigos, nomes = pd.factorize(lote['tipo'])
+        globais = np.array([codigo_do_tipo.setdefault(nome, len(codigo_do_tipo))
+                            for nome in nomes], dtype=np.int16)
+        partes_tipo.append(globais[codigos] if len(codigos) else np.array([], np.int16))
+        partes_assinatura.append(assinaturas(lote['X']))
+        partes_ataque.append(lote['ataque'])
+
+    def juntar(partes, tipo_de_dado):
+        return np.concatenate(partes) if partes else np.array([], tipo_de_dado)
+
+    return (juntar(partes_assinatura, np.uint64), juntar(partes_ataque, bool),
+            juntar(partes_tipo, np.int16), list(codigo_do_tipo), lidos)

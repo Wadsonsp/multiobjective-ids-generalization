@@ -31,3 +31,7 @@ colunas:
 
 leitura:
   lote: 500000                  # registros lidos por vez
+
+# Arquivos grandes gerados pelo pipeline (não vão para o GitHub)
+dados:
+  pasta: dados

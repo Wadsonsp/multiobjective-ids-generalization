@@ -6,10 +6,10 @@ as verificações.
 
 | Passo | Pergunta | Nota | Gráfico principal | Resultado | Situação |
 |---|---|---|---|---|---|
-| 1 | Como são os três datasets antes de qualquer tratamento? | [p01](passos/p01_retrato_dos_datasets/NOTA.md) | `p01_c_registros_repetidos.png` | Tamanhos e proporções confirmados; cópias repetidas em 88,1 % (UNSW), 81,2 % (ToN) e 53,2 % (CIC); 8,0 % do CIC com rótulos em conflito | executado; aguarda validação |
-| 2 | Como fica cada dataset depois do undersampling de 1 para 1? | | | | a fazer |
-| 3 | Como fica o dataset único, com um terço de cada dataset? | | | | a fazer |
-| 4 | A divisão em 70, 15 e 15 manteve a composição nas três partes? | | | | a fazer |
+| 1 | Como são os três datasets antes de qualquer tratamento? | [p01](passos/p01_retrato_dos_datasets/NOTA.md) | `p01_c_registros_repetidos.png` | Tamanhos e proporções confirmados; cópias repetidas em 88,1 % (UNSW), 81,2 % (ToN) e 53,2 % (CIC); 8,0 % do CIC com rótulos em conflito | validado em 04/12/2026 |
+| 2 | Quanto de cada dataset sobra depois de retirar as cópias e os conflitos? | [p02](passos/p02_limpeza/NOTA.md) | `p02_a_antes_e_depois.png` | aguardando execução | script pronto |
+| 3 | A divisão em 70, 15 e 15 manteve a composição nas três partes? | | | | a fazer |
+| 4 | Como fica o treino balanceado, com a mesma quantidade dos três datasets? | | | | a fazer |
 | 5 | Quanto a linha de base, com todos os atributos, atinge nos três objetivos? | | | | a fazer |
 | 6 | Qual é a quantidade ótima de atributos? (NSGA-II, 1ª passada) | | | | a fazer |
 | 7 | Quais seleções são ótimas para os três objetivos? (NSGA-II, 2ª passada) | | | | a fazer |
@@ -17,6 +17,6 @@ as verificações.
 ## Regras do roteiro
 
 - Um passo só começa depois que o anterior foi validado.
-- Os passos 1 a 4 são mostrados aos orientadores antes dos passos 6 e 7.
+- Os passos 1 a 4, que preparam os dados, são mostrados aos orientadores antes dos passos 6 e 7.
 - Os números da coluna "Resultado" são copiados da nota do passo, que os lê dos arquivos de
   resultado.

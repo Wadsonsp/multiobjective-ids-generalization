@@ -53,6 +53,7 @@ def projeto(tmp_path):
                     'fora_dos_atributos': ['IPV4_SRC_ADDR', 'IPV4_DST_ADDR', 'L4_SRC_PORT',
                                            'L4_DST_PORT', 'MIN_TTL', 'MAX_TTL']},
         'leitura': {'lote': 3},
+        'dados': {'pasta': 'dados'},
     }
     caminho = tmp_path / 'config.yaml'
     caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
