@@ -90,3 +90,40 @@ def projeto_medio(tmp_path):
     caminho = tmp_path / 'config.yaml'
     caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
     return caminho
+
+
+@pytest.fixture
+def projeto_desigual(tmp_path):
+    """Três datasets com tamanhos e proporções diferentes, para testar o balanceamento.
+
+    A: 200 benignos e 100 ataques (60, 25 e 15). B: 100 benignos e 400 ataques (300, 80 e 20).
+    C: 400 benignos e 50 ataques (40 e 10). Todos os registros são diferentes entre si.
+    """
+    pasta = tmp_path / 'Datasets'
+    pasta.mkdir()
+    composicao = {
+        'A': ['Benign'] * 200 + ['grande'] * 60 + ['medio'] * 25 + ['raro'] * 15,
+        'B': ['Benign'] * 100 + ['grande'] * 300 + ['medio'] * 80 + ['raro'] * 20,
+        'C': ['Benign'] * 400 + ['grande'] * 40 + ['raro'] * 10,
+    }
+    arquivos = {}
+    for k, (apelido, rotulos) in enumerate(composicao.items()):
+        linhas = [(6, 1000 * k + i, i % 7, i % 3, rotulo) for i, rotulo in enumerate(rotulos)]
+        df = _tabela(linhas, 'float64', [0 if r == 'Benign' else 1 for r in rotulos])
+        df = df.sample(frac=1, random_state=k).reset_index(drop=True)   # mistura a ordem
+        df.to_parquet(pasta / f'{apelido}.parquet', index=False)
+        arquivos[apelido] = {'nome': f'dataset-{apelido}', 'arquivo': f'{apelido}.parquet'}
+    config = {
+        'seed': 42,
+        'datasets': {'pasta': 'Datasets', 'arquivos': arquivos},
+        'colunas': {'tipo_de_ataque': 'Attack', 'rotulo_binario': 'Label',
+                    'nome_do_benigno': 'benign',
+                    'fora_dos_atributos': ['IPV4_SRC_ADDR', 'IPV4_DST_ADDR', 'L4_SRC_PORT',
+                                           'L4_DST_PORT', 'MIN_TTL', 'MAX_TTL']},
+        'leitura': {'lote': 64},
+        'dados': {'pasta': 'dados'},
+        'divisao': {'treino': .70, 'validacao': .15, 'teste': .15},
+    }
+    caminho = tmp_path / 'config.yaml'
+    caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
+    return caminho

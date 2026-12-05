@@ -136,6 +136,11 @@ O script confere, para cada dataset, e grava em `resultados/p03_verificacoes.jso
   quantidade de registros dos três.
 - O menor grupo é o de ataques do treino do UNSW, com 25.988 registros (confirmado). Ele define
   o tamanho do treino balanceado: 51.976 registros por dataset, 155.928 no total.
-- Decisão aberta para o Passo 4: sortear os ataques ao acaso ou por cota de tipo. No treino, um
-  tipo responde por mais da metade dos ataques de cada dataset: `exploits` no UNSW (15.406 de
-  25.988), `xss` no ToN (667.670 de 1.304.621) e `dos attacks-hulk` no CIC (218.074 de 380.144).
+- No treino, um tipo responde por mais da metade dos ataques de cada dataset: `exploits` no
+  UNSW (15.406 de 25.988), `xss` no ToN (667.670 de 1.304.621) e `dos attacks-hulk` no CIC
+  (218.074 de 380.144).
+- Decisão tomada em 04/12/2026 para o Passo 4: os ataques são sorteados ao acaso, sem cota por
+  tipo. A escolha só existe no ToN e no CIC; no UNSW, que define o tamanho, os 25.988 ataques
+  do treino entram todos. A cota por tipo fica como variante, se os orientadores pedirem.
+
+Validado em 04/12/2026.

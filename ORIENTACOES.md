@@ -45,6 +45,7 @@ Depois do Passo 1, eu perguntei sobre os registros repetidos e os rótulos em co
 | 3 | Divisão | Cada dataset limpo é dividido em 70 % treino, 15 % validação e 15 % teste. Validação e teste não são balanceados | Orientadores (04/12, manhã e noite) |
 | 4 | Estratificação | A divisão mantém, em cada parte, a proporção de benigno e ataque e de tipo de ataque | Minha, a confirmar |
 | 5 | Balanceamento do treino | Só no treino: random undersampling de 1 para 1 entre benigno e ataque em cada dataset, com seed 42, e depois a mesma quantidade de registros dos três datasets | Orientadores 1 e 2 |
+| 5a | Sorteio dos ataques no balanceamento | Ao acaso, sem cota por tipo de ataque. A participação de cada tipo no treino balanceado é mostrada em tabela e em gráfico. A cota por tipo fica como variante, com o mesmo tamanho, se os orientadores pedirem | Minha, em 04/12/2026, a confirmar |
 | 6 | Tipos de ataque | Mostrar em gráfico a participação de cada tipo de ataque, antes e depois de cada tratamento | Orientador 2 |
 | 7 | Generalização | Treinar em dois datasets e testar no terceiro, nas três combinações. O resultado por dataset entra como relatório | Minha, a confirmar |
 | 8 | NSGA-II, 1ª passada | Dois objetivos: erro e número de atributos. Quantidade escolhida: a menor cujo erro fique a até 0,010 do melhor. A regra é declarada antes de rodar | Passada: orientadores. Regra: minha, a confirmar |
