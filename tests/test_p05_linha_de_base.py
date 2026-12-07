@@ -65,6 +65,17 @@ def test_modelo_trocavel_e_tempo_de_inferencia():
     assert lidos['max_depth'] is None and lidos['random_state'] == 42
     assert modelos.descrever_parametros({'max_depth': None, 'ccp_alpha': 0.0}) == (
         'max_depth=None, ccp_alpha=0.0')
+    # A frase do título do gráfico diz o mesmo que os parâmetros lidos do modelo.
+    frase = modelos.frase_dos_parametros('arvore', 42)
+    assert 'índice de Gini' in frase and lidos['criterion'] == 'gini'
+    assert 'sem limite de profundidade' in frase and lidos['max_depth'] is None
+    assert 'sem poda' in frase and lidos['ccp_alpha'] == 0
+    assert 'sem peso de classe' in frase and lidos['class_weight'] is None
+    assert frase.endswith('=42.') and lidos['random_state'] == 42
+    # "Padrões do scikit-learn": fora a seed, nada difere de um modelo criado sem argumentos.
+    padrao = type(modelo)().get_params()
+    assert {c: v for c, v in modelo.get_params().items() if c != 'random_state'} == {
+        c: v for c, v in padrao.items() if c != 'random_state'}
     tempo = custo.tempo_de_inferencia(modelo, X, lote=128, aquecimentos=1, repeticoes=3)
     assert tempo['registros'] == 500
     assert 0 < tempo['minimo_us'] <= tempo['mediana_us'] <= tempo['maximo_us']

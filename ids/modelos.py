@@ -31,6 +31,11 @@ MODELOS = {
         'parametros': ('criterion', 'splitter', 'max_depth', 'min_samples_split',
                        'min_samples_leaf', 'max_features', 'class_weight', 'ccp_alpha',
                        'random_state'),
+        # Frase que vai no título do gráfico da linha de base. Um teste confere que ela diz o
+        # mesmo que os parâmetros lidos do modelo.
+        'frase': 'Nas configurações da árvore de decisão foram usados os padrões do '
+                 'scikit-learn: divisão pelo índice de Gini, sem limite de profundidade, sem '
+                 'poda e sem peso de classe. Seed teve o valor fixado ={seed}.',
     },
 }
 
@@ -50,6 +55,11 @@ def parametros(nome, seed):
     """
     todos = criar(nome, seed).get_params()
     return {chave: todos[chave] for chave in MODELOS[nome].get('parametros', sorted(todos))}
+
+
+def frase_dos_parametros(nome, seed):
+    """A configuração do modelo em uma frase, para o título de um gráfico."""
+    return MODELOS[nome]['frase'].format(seed=seed)
 
 
 def descrever_parametros(valores):

@@ -364,7 +364,8 @@ def _eixo_de_0_a_1(ax, rotulo):
     grade(ax)
 
 
-def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, parametros, pasta):
+def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos, frase,
+                         pasta):
     """A linha de base como na tabela dos cenários: A nos três; B, C e D no não visto."""
     nomes = list(CORES_DAS_METRICAS)
     largura = .8 / len(nomes)
@@ -395,11 +396,10 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, parame
         ax.set_title(titulo, loc='left', fontsize=9.5)
         _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
         ax.set_ylim(0, 1.28)
-    fig.suptitle(f'Linha de base: {titulo_do_modelo.lower()} com todos os atributos, sem '
-                 'seleção', x=.01, y=.985, ha='left')
-    # Segunda linha do título: os parâmetros do modelo, lidos do próprio modelo.
-    fig.text(.01, .935, 'Parâmetros (scikit-learn): '
-             + modelos.descrever_parametros(parametros), fontsize=8.5, ha='left', va='top')
+    fig.suptitle(f'Linha de base: {titulo_do_modelo.lower()} com todos os {atributos} '
+                 'atributos, sem seleção', x=.01, y=.985, ha='left')
+    # Segunda linha do título: a configuração do modelo, em uma frase.
+    fig.text(.01, .935, frase, fontsize=8.5, ha='left', va='top')
     fig.legend(*eixos[0].get_legend_handles_labels(), ncol=6, loc='lower center',
                bbox_to_anchor=(.5, 0), fontsize=8, frameon=False)
     fig.tight_layout(rect=[0, .06, 1, .93])
@@ -737,8 +737,9 @@ def gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, 
 # 6. Execução
 # --------------------------------------------------------------------------------------
 def gravar_figuras(pasta, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   titulo_do_modelo, parametros):
-    figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, parametros, pasta)
+                   titulo_do_modelo, atributos, frase_do_modelo):
+    figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos,
+                         frase_do_modelo, pasta)
     figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, pasta)
     figura_recalls(linhas, por_cenario, datasets, pasta)
     figura_por_tipo(tipos, datasets, minimo, pasta)
@@ -797,7 +798,8 @@ def redesenhar(caminho_config=None, pasta=PASTA, nome_do_modelo=None):
     gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
     gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   resumo['titulo_do_modelo'], resumo['parametros_do_modelo'])
+                   resumo['titulo_do_modelo'], resumo['atributos'],
+                   modelos.frase_dos_parametros(nome_do_modelo, resumo['seed']))
     mostrar(objetivos, sem_modelo, linhas, datasets)
     print(f'\nResumo em {resultados}\nFiguras em {figuras}')
     return resumo
@@ -871,7 +873,8 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_pa
     gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
     gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   titulo_do_modelo, resumo['parametros_do_modelo'])
+                   titulo_do_modelo, len(atributos),
+                   modelos.frase_dos_parametros(nome_do_modelo, config['seed']))
     mostrar(objetivos, sem_modelo, linhas, datasets)
     print('\nVerificações:')
     for item in verificacoes:
