@@ -1,3 +1,5 @@
+**Modelo:** árvore de decisão (DecisionTreeClassifier do scikit-learn, configuração padrão, sem limite de profundidade). Parâmetros, lidos do próprio modelo: `criterion=gini, splitter=best, max_depth=None, min_samples_split=2, min_samples_leaf=1, max_features=None, class_weight=None, ccp_alpha=0.0, random_state=42`.
+
 **A linha de base nas três métricas** (média dos três datasets, na validação):
 
 |  | Acurácia | Acurácia balanceada | F1-macro |

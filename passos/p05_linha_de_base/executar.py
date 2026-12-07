@@ -54,6 +54,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
+import sklearn
 
 RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
@@ -363,7 +364,7 @@ def _eixo_de_0_a_1(ax, rotulo):
     grade(ax)
 
 
-def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, pasta):
+def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, parametros, pasta):
     """A linha de base como na tabela dos cenários: A nos três; B, C e D no não visto."""
     nomes = list(CORES_DAS_METRICAS)
     largura = .8 / len(nomes)
@@ -395,10 +396,13 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, pasta)
         _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
         ax.set_ylim(0, 1.28)
     fig.suptitle(f'Linha de base: {titulo_do_modelo.lower()} com todos os atributos, sem '
-                 'seleção', x=.01, ha='left')
+                 'seleção', x=.01, y=.985, ha='left')
+    # Segunda linha do título: os parâmetros do modelo, lidos do próprio modelo.
+    fig.text(.01, .935, 'Parâmetros (scikit-learn): '
+             + modelos.descrever_parametros(parametros), fontsize=8.5, ha='left', va='top')
     fig.legend(*eixos[0].get_legend_handles_labels(), ncol=6, loc='lower center',
                bbox_to_anchor=(.5, 0), fontsize=8, frameon=False)
-    fig.tight_layout(rect=[0, .06, 1, 1])
+    fig.tight_layout(rect=[0, .06, 1, .93])
     return salvar(fig, pasta, 'p05_a_linha_de_base')
 
 
@@ -593,7 +597,10 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
     def tres(grupo):
         return [_n(grupo[m]) for m in METRICAS_DO_ERRO]
 
-    blocos = ['**A linha de base nas três métricas** (média dos três datasets, na '
+    blocos = [f"**Modelo:** {resumo['titulo_do_modelo'].lower()} "
+              f"({resumo['configuracao_do_modelo']}). Parâmetros, lidos do próprio modelo: "
+              f"`{modelos.descrever_parametros(resumo['parametros_do_modelo'])}`.",
+              '**A linha de base nas três métricas** (média dos três datasets, na '
               'validação):',
               _tabela([''] + nomes, [
                   ['Dataset conhecido, treino com os três datasets (cenário A)']
@@ -730,8 +737,8 @@ def gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, 
 # 6. Execução
 # --------------------------------------------------------------------------------------
 def gravar_figuras(pasta, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   titulo_do_modelo):
-    figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, pasta)
+                   titulo_do_modelo, parametros):
+    figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, parametros, pasta)
     figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, pasta)
     figura_recalls(linhas, por_cenario, datasets, pasta)
     figura_por_tipo(tipos, datasets, minimo, pasta)
@@ -782,12 +789,15 @@ def redesenhar(caminho_config=None, pasta=PASTA, nome_do_modelo=None):
     objetivos = resumir_objetivos(linhas, por_cenario, datasets)
     sem_modelo = melhor_resposta_fixa(linhas_de_referencia, datasets)
     resumo = {chave: valor for chave, valor in resumo.items() if chave != 'cenarios'}
-    resumo.update(objetivos=objetivos, sem_modelo=sem_modelo, cenarios=por_cenario)
+    # Os parâmetros vêm do modelo que este código cria. A versão do scikit-learn da execução
+    # só existe no resumo se a execução a gravou; o redesenho não a inventa.
+    resumo.update(parametros_do_modelo=modelos.parametros(nome_do_modelo, resumo['seed']),
+                  objetivos=objetivos, sem_modelo=sem_modelo, cenarios=por_cenario)
     salvar_json(resultados / 'p05_resumo.json', resumo)
     gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
     gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   resumo['titulo_do_modelo'])
+                   resumo['titulo_do_modelo'], resumo['parametros_do_modelo'])
     mostrar(objetivos, sem_modelo, linhas, datasets)
     print(f'\nResumo em {resultados}\nFiguras em {figuras}')
     return resumo
@@ -841,6 +851,8 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_pa
         'modelo': nome_do_modelo,
         'titulo_do_modelo': titulo_do_modelo,
         'configuracao_do_modelo': modelos.MODELOS[nome_do_modelo]['configuracao'],
+        'parametros_do_modelo': modelos.parametros(nome_do_modelo, config['seed']),
+        'versao_do_scikit_learn': sklearn.__version__,
         'seed': config['seed'],
         'atributos': len(atributos),
         'partes_lidas': 'treino balanceado (Passo 4) e validação (Passo 3); o teste não foi '
@@ -859,7 +871,7 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_pa
     gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
     gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   titulo_do_modelo)
+                   titulo_do_modelo, resumo['parametros_do_modelo'])
     mostrar(objetivos, sem_modelo, linhas, datasets)
     print('\nVerificações:')
     for item in verificacoes:

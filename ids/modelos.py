@@ -27,6 +27,10 @@ MODELOS = {
         'configuracao': 'DecisionTreeClassifier do scikit-learn, configuração padrão, sem limite '
                         'de profundidade',
         'criar': _arvore,
+        # Os parâmetros que definem a árvore, na ordem em que aparecem nos títulos e na nota.
+        'parametros': ('criterion', 'splitter', 'max_depth', 'min_samples_split',
+                       'min_samples_leaf', 'max_features', 'class_weight', 'ccp_alpha',
+                       'random_state'),
     },
 }
 
@@ -36,6 +40,21 @@ def criar(nome, seed):
     if nome not in MODELOS:
         raise ValueError(f'modelo desconhecido: {nome}. Disponíveis: {", ".join(MODELOS)}')
     return MODELOS[nome]['criar'](seed)
+
+
+def parametros(nome, seed):
+    """Os parâmetros do modelo, lidos do próprio objeto, e não digitados.
+
+    Os valores vêm de `get_params()` do modelo criado por este módulo. Assim o título de um
+    gráfico e a nota mostram o que o código de fato usa, inclusive os padrões do scikit-learn.
+    """
+    todos = criar(nome, seed).get_params()
+    return {chave: todos[chave] for chave in MODELOS[nome].get('parametros', sorted(todos))}
+
+
+def descrever_parametros(valores):
+    """{'max_depth': None, 'ccp_alpha': 0.0} -> 'max_depth=None, ccp_alpha=0.0'."""
+    return ', '.join(f'{chave}={valor}' for chave, valor in valores.items())
 
 
 def descrever(modelo):

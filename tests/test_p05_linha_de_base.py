@@ -59,6 +59,12 @@ def test_modelo_trocavel_e_tempo_de_inferencia():
     y = X[:, 0] > .5
     modelo = modelos.criar('arvore', 42).fit(X, y)
     assert set(modelos.descrever(modelo)) == {'profundidade', 'folhas', 'nos'}
+    # Os parâmetros do título e da nota são lidos do modelo, e não digitados.
+    lidos = modelos.parametros('arvore', 42)
+    assert lidos == {chave: modelo.get_params()[chave] for chave in lidos}
+    assert lidos['max_depth'] is None and lidos['random_state'] == 42
+    assert modelos.descrever_parametros({'max_depth': None, 'ccp_alpha': 0.0}) == (
+        'max_depth=None, ccp_alpha=0.0')
     tempo = custo.tempo_de_inferencia(modelo, X, lote=128, aquecimentos=1, repeticoes=3)
     assert tempo['registros'] == 500
     assert 0 < tempo['minimo_us'] <= tempo['mediana_us'] <= tempo['maximo_us']
