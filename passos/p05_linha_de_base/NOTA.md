@@ -372,7 +372,7 @@ Em `figuras/arvore/`:
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p05_a_linha_de_base.png` | A linha de base como na tabela dos cenários: à esquerda, o cenário A na validação de cada dataset (desempenho); à direita, os cenários B, C e D, cada um na validação do dataset que não entrou no treino (generalização) | Quais são os resultados da linha de base? |
+| `p05_a_linha_de_base.png` | A linha de base como na tabela dos cenários: à esquerda, o cenário A na validação de cada dataset (desempenho); à direita, os cenários B, C e D, cada um na validação do dataset que não entrou no treino (generalização). O custo do cenário A vai escrito no painel da esquerda | Quais são os resultados da linha de base nos três objetivos? |
 | `p05_b_conhecido_e_nao_visto.png` | Cada dataset, conhecido (treino com três e com dois datasets) e não visto, em três métricas (acurácia, acurácia balanceada e F1-macro), cada uma com a linha da melhor resposta fixa | Quanto se perde em um domínio não visto? E o que cada métrica mostra? |
 | `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não visto | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |

@@ -372,11 +372,17 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atribu
     do_cenario = {c['cenario']: c for c in por_cenario}
     de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
     fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
+    # O custo é medido no modelo do cenário A; o valor vai no painel desse cenário, para a
+    # figura trazer os três objetivos. O gráfico do custo, com os quatro cenários, é o p05_e.
+    custo_a = do_cenario['A']
     paineis = (('Desempenho: dataset conhecido\nCenário A, treinado com '
-                + enumerar(datasets), {d: 'A' for d in datasets}, None),
+                + enumerar(datasets) + '\nCusto deste cenário: '
+                f"{br(custo_a['inferencia_mediana_us'])} microssegundo por registro (mediana; "
+                f"mínimo {br(custo_a['inferencia_minimo_us'])} e máximo "
+                f"{br(custo_a['inferencia_maximo_us'])})", {d: 'A' for d in datasets}, None),
                ('Generalização: dataset não visto\nCenários '
                 + enumerar(sorted(de_fora.values()))
-                + ', cada um medido no dataset que não entrou no treino', de_fora, COR_FORA))
+                + ', cada um medido no dataset que não entrou no treino\n ', de_fora, COR_FORA))
     for ax, (titulo, cenario_de, fundo) in zip(eixos, paineis):
         for j, apelido in enumerate(datasets):
             if fundo:
