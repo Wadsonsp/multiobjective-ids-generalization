@@ -372,17 +372,11 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atribu
     do_cenario = {c['cenario']: c for c in por_cenario}
     de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
     fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
-    # O custo é medido no modelo do cenário A; o valor vai no painel desse cenário, para a
-    # figura trazer os três objetivos. O gráfico do custo, com os quatro cenários, é o p05_e.
-    custo_a = do_cenario['A']
     paineis = (('Desempenho: dataset conhecido\nCenário A, treinado com '
-                + enumerar(datasets) + '\nCusto deste cenário: '
-                f"{br(custo_a['inferencia_mediana_us'])} microssegundo por registro (mediana; "
-                f"mínimo {br(custo_a['inferencia_minimo_us'])} e máximo "
-                f"{br(custo_a['inferencia_maximo_us'])})", {d: 'A' for d in datasets}, None),
+                + enumerar(datasets), {d: 'A' for d in datasets}, None),
                ('Generalização: dataset não visto\nCenários '
                 + enumerar(sorted(de_fora.values()))
-                + ', cada um medido no dataset que não entrou no treino\n ', de_fora, COR_FORA))
+                + ', cada um medido no dataset que não entrou no treino', de_fora, COR_FORA))
     for ax, (titulo, cenario_de, fundo) in zip(eixos, paineis):
         for j, apelido in enumerate(datasets):
             if fundo:
@@ -526,12 +520,16 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
     return salvar(fig, pasta, 'p05_d_recall_por_tipo_de_ataque')
 
 
-def figura_custo(por_cenario, pasta):
-    """Tempo de inferência de cada cenário e, quando o modelo informa, o tamanho dele."""
-    tem_tamanho = all('profundidade' in c for c in por_cenario)
+def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
+    """Tempo de inferência de cada cenário.
+
+    O painel com o tamanho do modelo (folhas e profundidade) está desligado por enquanto; os
+    números dele continuam nas tabelas da nota. Para voltar, basta `mostrar_tamanho=True`.
+    """
+    tem_tamanho = mostrar_tamanho and all('profundidade' in c for c in por_cenario)
     fig, eixos = plt.subplots(1, 2 if tem_tamanho else 1, squeeze=False,
-                              figsize=((5.2 if tem_tamanho else 2.8) * 2, 3.9))
-    nomes = [f"{c['cenario']}\n{c['treina_com']}" for c in por_cenario]
+                              figsize=(10.4 if tem_tamanho else 7.4, 4.4))
+    nomes = [f"Cenário {c['cenario']}\n{c['treina_com']}" for c in por_cenario]
     cores = [COR_DENTRO if not c['fica_de_fora'] else COR_DENTRO_MENOR for c in por_cenario]
     ax = eixos[0][0]
     medianas = [c['inferencia_mediana_us'] for c in por_cenario]
@@ -539,17 +537,28 @@ def figura_custo(por_cenario, pasta):
     ax.errorbar(range(len(por_cenario)), medianas,
                 yerr=[[m - c['inferencia_minimo_us'] for m, c in zip(medianas, por_cenario)],
                       [c['inferencia_maximo_us'] - m for m, c in zip(medianas, por_cenario)]],
-                fmt='none', ecolor='black', elinewidth=.8, capsize=3)
+                fmt='none', ecolor='black', elinewidth=.9, capsize=4)
+    # Escala: começa em zero, vai até um pouco acima da maior haste, com marcas a cada 0,100
+    # e três casas, como todos os outros números do projeto.
     topo = max(c['inferencia_maximo_us'] for c in por_cenario)
+    passo = .1 if topo > .25 else .05
+    limite = (int(topo / passo) + 2) * passo
     for i, c in enumerate(por_cenario):
-        ax.text(i, c['inferencia_maximo_us'] + topo * .03, br(c['inferencia_mediana_us']),
-                ha='center', va='bottom', fontsize=8)
-    ax.set_ylim(0, topo * 1.2)
+        ax.text(i, c['inferencia_maximo_us'] + limite * .065,
+                f"{br(c['inferencia_mediana_us'])}", ha='center', va='bottom', fontsize=10,
+                fontweight='bold')
+        ax.text(i, c['inferencia_maximo_us'] + limite * .02,
+                f"de {br(c['inferencia_minimo_us'])} a {br(c['inferencia_maximo_us'])}",
+                ha='center', va='bottom', fontsize=7.5, color=CINZA)
+    ax.set_ylim(0, limite)
+    ax.set_yticks(np.arange(0, limite + passo / 2, passo))
+    ax.yaxis.set_major_formatter(lambda valor, _: br(valor, 3))
     ax.set_xticks(range(len(por_cenario)))
-    ax.set_xticklabels(nomes, fontsize=7.5)
-    ax.set_ylabel('Microssegundos por registro')
-    ax.yaxis.set_major_formatter(lambda valor, _: br(valor, 2))
-    ax.set_title('Tempo de inferência (mediana; a haste vai do mínimo ao máximo)', loc='left')
+    ax.set_xticklabels(nomes, fontsize=8)
+    ax.set_ylabel('Microssegundo por registro')
+    ax.set_title('Barra e número em negrito: mediana das repetições.\n'
+                 'Haste e números em cinza: do mínimo ao máximo.',
+                 loc='left', fontsize=8.5, fontweight='normal')
     grade(ax)
     if tem_tamanho:
         ax = eixos[0][1]
@@ -561,19 +570,18 @@ def figura_custo(por_cenario, pasta):
                     ha='center', va='bottom', fontsize=8)
         ax.set_ylim(0, max(folhas) * 1.28)
         ax.set_xticks(range(len(por_cenario)))
-        ax.set_xticklabels(nomes, fontsize=7.5)
+        ax.set_xticklabels(nomes, fontsize=8)
         ax.set_ylabel('Folhas')
         ax.yaxis.set_major_formatter(lambda valor, _: milhar(valor))
         ax.set_title('Tamanho da árvore (número de folhas)', loc='left')
         grade(ax)
     cenario_a = por_cenario[0]
-    fig.suptitle('Custo da linha de base: '
-                 f"{br(cenario_a['inferencia_mediana_us'])} microssegundos por registro no "
-                 'cenário A', x=.01, ha='left')
+    fig.suptitle('Tempo de inferência da linha de base em cada cenário', x=.01, ha='left')
     fig.text(.01, .0, f"Medido em {milhar(cenario_a['registros_medidos'])} registros da "
-             'validação, os mesmos para todos os cenários. O tempo depende da máquina.',
+             'validação, os mesmos para todos os cenários. O tempo depende da máquina.\n'
+             'Em escuro, o cenário A, treinado com os três datasets.',
              fontsize=7.5, color=CINZA)
-    fig.tight_layout(rect=[0, .05, 1, 1])
+    fig.tight_layout(rect=[0, .07, 1, 1])
     return salvar(fig, pasta, 'p05_e_custo')
 
 
