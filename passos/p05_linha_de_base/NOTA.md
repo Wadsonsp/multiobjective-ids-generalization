@@ -112,7 +112,83 @@ número aqui não ajudaria.
 
 ## Obtido
 
-Aguardando a execução na máquina onde estão os dados.
+Executado em 07/12/2026 na máquina onde estão os dados (commit `e70e711`). Os números são os
+de `resultados/arvore/p05_resumo.json` e `resultados/arvore/p05_metricas.csv`.
+
+**Os três números da linha de base:**
+
+| Objetivo | Erro pela acurácia balanceada | Erro pelo F1-macro |
+|---|---|---|
+| Desempenho (dataset no treino) | 0,072 | 0,147 |
+| Generalização (dataset fora do treino) | 0,594 | 0,617 |
+
+| Objetivo | Valor |
+|---|---|
+| Custo | 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 7 repetições) |
+
+**Com o dataset no treino (cenário A), na validação:**
+
+| Dataset | Recall de ataque | Recall de benigno | Precisão | F1-macro | Acurácia balanceada | MCC |
+|---|---|---|---|---|---|---|
+| UNSW | 0,958 | 0,969 | 0,851 | 0,941 | 0,963 | 0,884 |
+| ToN | 0,942 | 0,941 | 0,980 | 0,925 | 0,942 | 0,852 |
+| CIC | 0,887 | 0,871 | 0,311 | 0,694 | 0,879 | 0,479 |
+| Média | 0,929 | 0,927 | 0,714 | 0,853 | 0,928 | 0,738 |
+
+**Com o dataset fora do treino, na validação:**
+
+| Dataset medido | Cenário | Recall de ataque | Recall de benigno | Precisão | F1-macro | Acurácia balanceada | MCC |
+|---|---|---|---|---|---|---|---|
+| UNSW | B | 0,066 | 0,854 | 0,078 | 0,457 | 0,460 | −0,085 |
+| ToN | C | 0,184 | 0,520 | 0,541 | 0,267 | 0,352 | −0,291 |
+| CIC | D | 0,065 | 0,746 | 0,016 | 0,426 | 0,405 | −0,106 |
+| Média | | 0,105 | 0,707 | 0,212 | 0,383 | 0,406 | −0,161 |
+
+**O que os números mostram:**
+
+- **Em domínio conhecido, a árvore detecta bem.** A acurácia balanceada média é 0,928, muito
+  acima da referência sem modelo (0,500). O ponto fraco é o CIC: a precisão é 0,311, ou seja,
+  de cada 1.000 alarmes, 689 são falsos (160.394 alarmes falsos contra 72.247 detecções).
+- **Em domínio não visto, a árvore fica pior do que não ter modelo.** A acurácia balanceada é
+  0,460 no UNSW, 0,352 no ToN e 0,405 no CIC, todas abaixo de 0,500, e o MCC é negativo nos
+  três. De cada 1.000 ataques, a árvore detecta 66 no UNSW, 184 no ToN e 65 no CIC. Eu
+  esperava uma queda; não esperava que ficasse abaixo da referência sem modelo. Eu não sei a
+  causa: este passo mede a queda, não a explica.
+- **A queda não vem do treino menor.** Com o dataset no treino e só dois datasets (103.952
+  registros), a acurácia balanceada média é 0,929, praticamente igual à do cenário A (0,928).
+  A queda média de 0,522 vem de o domínio não ter sido visto.
+- **A árvore decorou o treino.** No próprio treino, a acurácia balanceada é 1,000 nos três
+  datasets; na validação, 0,963, 0,942 e 0,879. A árvore do cenário A tem profundidade 55 e
+  10.471 folhas.
+- **Os únicos erros no treino são 3 ataques classificados como benigno** no cenário A (2 no
+  UNSW e 1 no CIC), 1 no cenário C e 2 no cenário D, e nenhum no cenário B. O número e a
+  distribuição são compatíveis com as 3 combinações de atributos que o Passo 4 achou com
+  rótulos diferentes entre datasets.
+- **Por tipo de ataque, fora do treino quase nada é detectado.** Dos 25 tipos do gráfico, 12
+  têm recall abaixo de 0,100 e só 2 passam de 0,500 (`ddos attack-loic-udp`, 0,912, e
+  `ddos attacks-loic-http`, 0,654). Os tipos dominantes caem assim: `exploits` de 0,973 para
+  0,022; `xss` de 0,943 para 0,229; `dos attacks-hulk` de 1,000 para 0,001.
+- **Mesmo com o dataset no treino, quatro tipos ficam abaixo de 0,800:** `infilteration`
+  (0,178), `scanning` (0,422), `ransomware` (0,500) e `analysis` (0,781). A `infilteration` é
+  o tipo que, no Passo 1, tinha registros idênticos a registros benignos.
+- **Os dois tipos que não entraram no treino** (`ftp-bruteforce` e `dos attacks-slowhttptest`)
+  não foram detectados na validação do CIC: 0 de 3 e 0 de 2. São só 5 registros.
+- **As duas métricas contam histórias diferentes em dois pontos.** No CIC com o dataset no
+  treino, o F1-macro é 0,694 e a acurácia balanceada é 0,879: o F1-macro pune os alarmes
+  falsos, a acurácia balanceada não. Fora do treino, a acurácia balanceada mostra os três
+  datasets abaixo do piso de 0,500; o F1-macro fica igual ao piso no UNSW (0,457 contra 0,457),
+  acima no ToN (0,267 contra 0,197) e abaixo no CIC (0,426 contra 0,484), porque o piso dele
+  muda com o dataset.
+- **O custo acompanha o tamanho da árvore.** Os quatro cenários usam os mesmos 37 atributos e
+  têm tempos diferentes: 0,272 (10.471 folhas), 0,259 (8.513), 0,242 (7.370) e 0,186 (4.655)
+  microssegundo por registro.
+- **As 13 verificações passaram.**
+
+**Previsto contra obtido:** as referências sem modelo e os tamanhos dos treinos bateram
+exatamente. A expectativa de queda fora do treino se confirmou, com tamanho maior do que eu
+supunha. A expectativa de a árvore acertar quase tudo no treino se confirmou.
+
+Validado em: aguardando.
 
 ## Gráficos
 
@@ -158,5 +234,11 @@ Os testes automáticos conferem as fórmulas das métricas contra as do scikit-l
 
 ## O que este passo decide para o próximo
 
-- Os três números da linha de base, que são a referência para o NSGA-II.
-- Com F1-macro e acurácia balanceada lado a lado, a escolha de qual é o erro da 1ª passada.
+- Os três números da linha de base, que são a referência para o NSGA-II: erro de desempenho
+  de 0,072, erro de generalização de 0,594 (os dois pela acurácia balanceada) e custo de 0,272
+  microssegundo por registro.
+- A escolha de qual métrica é o erro. Os números mostram que cada uma esconde uma coisa: a
+  acurácia balanceada não vê os alarmes falsos do CIC, e o piso do F1-macro muda com o
+  dataset. É decisão para os orientadores.
+- O custo, na 2ª passada do NSGA-II, vai refletir também o tamanho da árvore, e não só a
+  seleção de atributos. Vale decidir se a árvore continua sem limite de profundidade.
