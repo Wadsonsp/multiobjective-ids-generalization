@@ -143,7 +143,7 @@ def test_recall_por_tipo_e_arquivos(resultado):
                  'p05_referencias_sem_modelo.csv', 'p05_recall_por_tipo_de_ataque.csv',
                  'p05_verificacoes.json'):
         assert (pasta / 'p05' / 'resultados' / 'arvore' / nome).stat().st_size > 0
-    for nome in ('p05_a_desempenho', 'p05_b_dentro_e_fora_do_treino',
+    for nome in ('p05_a_linha_de_base', 'p05_b_conhecido_e_nao_visto',
                  'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque',
                  'p05_e_custo'):
         assert (pasta / 'p05' / 'figuras' / 'arvore' / f'{nome}.png').stat().st_size > 0
@@ -179,5 +179,5 @@ def test_redesenhar_nao_muda_os_numeros(resultado, projeto_desigual):
     assert refeito['sem_modelo']['media_dos_datasets'] == pytest.approx(
         resumo['sem_modelo']['media_dos_datasets'])
     assert sorted(f.stem for f in figuras.glob('*.png')) == [
-        'p05_a_desempenho', 'p05_b_dentro_e_fora_do_treino',
+        'p05_a_linha_de_base', 'p05_b_conhecido_e_nao_visto',
         'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo']

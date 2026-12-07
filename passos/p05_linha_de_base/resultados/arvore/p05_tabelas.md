@@ -3,15 +3,15 @@
 |  | Acurácia | Acurácia balanceada | F1-macro |
 |---|---|---|---|
 | Dataset conhecido, treino com os três datasets (cenário A) | 0,927 | 0,928 | 0,853 |
-| Dataset conhecido, treino com dois datasets | 0,928 | 0,929 | 0,854 |
+| Dataset conhecido, treino com dois datasets (média de 6 medidas) | 0,928 | 0,929 | 0,854 |
 | Dataset não visto | 0,567 | 0,406 | 0,383 |
-| Melhor resposta fixa, sem modelo | 0,845 | 0,500 | 0,457 |
+| Melhor resposta fixa, sem modelo (média das três, uma por dataset) | 0,845 | 0,500 | 0,457 |
 | Erro de desempenho (1 − a métrica, com o dataset conhecido) | 0,073 | 0,072 | 0,147 |
 | Erro de generalização (1 − a métrica, com o dataset não visto) | 0,433 | 0,594 | 0,617 |
 
 **Custo:** 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 65.536 registros).
 
-**Dataset por dataset, com o piso de cada métrica:**
+**Dataset por dataset, com a melhor resposta fixa de cada métrica:**
 
 | Dataset | Métrica | Dataset conhecido (cenário A) | Dataset não visto | Melhor resposta fixa |
 |---|---|---|---|---|
@@ -43,18 +43,44 @@
 | CIC | D | 0,065 | 0,746 | 0,016 | 0,704 | 0,405 | 0,426 | −0,106 |
 | Média |  | 0,105 | 0,707 | 0,212 | 0,567 | 0,406 | 0,383 | −0,161 |
 
-**Matriz de confusão na validação** (ataque é a classe positiva):
+**Matriz de confusão na validação** (ataque é a classe positiva). A taxa de alarme falso é a parte dos benignos que virou alarme; a última coluna é a parte dos alarmes que era falsa:
 
-| Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Alarmes falsos em cada 1.000 alarmes |
-|---|---|---|---|---|---|---|---|
-| UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 149 |
-| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 922 |
-| ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 20 |
-| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 459 |
-| CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 689 |
-| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 984 |
+| Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Taxa de alarme falso | Alarmes falsos em cada 1.000 alarmes |
+|---|---|---|---|---|---|---|---|---|
+| UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 3,1 % | 149 |
+| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 14,6 % | 922 |
+| ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 5,9 % | 20 |
+| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 48,0 % | 459 |
+| CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 12,9 % | 689 |
+| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 25,4 % | 984 |
 
-**Medido nos próprios registros de treino** (para ver se o modelo decorou):
+**Referências sem modelo, em cada dataset.** As duas respostas fixas são medidas na validação. Os dois chutes são valores esperados, calculados só com a proporção de ataques do dataset:
+
+| Dataset | Ataques na validação | Referência | Acurácia | Acurácia balanceada | F1-macro | MCC |
+|---|---|---|---|---|---|---|
+| UNSW | 15,7 % | Sempre benigno | 0,843 | 0,500 | 0,457 | 0,000 |
+| UNSW | 15,7 % | Sempre ataque | 0,157 | 0,500 | 0,135 | 0,000 |
+| UNSW | 15,7 % | Cara ou coroa | 0,500 | 0,500 | 0,433 | 0,000 |
+| UNSW | 15,7 % | Chute na proporção de ataques do dataset | 0,736 | 0,500 | 0,500 | 0,000 |
+| ToN | 75,4 % | Sempre benigno | 0,246 | 0,500 | 0,197 | 0,000 |
+| ToN | 75,4 % | Sempre ataque | 0,754 | 0,500 | 0,430 | 0,000 |
+| ToN | 75,4 % | Cara ou coroa | 0,500 | 0,500 | 0,465 | 0,000 |
+| ToN | 75,4 % | Chute na proporção de ataques do dataset | 0,629 | 0,500 | 0,500 | 0,000 |
+| CIC | 6,1 % | Sempre benigno | 0,939 | 0,500 | 0,484 | 0,000 |
+| CIC | 6,1 % | Sempre ataque | 0,061 | 0,500 | 0,058 | 0,000 |
+| CIC | 6,1 % | Cara ou coroa | 0,500 | 0,500 | 0,381 | 0,000 |
+| CIC | 6,1 % | Chute na proporção de ataques do dataset | 0,885 | 0,500 | 0,500 | 0,000 |
+
+**A mesma medida, juntando as três validações em uma só.** Aqui cada registro pesa igual, e o CIC, por ser o maior, domina a conta:
+
+|  | Registros | Acurácia | Acurácia balanceada | F1-macro |
+|---|---|---|---|---|
+| Dataset conhecido (cenário A) | 1.733.495 | 0,889 | 0,904 | 0,853 |
+| Dataset não visto (cenários B, C e D) | 1.733.495 | 0,611 | 0,444 | 0,446 |
+
+O CIC tem 76,6 % dos registros dessa conta.
+
+**Medido nos próprios registros de treino** (para ver o quanto o modelo se ajusta ao treino):
 
 | Cenário | Treina com | Registros no treino | Erros nos registros de treino | Ataques classificados como benigno | Benignos classificados como ataque |
 |---|---|---|---|---|---|

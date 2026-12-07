@@ -14,8 +14,9 @@ Todas saem da matriz de confusão:
     MCC                  = correlação entre o previsto e o verdadeiro, de -1 a 1
     acurácia             = (VP + VN) / total
 
-A acurácia entra só como referência: com 94 % de benigno, responder sempre "benigno" já dá
-0,94. A acurácia balanceada não muda com a proporção entre as classes; o F1-macro muda.
+A acurácia depende da proporção entre as classes: com 94 % de benigno, responder sempre
+"benigno" já dá 0,94. A acurácia balanceada não muda com a proporção; o F1-macro muda.
+Qual delas é o erro do projeto ainda não foi decidido com os orientadores.
 
 Quando uma divisão não tem denominador (por exemplo, precisão sem nenhum alarme), a métrica
 vale 0.
@@ -67,12 +68,26 @@ def calcular(verdadeiro, previsto):
 def sem_modelo(verdadeiro, resposta):
     """Referência sem modelo: responder sempre a mesma coisa.
 
-    `resposta` é 'sempre_benigno' ou 'sempre_ataque'. Serve de piso: um modelo só vale alguma
-    coisa se ficar acima disto.
+    `resposta` é 'sempre_benigno' ou 'sempre_ataque'. É uma referência, não um piso para toda
+    métrica: no F1-macro, um chute ao acaso pode ficar acima da melhor resposta fixa (veja
+    `esperado_do_chute`).
     """
     verdadeiro = np.asarray(verdadeiro, dtype=bool)
     previsto = np.full(len(verdadeiro), resposta == 'sempre_ataque')
     return calcular(verdadeiro, previsto)
+
+
+def esperado_do_chute(parte_de_ataque, chance_de_dizer_ataque):
+    """O que se espera de quem chuta "ataque" ao acaso, com uma chance fixa, sem olhar atributo.
+
+    `parte_de_ataque` é a proporção de ataques do dataset. Com muitos registros, as contagens
+    ficam muito perto do valor esperado, e as métricas são calculadas sobre esse valor.
+    Dois chutes de interesse: chance de 0,5 (cara ou coroa) e chance igual à proporção de
+    ataques (quem conhece a proporção do dataset). Em qualquer chute, a acurácia balanceada
+    esperada é 0,500 e o MCC esperado é 0.
+    """
+    a, q = float(parte_de_ataque), float(chance_de_dizer_ataque)
+    return da_matriz(vp=a * q, fn=a * (1 - q), vn=(1 - a) * (1 - q), fp=(1 - a) * q)
 
 
 def recall_por_tipo(tipo, verdadeiro, previsto):

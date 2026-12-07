@@ -24,6 +24,11 @@ dataset que fica de fora.
 
 Cada cenário é medido na validação dos três datasets (Passo 3). O teste não é lido.
 
+Só uma parte dessas medidas entra nos objetivos: o cenário A nas três validações
+(desempenho) e os cenários B, C e D, cada um na validação do dataset que ficou de fora
+(generalização). As outras medidas dos cenários B, C e D, nos dois datasets que eles
+conhecem, servem só de controle: mostram se treinar com um dataset a menos muda o resultado.
+
 Como rodar: `python passos/p05_linha_de_base/executar.py`
 
 ## Por que quatro cenários
@@ -43,10 +48,16 @@ datasets.
 | **Dataset conhecido** | O treino do cenário tem registros de treino desse dataset | Na validação desse dataset |
 | **Dataset não visto** | O treino do cenário não tem nenhum registro desse dataset | Na validação desse dataset |
 
-"Conhecido" e "não visto" falam do dataset, e não dos registros medidos. **Toda medida deste
-passo é feita na validação**, em registros que o modelo nunca viu. A única exceção, sempre
-avisada, é a conferência "nos próprios registros de treino", que serve para ver se a árvore
-decorou.
+Neste projeto, cada dataset é tratado como um domínio: "domínio conhecido" e "dataset
+conhecido" são a mesma coisa. "Conhecido" e "não visto" falam do dataset, e não dos registros medidos. **Toda medida deste
+passo é feita na validação**, em registros que não estão no treino. A única exceção, sempre
+avisada, é a conferência "nos próprios registros de treino", que serve para ver o quanto a
+árvore se ajusta ao treino.
+
+Nos arquivos de resultado ficaram os nomes antigos: as colunas `no_treino`,
+`recall_com_o_dataset_no_treino` e `recall_com_o_dataset_fora_do_treino` e a chave
+`no_treino_com_um_dataset_a_menos` querem dizer "dataset conhecido" e "dataset não visto".
+Mudar esses nomes exige gerar os arquivos de novo na máquina dos dados.
 
 Exemplo, com o UNSW: o cenário A treina com UNSW, ToN e CIC e é medido na validação do UNSW;
 ali o UNSW é um dataset conhecido. O cenário B treina só com ToN e CIC e é medido na mesma
@@ -68,11 +79,14 @@ decisão dos orientadores, com os números na mão.
 
 - **Em cada validação:** recall de ataque, recall de benigno, precisão, acurácia, acurácia
   balanceada, F1-macro e MCC. As fórmulas estão em `ids/metricas.py`.
-- **Referências sem modelo:** responder sempre "benigno" e responder sempre "ataque". O piso
-  de cada métrica é a **melhor resposta fixa**: o maior valor entre as duas. Exemplo: na
+- **Referências sem modelo:** responder sempre "benigno" e responder sempre "ataque". A
+  **melhor resposta fixa** de cada métrica é o maior valor entre as duas. Exemplo: na
   acurácia, é a resposta da classe mais frequente, "benigno" no UNSW e no CIC e "ataque" no
-  ToN.
-- **No próprio treino:** as mesmas métricas, para ver se o modelo decorou o que viu.
+  ToN. Ela é escolhida conhecendo a proporção do dataset medido, e não é um piso para toda
+  métrica: no F1-macro, um chute ao acaso pode ficar acima dela. Por isso as tabelas trazem
+  também o valor esperado de dois chutes: cara ou coroa, e chute na proporção de ataques.
+- **Nos próprios registros de treino:** as mesmas métricas, para ver o quanto o modelo se
+  ajusta ao treino.
 - **Por tipo de ataque:** o recall de cada tipo na validação, com o dataset conhecido e com o
   dataset não visto. No gráfico entram os tipos com 30 registros ou mais na validação.
 - **Custo:** tempo para classificar 65.536 registros da validação (partes iguais dos três
@@ -153,15 +167,15 @@ citado no restante desta nota existe nos arquivos de resultado.
 |  | Acurácia | Acurácia balanceada | F1-macro |
 |---|---|---|---|
 | Dataset conhecido, treino com os três datasets (cenário A) | 0,927 | 0,928 | 0,853 |
-| Dataset conhecido, treino com dois datasets | 0,928 | 0,929 | 0,854 |
+| Dataset conhecido, treino com dois datasets (média de 6 medidas) | 0,928 | 0,929 | 0,854 |
 | Dataset não visto | 0,567 | 0,406 | 0,383 |
-| Melhor resposta fixa, sem modelo | 0,845 | 0,500 | 0,457 |
+| Melhor resposta fixa, sem modelo (média das três, uma por dataset) | 0,845 | 0,500 | 0,457 |
 | Erro de desempenho (1 − a métrica, com o dataset conhecido) | 0,073 | 0,072 | 0,147 |
 | Erro de generalização (1 − a métrica, com o dataset não visto) | 0,433 | 0,594 | 0,617 |
 
 **Custo:** 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 65.536 registros).
 
-**Dataset por dataset, com o piso de cada métrica:**
+**Dataset por dataset, com a melhor resposta fixa de cada métrica:**
 
 | Dataset | Métrica | Dataset conhecido (cenário A) | Dataset não visto | Melhor resposta fixa |
 |---|---|---|---|---|
@@ -193,18 +207,44 @@ citado no restante desta nota existe nos arquivos de resultado.
 | CIC | D | 0,065 | 0,746 | 0,016 | 0,704 | 0,405 | 0,426 | −0,106 |
 | Média |  | 0,105 | 0,707 | 0,212 | 0,567 | 0,406 | 0,383 | −0,161 |
 
-**Matriz de confusão na validação** (ataque é a classe positiva):
+**Matriz de confusão na validação** (ataque é a classe positiva). A taxa de alarme falso é a parte dos benignos que virou alarme; a última coluna é a parte dos alarmes que era falsa:
 
-| Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Alarmes falsos em cada 1.000 alarmes |
-|---|---|---|---|---|---|---|---|
-| UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 149 |
-| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 922 |
-| ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 20 |
-| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 459 |
-| CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 689 |
-| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 984 |
+| Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Taxa de alarme falso | Alarmes falsos em cada 1.000 alarmes |
+|---|---|---|---|---|---|---|---|---|
+| UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 3,1 % | 149 |
+| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 14,6 % | 922 |
+| ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 5,9 % | 20 |
+| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 48,0 % | 459 |
+| CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 12,9 % | 689 |
+| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 25,4 % | 984 |
 
-**Medido nos próprios registros de treino** (para ver se o modelo decorou):
+**Referências sem modelo, em cada dataset.** As duas respostas fixas são medidas na validação. Os dois chutes são valores esperados, calculados só com a proporção de ataques do dataset:
+
+| Dataset | Ataques na validação | Referência | Acurácia | Acurácia balanceada | F1-macro | MCC |
+|---|---|---|---|---|---|---|
+| UNSW | 15,7 % | Sempre benigno | 0,843 | 0,500 | 0,457 | 0,000 |
+| UNSW | 15,7 % | Sempre ataque | 0,157 | 0,500 | 0,135 | 0,000 |
+| UNSW | 15,7 % | Cara ou coroa | 0,500 | 0,500 | 0,433 | 0,000 |
+| UNSW | 15,7 % | Chute na proporção de ataques do dataset | 0,736 | 0,500 | 0,500 | 0,000 |
+| ToN | 75,4 % | Sempre benigno | 0,246 | 0,500 | 0,197 | 0,000 |
+| ToN | 75,4 % | Sempre ataque | 0,754 | 0,500 | 0,430 | 0,000 |
+| ToN | 75,4 % | Cara ou coroa | 0,500 | 0,500 | 0,465 | 0,000 |
+| ToN | 75,4 % | Chute na proporção de ataques do dataset | 0,629 | 0,500 | 0,500 | 0,000 |
+| CIC | 6,1 % | Sempre benigno | 0,939 | 0,500 | 0,484 | 0,000 |
+| CIC | 6,1 % | Sempre ataque | 0,061 | 0,500 | 0,058 | 0,000 |
+| CIC | 6,1 % | Cara ou coroa | 0,500 | 0,500 | 0,381 | 0,000 |
+| CIC | 6,1 % | Chute na proporção de ataques do dataset | 0,885 | 0,500 | 0,500 | 0,000 |
+
+**A mesma medida, juntando as três validações em uma só.** Aqui cada registro pesa igual, e o CIC, por ser o maior, domina a conta:
+
+|  | Registros | Acurácia | Acurácia balanceada | F1-macro |
+|---|---|---|---|---|
+| Dataset conhecido (cenário A) | 1.733.495 | 0,889 | 0,904 | 0,853 |
+| Dataset não visto (cenários B, C e D) | 1.733.495 | 0,611 | 0,444 | 0,446 |
+
+O CIC tem 76,6 % dos registros dessa conta.
+
+**Medido nos próprios registros de treino** (para ver o quanto o modelo se ajusta ao treino):
 
 | Cenário | Treina com | Registros no treino | Erros nos registros de treino | Ataques classificados como benigno | Benignos classificados como ataque |
 |---|---|---|---|---|---|
@@ -225,58 +265,102 @@ citado no restante desta nota existe nos arquivos de resultado.
 
 **O que os números mostram:**
 
-- **Em domínio conhecido, a árvore detecta bem.** No UNSW e no ToN, as três métricas ficam
+- **Com o dataset conhecido, a árvore detecta bem no UNSW e no ToN.** As três métricas ficam
   entre 0,925 e 0,967. O ponto fraco é o CIC: a precisão é 0,311, ou seja, de cada 1.000
-  alarmes, 689 são falsos (160.394 alarmes falsos contra 72.247 detecções).
-- **Em domínio não visto, a árvore não supera a melhor resposta fixa.** Isso vale nas três
-  métricas e nos três datasets, ou seja, nas 9 comparações. No F1-macro do UNSW a diferença é
-  mínima: 0,4569 contra 0,4575. O MCC é negativo nos três. De cada 1.000 ataques, a árvore
-  detecta 66 no UNSW, 184 no ToN e 65 no CIC. Eu esperava uma queda; não esperava que ficasse
-  abaixo da referência sem modelo. Eu não sei a causa: este passo mede a queda, não a explica.
-- **A queda não vem do treino menor.** Com o dataset conhecido e o treino com só dois datasets (103.952
-  registros), as três métricas ficam praticamente iguais às do cenário A: 0,928, 0,929 e 0,854
-  contra 0,927, 0,928 e 0,853. A queda vem de o domínio não ter sido visto.
-- **A árvore decorou o treino.** Medida nos próprios registros de treino, ela erra 3 dos 155.928 registros, e as
-  três métricas valem 1,000. Na validação, a acurácia balanceada é 0,963, 0,942 e 0,879. A
-  árvore do cenário A tem profundidade 55 e 10.471 folhas.
-- **Os únicos erros nos próprios registros de treino são 3 ataques classificados como benigno** no cenário A (2 no
-  UNSW e 1 no CIC), 1 no cenário C e 2 no cenário D, e nenhum no cenário B. O número e a
-  distribuição são compatíveis com as 3 combinações de atributos que o Passo 4 achou com
-  rótulos diferentes entre datasets.
-- **Por tipo de ataque, com o dataset não visto quase nada é detectado.** Dos 25 tipos do gráfico, 12
-  têm recall abaixo de 0,100 e só 2 passam de 0,500 (`ddos attack-loic-udp`, 0,912, e
-  `ddos attacks-loic-http`, 0,654). Os tipos dominantes caem assim: `exploits` de 0,973 para
-  0,022; `xss` de 0,943 para 0,229; `dos attacks-hulk` de 1,000 para 0,001.
-- **Mesmo com o dataset conhecido, quatro tipos ficam abaixo de 0,800:** `infilteration`
-  (0,178), `scanning` (0,422), `ransomware` (0,500) e `analysis` (0,781). A `infilteration` é
-  o tipo que, no Passo 1, tinha registros idênticos a registros benignos.
-- **Os dois tipos que não têm nenhum registro no treino balanceado** (`ftp-bruteforce` e `dos attacks-slowhttptest`)
-  não foram detectados na validação do CIC: 0 de 3 e 0 de 2. São só 5 registros.
+  alarmes, 689 são falsos (160.394 alarmes falsos contra 72.247 detecções). A taxa de alarme
+  falso, sobre os benignos, é 3,1 % no UNSW, 5,9 % no ToN e 12,9 % no CIC.
+- **Com o dataset conhecido, a árvore fica acima da melhor resposta fixa em 8 das 9
+  comparações.** A exceção é a acurácia no CIC: 0,872 contra 0,939 de quem responde sempre
+  benigno, embora a árvore detecte 887 de cada 1.000 ataques.
+- **Com o dataset não visto, a árvore fica abaixo do acaso.** A frase se apoia em duas medidas
+  que têm o mesmo valor para qualquer resposta sem modelo. A acurácia balanceada é 0,500 para
+  qualquer chute, e a árvore ficou em 0,460, 0,352 e 0,405. O MCC é 0 para qualquer chute, e
+  ficou negativo nos três: −0,085, −0,291 e −0,106. De cada 1.000 ataques, a árvore
+  detecta 66 no UNSW, 184 no ToN e 65 no CIC.
+  - **Isso é mais do que uma queda.** Ficar abaixo de 0,500 quer dizer que a árvore erra de
+    forma sistemática: com a resposta invertida, a acurácia balanceada seria 0,540, 0,648 e
+    0,595. Eu não sei a causa, e ainda não descartei um erro no meu próprio pipeline. Os
+    diagnósticos que proponho estão em "Perguntas em aberto".
+  - **Contra a melhor resposta fixa**, a árvore fica abaixo em 8 comparações e empata em 1
+    (F1-macro do UNSW: 0,4569 contra 0,4575). As três métricas de um dataset saem da mesma
+    matriz de confusão: são 3 evidências, e não 9.
+  - **A melhor resposta fixa não é um piso para o F1-macro.** Um chute ao acaso na proporção
+    de ataques do dataset tem F1-macro esperado de 0,500 em qualquer dataset, acima dela. A
+    tabela "Referências sem modelo" traz as quatro referências.
+- **A queda não vem de o treino ter 103.952 registros em vez de 155.928.** Com o dataset
+  conhecido e o treino com só dois datasets, as três métricas ficam praticamente iguais às do
+  cenário A: 0,928, 0,929 e 0,854 contra 0,927, 0,928 e 0,853. O que esse controle não testa é
+  a quantidade de registros do próprio dataset medido, que é a mesma nos dois casos.
+- **A árvore se ajusta ao treino quase sem erro e perde na validação.** Medida nos próprios
+  registros de treino, ela erra 3 dos 155.928, e as três métricas valem 1,000. Na validação do
+  dataset conhecido, a acurácia balanceada é 0,963, 0,942 e 0,879. A árvore do cenário A tem
+  profundidade 55 e 10.471 folhas. Eu não testei uma árvore menor, então não sei quanto dessa
+  perda vem da profundidade. Há duas outras explicações, também não testadas:
+  - No CIC, 9.154 dos 9.212 ataques que passaram são de um tipo só, a `infilteration`. Sem
+    ela, o recall de ataque do CIC seria 0,999.
+  - O balanceamento manteve 18,6 % dos benignos de treino do UNSW, 6,1 % dos do ToN e 0,45 %
+    dos do CIC, e a taxa de alarme falso segue a mesma ordem: 3,1 %, 5,9 % e 12,9 %. São só
+    três pontos.
+- **Os erros nos próprios registros de treino são todos ataques classificados como benigno:**
+  3 no cenário A (2 no UNSW e 1 no CIC), 1 no cenário C, 2 no cenário D e nenhum no cenário
+  B. O número e a distribuição são compatíveis com as 3 combinações de atributos que o Passo 4
+  achou com rótulos diferentes entre datasets. Eu não conferi registro a registro.
+- **Por tipo de ataque, com o dataset não visto quase nada é detectado.** Dos 25 tipos do
+  gráfico, 12 têm recall abaixo de 0,100 e só 2 passam de 0,500 (`ddos attack-loic-udp`,
+  0,912, e `ddos attacks-loic-http`, 0,654). Os tipos dominantes caem assim: `exploits` de
+  0,973 para 0,022; `xss` de 0,943 para 0,229; `dos attacks-hulk` de 1,000 para 0,001. Um caso
+  vai no sentido contrário: a `infilteration` tem recall de 0,178 com o CIC conhecido e de
+  0,298 com o CIC não visto.
+- **Mesmo com o dataset conhecido, 4 dos 25 tipos do gráfico ficam abaixo de 0,800:**
+  `infilteration` (0,178), `scanning` (0,422), `ransomware` (0,500) e `analysis` (0,781).
+  Contando os 32 tipos, são 8: entram o `backdoor` do ToN (0,476, com 21 registros), o
+  `sql injection` (0,714, com 7) e os dois tipos sem registro no treino. Com poucos
+  registros, a medida é imprecisa; o `analysis` tem 114 registros na validação. Sobre a
+  `infilteration`: no Passo 1 ela tinha registros idênticos a registros benignos, que saíram
+  na limpeza do Passo 2. Eu não testei se os que ficaram se parecem com tráfego benigno.
+- **Os dois tipos que não têm nenhum registro no treino balanceado** (`ftp-bruteforce` e
+  `dos attacks-slowhttptest`) não foram detectados na validação do CIC: 0 de 3 e 0 de 2. São
+  só 5 registros.
+- **O erro vem dos dois lados** (é a pergunta do gráfico c). Com o dataset não visto, os
+  ataques passam (recall de ataque de 0,066, 0,184 e 0,065) e os alarmes falsos sobem (taxa
+  de alarme falso de 14,6 %, 48,0 % e 25,4 %).
 - **As três métricas contam histórias diferentes.**
-  - **Acurácia.** O piso dela muda com a proporção de benignos do dataset: 0,843 no UNSW,
-    0,754 no ToN e 0,939 no CIC. Por isso um mesmo valor quer dizer coisas diferentes em cada
-    dataset. Exemplo: com o CIC não visto, a acurácia é 0,704, e a árvore detecta 65 de cada
-    1.000 ataques. E, com o CIC conhecido, a acurácia é 0,872, abaixo do piso de 0,939, embora
-    a árvore detecte 887 de cada 1.000 ataques.
-  - **Acurácia balanceada.** O piso é 0,500 em qualquer dataset, o que permite comparar um
-    dataset com outro. O que ela não vê são os alarmes falsos em um dataset com muito benigno:
-    com o CIC conhecido, ela vale 0,879 com precisão de 0,311.
-  - **F1-macro.** Pune os alarmes falsos: no mesmo caso do CIC, vale 0,694. O piso dele muda
-    com o dataset: 0,457 no UNSW, 0,430 no ToN e 0,484 no CIC.
+  - **Acurácia.** A melhor resposta fixa muda com a proporção de benignos do dataset: 0,843
+    no UNSW, 0,754 no ToN e 0,939 no CIC. Por isso um mesmo valor quer dizer coisas
+    diferentes em cada dataset. Exemplo: com o CIC não visto, a acurácia é 0,704, e a árvore
+    detecta 65 de cada 1.000 ataques.
+  - **Acurácia balanceada.** Qualquer resposta sem modelo dá 0,500 em qualquer dataset, o que
+    permite comparar um dataset com outro. O que ela não vê são os alarmes falsos em um
+    dataset com muito benigno: com o CIC conhecido, ela vale 0,879 com precisão de 0,311.
+  - **F1-macro.** Pune os alarmes falsos: no mesmo caso do CIC, vale 0,694. As referências
+    sem modelo mudam com o dataset e com o tipo de chute.
   - Com o dataset conhecido, a acurácia e a acurácia balanceada quase coincidem (0,967 e 0,963
-    no UNSW; 0,942 e 0,942 no ToN; 0,872 e 0,879 no CIC). A diferença aparece com o dataset não visto.
-- **Correção de 07/12/2026.** Na primeira versão desta nota, eu comparei o F1-macro só com
-  quem responde sempre benigno e escrevi que, com o ToN não visto, ele ficava acima do piso
-  (0,267 contra 0,197). A comparação justa é com a melhor resposta fixa, que no ToN é
-  responder sempre ataque (0,430). Contra ela, o F1-macro fica abaixo.
-- **O custo acompanha o tamanho da árvore.** Os quatro cenários usam os mesmos 37 atributos e
-  têm tempos diferentes: 0,272 (10.471 folhas), 0,259 (8.513), 0,242 (7.370) e 0,186 (4.655)
-  microssegundo por registro.
-- **As 13 verificações passaram.**
+    no UNSW; 0,942 e 0,942 no ToN; 0,872 e 0,879 no CIC). A diferença aparece com o dataset
+    não visto.
+- **Nos quatro cenários, as medianas do tempo seguem o número de folhas:** 0,272 (10.471
+  folhas), 0,259 (8.513), 0,242 (7.370) e 0,186 (4.655) microssegundo por registro, com os
+  mesmos 37 atributos. Mas a medida é ruidosa. As faixas dos cenários A (0,243 a 0,484), B
+  (0,253 a 0,328) e C (0,239 a 0,247) se sobrepõem; só o cenário D (0,182 a 0,193) se separa.
+  O que decide o tempo de uma árvore é o caminho médio percorrido, que eu não medi.
+- **As 13 verificações passaram na execução.** A última testava só a acurácia balanceada. O
+  script foi corrigido para comparar as três métricas com a melhor resposta fixa (o resultado
+  é o "8 das 9" acima). O arquivo `p05_verificacoes.json` é o da execução de 07/12/2026 e só
+  muda quando o passo rodar de novo na máquina dos dados.
+
+**Correções de 07/12/2026.**
+
+- Na primeira versão desta nota, eu comparei o F1-macro só com quem responde sempre benigno
+  e escrevi que, com o ToN não visto, ele ficava acima do piso (0,267 contra 0,197). Contra a
+  melhor resposta fixa, que no ToN é responder sempre ataque (0,430), ele fica abaixo.
+- Na segunda versão, eu chamei a melhor resposta fixa de "piso" de cada métrica e escrevi que
+  a árvore ficava abaixo "nas 9 comparações". A revisão independente mostrou que ela não é
+  piso para o F1-macro e que uma das 9 é empate. O texto acima já está corrigido.
 
 **Previsto contra obtido:** as referências sem modelo e os tamanhos dos treinos bateram
-exatamente. A expectativa de queda com o dataset não visto se confirmou, com tamanho maior do que eu
-supunha. A expectativa de a árvore acertar quase tudo nos próprios registros de treino se confirmou.
+exatamente. A expectativa de queda com o dataset não visto se confirmou, com tamanho maior do
+que eu supunha. A expectativa de a árvore acertar quase tudo nos próprios registros de treino
+se confirmou. A expectativa de a árvore ficar "bem acima da referência sem modelo" com o
+dataset conhecido não se confirmou em um caso: a acurácia no CIC.
 
 Validado em: aguardando.
 
@@ -286,11 +370,11 @@ Em `figuras/arvore/`:
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p05_a_desempenho.png` | As métricas do cenário A na validação de cada dataset | A árvore com tudo detecta bem? |
-| `p05_b_dentro_e_fora_do_treino.png` | Cada dataset, conhecido (treino com três e com dois datasets) e não visto, em três métricas (acurácia, acurácia balanceada e F1-macro), cada uma com o piso da melhor resposta fixa | Quanto se perde em um domínio não visto? E o que cada métrica mostra? |
+| `p05_a_linha_de_base.png` | A linha de base como na tabela dos cenários: à esquerda, o cenário A na validação de cada dataset (desempenho); à direita, os cenários B, C e D, cada um na validação do dataset que não entrou no treino (generalização) | Quais são os resultados da linha de base? |
+| `p05_b_conhecido_e_nao_visto.png` | Cada dataset, conhecido (treino com três e com dois datasets) e não visto, em três métricas (acurácia, acurácia balanceada e F1-macro), cada uma com a linha da melhor resposta fixa | Quanto se perde em um domínio não visto? E o que cada métrica mostra? |
 | `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não visto | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |
-| `p05_e_custo.png` | O tempo de inferência e o tamanho da árvore de cada cenário | Qual é o custo de partida? |
+| `p05_e_custo.png` | O tempo de inferência e o número de folhas da árvore de cada cenário | Qual é o custo de partida? |
 
 ## Verificações
 
@@ -303,7 +387,8 @@ O script confere e grava em `resultados/arvore/p05_verificacoes.json`:
 - em toda medida, a matriz de confusão soma o total de registros avaliados;
 - as métricas estão entre 0 e 1 (o MCC, entre −1 e 1);
 - sem modelo, a acurácia balanceada é 0,500 em todos os datasets;
-- com o dataset conhecido, o modelo fica acima da referência sem modelo. Esta só avisa.
+- com o dataset conhecido, o modelo fica acima da melhor resposta fixa nas três métricas.
+  Esta só avisa. Na execução de 07/12/2026 ela ainda testava só a acurácia balanceada.
 
 Os testes automáticos conferem as fórmulas das métricas contra as do scikit-learn.
 
@@ -316,10 +401,40 @@ Os testes automáticos conferem as fórmulas das métricas contra as do scikit-l
   mostra também o dataset conhecido com o treino de dois datasets.
 - **Tipos raros.** Dois tipos do CIC não estão no treino balanceado, e outros três têm 3 ou 4
   registros.
-- **Rótulo binário e tipo dominante.** No ToN e no CIC, "ataque" é principalmente `xss` e
-  `dos attacks-hulk`.
-- **Árvore sem ajuste.** Configuração padrão, sem limite de profundidade.
-- **O tempo depende da máquina.** Só se comparam tempos medidos na mesma máquina.
+- **Rótulo binário e tipo dominante.** Nos três datasets, um tipo é mais da metade dos
+  ataques do treino balanceado: `exploits` no UNSW (59,3 %), `xss` no ToN (50,4 %) e
+  `dos attacks-hulk` no CIC (58,0 %).
+- **Árvore sem ajuste.** Configuração padrão, sem limite de profundidade. Nenhuma árvore
+  menor foi testada.
+- **Medida do custo ruidosa.** O tempo depende da máquina, e só se comparam tempos medidos
+  nela. No cenário A, o máximo das 7 repetições é o dobro do mínimo.
+- **Média simples entre datasets.** Cada dataset pesa igual, embora a validação do CIC seja
+  37 vezes maior que a do UNSW. A tabela "juntando as três validações" mostra a outra conta.
+- **A validação vai ser usada duas vezes.** O NSGA-II vai escolher atributos olhando a mesma
+  validação em que a linha de base foi medida. A comparação entre os dois, na validação,
+  favorece o NSGA-II. A comparação justa é a do teste, no fim.
+- **Para a busca, o dataset "não visto" deixa de ser não visto.** Se o NSGA-II usar a
+  validação do dataset deixado de fora como objetivo, a seleção de atributos passa a
+  conhecê-lo. Com três datasets, não sobra um quarto domínio que ninguém viu.
+- **A melhor resposta fixa conhece a proporção do dataset medido.** Um modelo de verdade não
+  conhece essa proporção em um dataset não visto.
+
+## Perguntas em aberto
+
+Nada desta seção foi feito. Cada item precisa dos dados, e a decisão é dos orientadores e
+minha.
+
+1. **Por que a árvore fica abaixo do acaso em um dataset não visto?** Diagnósticos baratos:
+   treinar em um dataset e medir em cada um dos outros (matriz de 3 por 3); treinar um
+   classificador para dizer de qual dataset veio o registro; olhar os atributos do topo da
+   árvore; conferir se os 37 atributos têm o mesmo significado e a mesma unidade nos três
+   datasets.
+2. **Quanto da perda na validação vem da profundidade da árvore?** Exige treinar árvores
+   menores.
+3. **O custo distingue seleções de atributos?** Antes do NSGA-II, vale medir com mais
+   repetições e mais aquecimento, intercalando os modelos.
+4. **Como o NSGA-II vai usar a validação** sem gastar o dataset não visto?
+5. **Que diferença contará como ganho**, com uma seed só?
 
 ## O que este passo decide para o próximo
 
