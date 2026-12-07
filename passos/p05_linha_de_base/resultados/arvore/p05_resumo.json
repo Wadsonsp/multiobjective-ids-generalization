@@ -1,0 +1,112 @@
+{
+  "modelo": "arvore",
+  "titulo_do_modelo": "Árvore de decisão",
+  "configuracao_do_modelo": "DecisionTreeClassifier do scikit-learn, configuração padrão, sem limite de profundidade",
+  "seed": 42,
+  "atributos": 37,
+  "partes_lidas": "treino balanceado (Passo 4) e validação (Passo 3); o teste não foi lido",
+  "objetivos": {
+    "desempenho": {
+      "f1_macro": 0.8531106703356017,
+      "acuracia_balanceada": 0.9280231465132642,
+      "recall_ataque": 0.9290022790158238,
+      "recall_benigno": 0.9270440140107047,
+      "precisao": 0.7139743666216295,
+      "mcc": 0.7381924301123721,
+      "erro_pelo_f1_macro": 0.14688932966439827,
+      "erro_pela_acuracia_balanceada": 0.07197685348673577
+    },
+    "generalizacao": {
+      "f1_macro": 0.38309815405964853,
+      "acuracia_balanceada": 0.40585103037001796,
+      "recall_ataque": 0.10502918278493846,
+      "recall_benigno": 0.7066728779550974,
+      "precisao": 0.21152213888328486,
+      "mcc": -0.16095182375952719,
+      "erro_pelo_f1_macro": 0.6169018459403515,
+      "erro_pela_acuracia_balanceada": 0.594148969629982
+    },
+    "no_treino_com_um_dataset_a_menos": {
+      "f1_macro": 0.8540445442353602,
+      "acuracia_balanceada": 0.9294599221355567,
+      "recall_ataque": 0.931354957052228,
+      "recall_benigno": 0.9275648872188853,
+      "precisao": 0.714011198477183,
+      "mcc": 0.7402884856888444,
+      "erro_pelo_f1_macro": 0.14595545576463975,
+      "erro_pela_acuracia_balanceada": 0.07054007786444327
+    },
+    "custo": {
+      "inferencia_mediana_us": 0.2724280534494028,
+      "inferencia_minimo_us": 0.2432869337098964,
+      "inferencia_maximo_us": 0.48448163170178304,
+      "registros_medidos": 65536
+    }
+  },
+  "cenarios": [
+    {
+      "cenario": "A",
+      "treina_com": "UNSW + ToN + CIC",
+      "fica_de_fora": "",
+      "registros_no_treino": 155928,
+      "benignos_no_treino": 77964,
+      "ataques_no_treino": 77964,
+      "segundos_de_treino": 2.771,
+      "inferencia_mediana_us": 0.2724280534494028,
+      "inferencia_minimo_us": 0.2432869337098964,
+      "inferencia_maximo_us": 0.48448163170178304,
+      "registros_medidos": 65536,
+      "profundidade": 55,
+      "folhas": 10471,
+      "nos": 20941
+    },
+    {
+      "cenario": "B",
+      "treina_com": "ToN + CIC",
+      "fica_de_fora": "UNSW",
+      "registros_no_treino": 103952,
+      "benignos_no_treino": 51976,
+      "ataques_no_treino": 51976,
+      "segundos_de_treino": 1.651,
+      "inferencia_mediana_us": 0.2585130687293713,
+      "inferencia_minimo_us": 0.25268573722314613,
+      "inferencia_maximo_us": 0.32780565106804715,
+      "registros_medidos": 65536,
+      "profundidade": 62,
+      "folhas": 8513,
+      "nos": 17025
+    },
+    {
+      "cenario": "C",
+      "treina_com": "UNSW + CIC",
+      "fica_de_fora": "ToN",
+      "registros_no_treino": 103952,
+      "benignos_no_treino": 51976,
+      "ataques_no_treino": 51976,
+      "segundos_de_treino": 2.018,
+      "inferencia_mediana_us": 0.24218360294980812,
+      "inferencia_minimo_us": 0.23851836772337265,
+      "inferencia_maximo_us": 0.24697962430764164,
+      "registros_medidos": 65536,
+      "profundidade": 64,
+      "folhas": 7370,
+      "nos": 14739
+    },
+    {
+      "cenario": "D",
+      "treina_com": "UNSW + ToN",
+      "fica_de_fora": "CIC",
+      "registros_no_treino": 103952,
+      "benignos_no_treino": 51976,
+      "ataques_no_treino": 51976,
+      "segundos_de_treino": 1.931,
+      "inferencia_mediana_us": 0.1861889700194297,
+      "inferencia_minimo_us": 0.18168879023505724,
+      "inferencia_maximo_us": 0.19261437955719884,
+      "registros_medidos": 65536,
+      "profundidade": 56,
+      "folhas": 4655,
+      "nos": 9309
+    }
+  ]
+}

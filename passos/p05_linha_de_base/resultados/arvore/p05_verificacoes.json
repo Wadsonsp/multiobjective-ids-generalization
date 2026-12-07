@@ -1,0 +1,67 @@
+[
+  {
+    "verificacao": "O treino é o do Passo 4",
+    "situacao": "ok",
+    "detalhe": "155928 registros e 77964 ataques"
+  },
+  {
+    "verificacao": "O treino tem a mesma quantidade de cada dataset, metade benigno e metade ataque",
+    "situacao": "ok",
+    "detalhe": "UNSW: 51976, ToN: 51976 e CIC: 51976"
+  },
+  {
+    "verificacao": "UNSW: a validação é a do Passo 3",
+    "situacao": "ok",
+    "detalhe": "35537 registros e 5569 ataques"
+  },
+  {
+    "verificacao": "ToN: a validação é a do Passo 3",
+    "situacao": "ok",
+    "detalhe": "370722 registros e 279564 ataques"
+  },
+  {
+    "verificacao": "CIC: a validação é a do Passo 3",
+    "situacao": "ok",
+    "detalhe": "1327236 registros e 81459 ataques"
+  },
+  {
+    "verificacao": "Cenário A: treinou só com UNSW + ToN + CIC",
+    "situacao": "ok",
+    "detalhe": "155928 registros"
+  },
+  {
+    "verificacao": "Cenário B: treinou só com ToN + CIC",
+    "situacao": "ok",
+    "detalhe": "103952 registros"
+  },
+  {
+    "verificacao": "Cenário C: treinou só com UNSW + CIC",
+    "situacao": "ok",
+    "detalhe": "103952 registros"
+  },
+  {
+    "verificacao": "Cenário D: treinou só com UNSW + ToN",
+    "situacao": "ok",
+    "detalhe": "103952 registros"
+  },
+  {
+    "verificacao": "Em toda medida, a matriz de confusão soma o total de registros avaliados",
+    "situacao": "ok",
+    "detalhe": "21 medidas"
+  },
+  {
+    "verificacao": "As métricas estão entre 0 e 1 (o MCC, entre -1 e 1)",
+    "situacao": "ok",
+    "detalhe": "21 medidas"
+  },
+  {
+    "verificacao": "Sem modelo, a acurácia balanceada é 0,500 em todos os datasets",
+    "situacao": "ok",
+    "detalhe": "6 referências"
+  },
+  {
+    "verificacao": "Com o dataset no treino, o modelo fica acima da referência sem modelo",
+    "situacao": "ok",
+    "detalhe": "todos acima de 0,500"
+  }
+]
