@@ -64,7 +64,7 @@ from ids import conferencia, configuracao, custo, dados, metricas, modelos  # no
 from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
 from ids.graficos import ATAQUE, BENIGNO, CINZA, grade, plt, salvar  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
-from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.patches import Patch, Rectangle  # noqa: E402
 from ids.texto import br, milhar, pct  # noqa: E402
 
 PASTA = Path(__file__).resolve().parent
@@ -550,6 +550,79 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
     return salvar(fig, pasta, 'p05_d_recall_por_tipo_de_ataque')
 
 
+def figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta):
+    """A matriz de confusão por trás de cada grupo de barras do gráfico da linha de base.
+
+    Uma matriz para cada grupo do p05_a, na mesma ordem: à esquerda os três datasets
+    conhecidos (cenário A); à direita, com o fundo colorido, os três não conhecidos. Sob cada
+    matriz vão as seis métricas que saem dela, com as cores do p05_a.
+    """
+    metricas_do_grafico = list(CORES_DAS_METRICAS)
+    paineis = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
+    n = len(datasets)
+    fig, eixos = plt.subplots(1, 2 * n, figsize=(2.45 * 2 * n + .8, 5.0))
+    nomes = (('Ataques detectados', 'Ataques que passaram'),
+             ('Alarmes falsos', 'Benignos acertados'))
+    de_que = ('dos ataques', 'dos benignos')
+    for g, (_, cenario_de, rotulos, _) in enumerate(paineis):
+        for j, apelido in enumerate(datasets):
+            ax = eixos[g * n + j]
+            l = _linha(linhas, cenario_de[apelido], apelido)
+            # Linhas: o que o registro é. Colunas: o que o modelo respondeu.
+            contagens = np.array([[l['vp'], l['fn']], [l['fp'], l['vn']]], dtype=float)
+            partes = contagens / contagens.sum(axis=1, keepdims=True)
+            ax.imshow(partes, cmap='Greys', vmin=0, vmax=2.6, aspect='auto')
+            for r in range(2):
+                for c in range(2):
+                    ax.text(c, r - .25, nomes[r][c], ha='center', va='center', fontsize=6.5)
+                    ax.text(c, r, milhar(contagens[r, c]), ha='center', va='center',
+                            fontsize=9.5, fontweight='bold')
+                    ax.text(c, r + .25, f'{pct(contagens[r, c], contagens[r].sum())} {de_que[r]}',
+                            ha='center', va='center', fontsize=6.5)
+            ax.set_xticks([0, 1])
+            ax.set_xticklabels(['Resposta: ataque', 'Resposta: benigno'], fontsize=7)
+            ax.set_yticks([0, 1])
+            ax.set_yticklabels(['É ataque', 'É benigno'] if j == 0 else ['', ''], fontsize=7,
+                               rotation=90, va='center')
+            ax.tick_params(length=0)
+            for lado in ax.spines.values():
+                lado.set_visible(False)
+            ax.set_title(rotulos[j], fontsize=8, fontweight='normal')
+            # As seis métricas que saem desta matriz, com as cores do gráfico da linha de base.
+            for k, metrica in enumerate(metricas_do_grafico):
+                x, y = (k % 3) / 3 + .06, -.20 - .10 * (k // 3)
+                ax.text(x, y, '\u25a0', color=CORES_DAS_METRICAS[metrica], transform=ax.transAxes,
+                        ha='center', va='center', fontsize=10)
+                ax.text(x + .05, y, br(l[metrica]), transform=ax.transAxes, ha='left',
+                        va='center', fontsize=8)
+    fig.suptitle('Matriz de confusão de cada grupo do gráfico da linha de base', x=.01,
+                 y=.985, ha='left')
+    _legenda_e_rodape(
+        fig, ([Patch(color=CORES_DAS_METRICAS[m]) for m in metricas_do_grafico],
+              [NOMES_DAS_METRICAS[m] for m in metricas_do_grafico]), len(metricas_do_grafico),
+        'Em cada célula: a contagem e a parte da linha. Sob cada matriz: as seis métricas que '
+        'saem dela, as mesmas do gráfico da linha de base.\n'
+        'Recall de ataque = detectados / ataques. Recall de benigno = acertados / benignos. '
+        'Precisão = detectados / (detectados + alarmes falsos). Acurácia = acertos / total.\n'
+        'Acurácia balanceada = média dos dois recalls. F1-macro = média do F1 de ataque e do '
+        'F1 de benigno.', topo=.9)
+    # Cabeçalho de cada metade e fundo colorido na metade do dataset não conhecido. As
+    # medidas são em frações da altura de uma matriz, para acompanhar o tamanho da figura.
+    caixa = eixos[0].get_position()
+    altura = caixa.y1 - caixa.y0
+    topo_do_fundo, base_do_fundo = caixa.y1 + .30 * altura, caixa.y0 - .42 * altura
+    for g, (titulo, _, _, fundo) in enumerate(paineis):
+        primeiro, ultimo = eixos[g * n].get_position(), eixos[g * n + n - 1].get_position()
+        fig.text(primeiro.x0 - .012, topo_do_fundo + .012, titulo, fontsize=9.5,
+                 fontweight='bold', ha='left', va='bottom')
+        if fundo:
+            fig.patches.append(Rectangle(
+                (primeiro.x0 - .018, base_do_fundo), ultimo.x1 - primeiro.x0 + .026,
+                topo_do_fundo - base_do_fundo, transform=fig.transFigure, color=COR_FORA,
+                alpha=TRANSPARENCIA_DO_FUNDO, lw=0, zorder=-1))
+    return salvar(fig, pasta, 'p05_f_matrizes_de_confusao')
+
+
 def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
     """Tempo de inferência de cada cenário.
 
@@ -790,6 +863,7 @@ def gravar_figuras(pasta, linhas, por_cenario, sem_modelo, tipos, datasets, mini
     figura_recalls(linhas, por_cenario, datasets, pasta)
     figura_por_tipo(tipos, datasets, minimo, pasta)
     figura_custo(por_cenario, pasta)
+    figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta)
 
 
 def mostrar(objetivos, sem_modelo, linhas, datasets):

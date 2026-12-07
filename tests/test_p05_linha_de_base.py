@@ -162,7 +162,7 @@ def test_recall_por_tipo_e_arquivos(resultado):
         assert (pasta / 'p05' / 'resultados' / 'arvore' / nome).stat().st_size > 0
     for nome in ('p05_a_linha_de_base', 'p05_b_conhecido_e_nao_conhecido',
                  'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque',
-                 'p05_e_custo'):
+                 'p05_e_custo', 'p05_f_matrizes_de_confusao'):
         assert (pasta / 'p05' / 'figuras' / 'arvore' / f'{nome}.png').stat().st_size > 0
     assert (pasta / 'dados' / 'p05_linha_de_base' / 'arvore' / 'cenario_A.joblib').exists()
 
@@ -197,4 +197,5 @@ def test_redesenhar_nao_muda_os_numeros(resultado, projeto_desigual):
         resumo['sem_modelo']['media_dos_datasets'])
     assert sorted(f.stem for f in figuras.glob('*.png')) == [
         'p05_a_linha_de_base', 'p05_b_conhecido_e_nao_conhecido',
-        'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo']
+        'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo',
+        'p05_f_matrizes_de_confusao']

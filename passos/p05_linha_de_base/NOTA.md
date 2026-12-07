@@ -371,7 +371,7 @@ Validado em: aguardando.
 
 Em `figuras/arvore/`:
 
-Os cinco gráficos seguem um padrão só, que é o do primeiro:
+Os seis gráficos seguem um padrão só, que é o do primeiro:
 
 - **A cor da barra diz a métrica**, sempre a mesma cor para a mesma métrica. A exceção é o gráfico
   do tempo de inferência, em que cada cenário tem uma cor, e a legenda diz qual.
@@ -388,6 +388,7 @@ Os cinco gráficos seguem um padrão só, que é o do primeiro:
 | `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não conhecido | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |
 | `p05_e_custo.png` | O tempo de inferência de cada cenário: mediana, mínimo e máximo. O tamanho da árvore saiu do gráfico por enquanto e continua na tabela de custo | Qual é o custo de partida? |
+| `p05_f_matrizes_de_confusao.png` | A matriz de confusão de cada um dos seis grupos do primeiro gráfico, com as contagens, a parte de cada linha e as seis métricas que saem dela | De onde vem cada barra do primeiro gráfico? |
 
 ## Verificações
 
