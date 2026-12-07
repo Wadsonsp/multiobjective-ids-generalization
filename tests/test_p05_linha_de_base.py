@@ -122,6 +122,7 @@ def test_tres_objetivos(resultado):
         assert objetivos[nome]['erro_pelo_f1_macro'] == pytest.approx(1 - grupo['f1_macro'].mean())
         assert objetivos[nome]['erro_pela_acuracia_balanceada'] == pytest.approx(
             1 - grupo['acuracia_balanceada'].mean())
+        assert objetivos[nome]['erro_pela_acuracia'] == pytest.approx(1 - grupo['acuracia'].mean())
     menor = validacao[validacao['no_treino'] & (validacao['cenario'] != 'A')]
     assert len(menor) == 6
     assert objetivos['no_treino_com_um_dataset_a_menos']['f1_macro'] == pytest.approx(
@@ -144,6 +145,39 @@ def test_recall_por_tipo_e_arquivos(resultado):
         assert (pasta / 'p05' / 'resultados' / 'arvore' / nome).stat().st_size > 0
     for nome in ('p05_a_desempenho', 'p05_b_dentro_e_fora_do_treino',
                  'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque',
-                 'p05_e_f1_macro_e_acuracia_balanceada', 'p05_f_custo'):
+                 'p05_e_custo'):
         assert (pasta / 'p05' / 'figuras' / 'arvore' / f'{nome}.png').stat().st_size > 0
     assert (pasta / 'dados' / 'p05_linha_de_base' / 'arvore' / 'cenario_A.joblib').exists()
+
+
+def test_melhor_resposta_fixa_e_o_piso_de_cada_metrica(resultado):
+    resumo, _, _, _, _, pasta = resultado
+    referencias = pd.read_csv(pasta / 'p05' / 'resultados' / 'arvore'
+                              / 'p05_referencias_sem_modelo.csv')
+    sem_modelo = resumo['sem_modelo']
+    for apelido, do_dataset in referencias.groupby('dataset'):
+        pisos = sem_modelo['por_dataset'][apelido]
+        # Na acurácia, a melhor resposta fixa é a da classe mais frequente.
+        assert pisos['acuracia']['valor'] == pytest.approx(do_dataset['acuracia'].max())
+        assert pisos['acuracia']['valor'] >= .5
+        assert pisos['acuracia_balanceada']['valor'] == pytest.approx(.5)
+        assert pisos['f1_macro']['valor'] == pytest.approx(do_dataset['f1_macro'].max())
+    assert sem_modelo['media_dos_datasets']['acuracia_balanceada'] == pytest.approx(.5)
+
+
+def test_redesenhar_nao_muda_os_numeros(resultado, projeto_desigual):
+    resumo, _, _, _, _, pasta = resultado
+    figuras = pasta / 'p05' / 'figuras' / 'arvore'
+    for figura in figuras.glob('*.png'):
+        figura.unlink()
+    passo5 = carregar_passo('p05_linha_de_base')
+    refeito = passo5.redesenhar(projeto_desigual, pasta / 'p05')
+    assert list(refeito['objetivos']) == list(resumo['objetivos'])
+    for nome, valores in resumo['objetivos'].items():
+        assert refeito['objetivos'][nome] == pytest.approx(valores)
+    assert refeito['cenarios'] == resumo['cenarios']
+    assert refeito['sem_modelo']['media_dos_datasets'] == pytest.approx(
+        resumo['sem_modelo']['media_dos_datasets'])
+    assert sorted(f.stem for f in figuras.glob('*.png')) == [
+        'p05_a_desempenho', 'p05_b_dentro_e_fora_do_treino',
+        'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo']

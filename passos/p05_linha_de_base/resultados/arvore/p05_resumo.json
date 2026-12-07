@@ -9,38 +9,96 @@
     "desempenho": {
       "f1_macro": 0.8531106703356017,
       "acuracia_balanceada": 0.9280231465132642,
+      "acuracia": 0.9271207165516101,
       "recall_ataque": 0.9290022790158238,
       "recall_benigno": 0.9270440140107047,
       "precisao": 0.7139743666216295,
       "mcc": 0.7381924301123721,
-      "erro_pelo_f1_macro": 0.14688932966439827,
-      "erro_pela_acuracia_balanceada": 0.07197685348673577
+      "erro_pela_acuracia": 0.0728792834483899,
+      "erro_pela_acuracia_balanceada": 0.07197685348673577,
+      "erro_pelo_f1_macro": 0.14688932966439827
     },
     "generalizacao": {
       "f1_macro": 0.38309815405964853,
       "acuracia_balanceada": 0.40585103037001796,
+      "acuracia": 0.5670097698692617,
       "recall_ataque": 0.10502918278493846,
       "recall_benigno": 0.7066728779550974,
       "precisao": 0.21152213888328486,
       "mcc": -0.16095182375952719,
-      "erro_pelo_f1_macro": 0.6169018459403515,
-      "erro_pela_acuracia_balanceada": 0.594148969629982
+      "erro_pela_acuracia": 0.43299023013073834,
+      "erro_pela_acuracia_balanceada": 0.594148969629982,
+      "erro_pelo_f1_macro": 0.6169018459403515
     },
     "no_treino_com_um_dataset_a_menos": {
       "f1_macro": 0.8540445442353602,
       "acuracia_balanceada": 0.9294599221355567,
+      "acuracia": 0.927701100765875,
       "recall_ataque": 0.931354957052228,
       "recall_benigno": 0.9275648872188853,
       "precisao": 0.714011198477183,
       "mcc": 0.7402884856888444,
-      "erro_pelo_f1_macro": 0.14595545576463975,
-      "erro_pela_acuracia_balanceada": 0.07054007786444327
+      "erro_pela_acuracia": 0.07229889923412502,
+      "erro_pela_acuracia_balanceada": 0.07054007786444327,
+      "erro_pelo_f1_macro": 0.14595545576463975
     },
     "custo": {
       "inferencia_mediana_us": 0.2724280534494028,
       "inferencia_minimo_us": 0.2432869337098964,
       "inferencia_maximo_us": 0.48448163170178304,
       "registros_medidos": 65536
+    }
+  },
+  "sem_modelo": {
+    "o_que_e": "a melhor resposta fixa: o maior valor entre responder sempre benigno e responder sempre ataque, sem olhar nenhum atributo",
+    "por_dataset": {
+      "UNSW": {
+        "acuracia": {
+          "valor": 0.8432900920167713,
+          "resposta": "sempre_benigno"
+        },
+        "acuracia_balanceada": {
+          "valor": 0.5,
+          "resposta": "qualquer uma das duas"
+        },
+        "f1_macro": {
+          "valor": 0.4574917945195024,
+          "resposta": "sempre_benigno"
+        }
+      },
+      "ToN": {
+        "acuracia": {
+          "valor": 0.7541068509557026,
+          "resposta": "sempre_ataque"
+        },
+        "acuracia_balanceada": {
+          "valor": 0.5,
+          "resposta": "qualquer uma das duas"
+        },
+        "f1_macro": {
+          "valor": 0.4299093014458254,
+          "resposta": "sempre_ataque"
+        }
+      },
+      "CIC": {
+        "acuracia": {
+          "valor": 0.9386250825022829,
+          "resposta": "sempre_benigno"
+        },
+        "acuracia_balanceada": {
+          "valor": 0.5,
+          "resposta": "qualquer uma das duas"
+        },
+        "f1_macro": {
+          "valor": 0.4841705036080269,
+          "resposta": "sempre_benigno"
+        }
+      }
+    },
+    "media_dos_datasets": {
+      "acuracia": 0.8453406751582523,
+      "acuracia_balanceada": 0.5,
+      "f1_macro": 0.4571905331911182
     }
   },
   "cenarios": [
