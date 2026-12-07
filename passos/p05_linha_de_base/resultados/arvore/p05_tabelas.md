@@ -6,16 +6,16 @@
 |---|---|---|---|
 | Dataset conhecido, treino com os três datasets (cenário A) | 0,927 | 0,928 | 0,853 |
 | Dataset conhecido, treino com dois datasets (média de 6 medidas) | 0,928 | 0,929 | 0,854 |
-| Dataset não visto | 0,567 | 0,406 | 0,383 |
+| Dataset não conhecido | 0,567 | 0,406 | 0,383 |
 | Melhor resposta fixa, sem modelo (média das três, uma por dataset) | 0,845 | 0,500 | 0,457 |
 | Erro de desempenho (1 − a métrica, com o dataset conhecido) | 0,073 | 0,072 | 0,147 |
-| Erro de generalização (1 − a métrica, com o dataset não visto) | 0,433 | 0,594 | 0,617 |
+| Erro de generalização (1 − a métrica, com o dataset não conhecido) | 0,433 | 0,594 | 0,617 |
 
 **Custo:** 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 65.536 registros).
 
 **Dataset por dataset, com a melhor resposta fixa de cada métrica:**
 
-| Dataset | Métrica | Dataset conhecido (cenário A) | Dataset não visto | Melhor resposta fixa |
+| Dataset | Métrica | Dataset conhecido (cenário A) | Dataset não conhecido | Melhor resposta fixa |
 |---|---|---|---|---|
 | UNSW | Acurácia | 0,967 | 0,731 | 0,843 (sempre benigno) |
 | UNSW | Acurácia balanceada | 0,963 | 0,460 | 0,500 |
@@ -36,7 +36,7 @@
 | CIC | 0,887 | 0,871 | 0,311 | 0,872 | 0,879 | 0,694 | 0,479 |
 | Média | 0,929 | 0,927 | 0,714 | 0,927 | 0,928 | 0,853 | 0,738 |
 
-**Dataset não visto, medido na validação:**
+**Dataset não conhecido, medido na validação:**
 
 | Dataset medido | Cenário | Recall de ataque | Recall de benigno | Precisão | Acurácia | Acurácia balanceada | F1-macro | MCC |
 |---|---|---|---|---|---|---|---|---|
@@ -50,11 +50,11 @@
 | Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Taxa de alarme falso | Alarmes falsos em cada 1.000 alarmes |
 |---|---|---|---|---|---|---|---|---|
 | UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 3,1 % | 149 |
-| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 14,6 % | 922 |
+| UNSW | não conhecido | B | 368 | 5.201 | 25.592 | 4.376 | 14,6 % | 922 |
 | ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 5,9 % | 20 |
-| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 48,0 % | 459 |
+| ToN | não conhecido | C | 51.431 | 228.133 | 47.444 | 43.714 | 48,0 % | 459 |
 | CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 12,9 % | 689 |
-| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 25,4 % | 984 |
+| CIC | não conhecido | D | 5.298 | 76.161 | 928.829 | 316.948 | 25,4 % | 984 |
 
 **Referências sem modelo, em cada dataset.** As duas respostas fixas são medidas na validação. Os dois chutes são valores esperados, calculados só com a proporção de ataques do dataset:
 
@@ -78,7 +78,7 @@
 |  | Registros | Acurácia | Acurácia balanceada | F1-macro |
 |---|---|---|---|---|
 | Dataset conhecido (cenário A) | 1.733.495 | 0,889 | 0,904 | 0,853 |
-| Dataset não visto (cenários B, C e D) | 1.733.495 | 0,611 | 0,444 | 0,446 |
+| Dataset não conhecido (cenários B, C e D) | 1.733.495 | 0,611 | 0,444 | 0,446 |
 
 O CIC tem 76,6 % dos registros dessa conta.
 

@@ -46,22 +46,22 @@ datasets.
 | Termo | O que quer dizer | Onde é medido |
 |---|---|---|
 | **Dataset conhecido** | O treino do cenário tem registros de treino desse dataset | Na validação desse dataset |
-| **Dataset não visto** | O treino do cenário não tem nenhum registro desse dataset | Na validação desse dataset |
+| **Dataset não conhecido** | O treino do cenário não tem nenhum registro desse dataset | Na validação desse dataset |
 
 Neste projeto, cada dataset é tratado como um domínio: "domínio conhecido" e "dataset
-conhecido" são a mesma coisa. "Conhecido" e "não visto" falam do dataset, e não dos registros medidos. **Toda medida deste
+conhecido" são a mesma coisa. "Conhecido" e "não conhecido" falam do dataset, e não dos registros medidos. **Toda medida deste
 passo é feita na validação**, em registros que não estão no treino. A única exceção, sempre
 avisada, é a conferência "nos próprios registros de treino", que serve para ver o quanto a
 árvore se ajusta ao treino.
 
 Nos arquivos de resultado ficaram os nomes antigos: as colunas `no_treino`,
 `recall_com_o_dataset_no_treino` e `recall_com_o_dataset_fora_do_treino` e a chave
-`no_treino_com_um_dataset_a_menos` querem dizer "dataset conhecido" e "dataset não visto".
+`no_treino_com_um_dataset_a_menos` querem dizer "dataset conhecido" e "dataset não conhecido".
 Mudar esses nomes exige gerar os arquivos de novo na máquina dos dados.
 
 Exemplo, com o UNSW: o cenário A treina com UNSW, ToN e CIC e é medido na validação do UNSW;
 ali o UNSW é um dataset conhecido. O cenário B treina só com ToN e CIC e é medido na mesma
-validação do UNSW; ali o UNSW é um dataset não visto.
+validação do UNSW; ali o UNSW é um dataset não conhecido.
 
 ## Os três objetivos
 
@@ -88,7 +88,7 @@ decisão dos orientadores, com os números na mão.
 - **Nos próprios registros de treino:** as mesmas métricas, para ver o quanto o modelo se
   ajusta ao treino.
 - **Por tipo de ataque:** o recall de cada tipo na validação, com o dataset conhecido e com o
-  dataset não visto. No gráfico entram os tipos com 30 registros ou mais na validação.
+  dataset não conhecido. No gráfico entram os tipos com 30 registros ou mais na validação.
 - **Custo:** tempo para classificar 65.536 registros da validação (partes iguais dos três
   datasets, os mesmos para todos os cenários), em lotes de 4.096, com 2 aquecimentos e 7
   repetições. Fica a mediana.
@@ -107,7 +107,7 @@ e as duas linhas de base saem comparáveis.
 
 | Decisão | Motivo | Situação |
 |---|---|---|
-| Quatro cenários; na generalização, o dataset medido não tem nenhum registro no treino | É o que separa domínio conhecido de domínio não visto | Minha, a confirmar |
+| Quatro cenários; na generalização, o dataset medido não tem nenhum registro no treino | É o que separa domínio conhecido de domínio não conhecido | Minha, a confirmar |
 | Só treino e validação | O teste é lido uma única vez, no fim | Protocolo do projeto |
 | Métrica por dataset e depois a média | A validação do CIC é 37 vezes maior que a do UNSW; juntando tudo, o CIC decidiria a nota | Minha, a confirmar |
 | Acurácia, acurácia balanceada e F1-macro lado a lado, cada uma com o seu piso sem modelo | A acurácia balanceada ainda não foi tratada com os orientadores. Nenhuma métrica é eleita como o erro antes da decisão deles | A decidir com os orientadores |
@@ -138,7 +138,7 @@ número aqui não ajudaria.
 **O que eu espero, sem valor:**
 
 - Com o dataset conhecido, a árvore deve ficar bem acima da referência sem modelo.
-- Com o dataset não visto, o resultado deve ser pior. O tamanho dessa queda é o que o
+- Com o dataset não conhecido, o resultado deve ser pior. O tamanho dessa queda é o que o
   passo mede.
 - Nos próprios registros de treino, a árvore sem limite de profundidade deve acertar quase tudo. Se a
   validação ficar bem abaixo do treino, a árvore decorou.
@@ -149,8 +149,9 @@ Executado em 07/12/2026 na máquina onde estão os dados (commit `e70e711`). Os 
 de `resultados/arvore/p05_resumo.json` e `resultados/arvore/p05_metricas.csv`.
 
 **Ajustes de apresentação, em 07/12/2026.** Os rótulos "no treino" e "fora do treino" foram
-trocados por "dataset conhecido" e "dataset não visto", porque "fora do treino" podia ser lido
-como "na validação". A acurácia balanceada ainda não foi tratada com
+trocados por "dataset conhecido" e "dataset não conhecido", porque "fora do treino" podia ser lido
+como "na validação". Depois, "dataset não visto" passou a "dataset não conhecido", que
+é o oposto direto de "dataset conhecido"; na literatura em inglês, o termo é "unseen". A acurácia balanceada ainda não foi tratada com
 os orientadores. Por isso ela deixou de ser o número de destaque: a nota e o gráfico principal
 mostram agora a acurácia, a acurácia balanceada e o F1-macro lado a lado, cada uma com o seu
 piso sem modelo. Nenhum número medido mudou: o resumo e as figuras foram refeitos a partir dos
@@ -170,16 +171,16 @@ citado no restante desta nota existe nos arquivos de resultado.
 |---|---|---|---|
 | Dataset conhecido, treino com os três datasets (cenário A) | 0,927 | 0,928 | 0,853 |
 | Dataset conhecido, treino com dois datasets (média de 6 medidas) | 0,928 | 0,929 | 0,854 |
-| Dataset não visto | 0,567 | 0,406 | 0,383 |
+| Dataset não conhecido | 0,567 | 0,406 | 0,383 |
 | Melhor resposta fixa, sem modelo (média das três, uma por dataset) | 0,845 | 0,500 | 0,457 |
 | Erro de desempenho (1 − a métrica, com o dataset conhecido) | 0,073 | 0,072 | 0,147 |
-| Erro de generalização (1 − a métrica, com o dataset não visto) | 0,433 | 0,594 | 0,617 |
+| Erro de generalização (1 − a métrica, com o dataset não conhecido) | 0,433 | 0,594 | 0,617 |
 
 **Custo:** 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 65.536 registros).
 
 **Dataset por dataset, com a melhor resposta fixa de cada métrica:**
 
-| Dataset | Métrica | Dataset conhecido (cenário A) | Dataset não visto | Melhor resposta fixa |
+| Dataset | Métrica | Dataset conhecido (cenário A) | Dataset não conhecido | Melhor resposta fixa |
 |---|---|---|---|---|
 | UNSW | Acurácia | 0,967 | 0,731 | 0,843 (sempre benigno) |
 | UNSW | Acurácia balanceada | 0,963 | 0,460 | 0,500 |
@@ -200,7 +201,7 @@ citado no restante desta nota existe nos arquivos de resultado.
 | CIC | 0,887 | 0,871 | 0,311 | 0,872 | 0,879 | 0,694 | 0,479 |
 | Média | 0,929 | 0,927 | 0,714 | 0,927 | 0,928 | 0,853 | 0,738 |
 
-**Dataset não visto, medido na validação:**
+**Dataset não conhecido, medido na validação:**
 
 | Dataset medido | Cenário | Recall de ataque | Recall de benigno | Precisão | Acurácia | Acurácia balanceada | F1-macro | MCC |
 |---|---|---|---|---|---|---|---|---|
@@ -214,11 +215,11 @@ citado no restante desta nota existe nos arquivos de resultado.
 | Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Taxa de alarme falso | Alarmes falsos em cada 1.000 alarmes |
 |---|---|---|---|---|---|---|---|---|
 | UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 3,1 % | 149 |
-| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 14,6 % | 922 |
+| UNSW | não conhecido | B | 368 | 5.201 | 25.592 | 4.376 | 14,6 % | 922 |
 | ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 5,9 % | 20 |
-| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 48,0 % | 459 |
+| ToN | não conhecido | C | 51.431 | 228.133 | 47.444 | 43.714 | 48,0 % | 459 |
 | CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 12,9 % | 689 |
-| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 25,4 % | 984 |
+| CIC | não conhecido | D | 5.298 | 76.161 | 928.829 | 316.948 | 25,4 % | 984 |
 
 **Referências sem modelo, em cada dataset.** As duas respostas fixas são medidas na validação. Os dois chutes são valores esperados, calculados só com a proporção de ataques do dataset:
 
@@ -242,7 +243,7 @@ citado no restante desta nota existe nos arquivos de resultado.
 |  | Registros | Acurácia | Acurácia balanceada | F1-macro |
 |---|---|---|---|---|
 | Dataset conhecido (cenário A) | 1.733.495 | 0,889 | 0,904 | 0,853 |
-| Dataset não visto (cenários B, C e D) | 1.733.495 | 0,611 | 0,444 | 0,446 |
+| Dataset não conhecido (cenários B, C e D) | 1.733.495 | 0,611 | 0,444 | 0,446 |
 
 O CIC tem 76,6 % dos registros dessa conta.
 
@@ -274,7 +275,7 @@ O CIC tem 76,6 % dos registros dessa conta.
 - **Com o dataset conhecido, a árvore fica acima da melhor resposta fixa em 8 das 9
   comparações.** A exceção é a acurácia no CIC: 0,872 contra 0,939 de quem responde sempre
   benigno, embora a árvore detecte 887 de cada 1.000 ataques.
-- **Com o dataset não visto, a árvore fica abaixo do acaso.** A frase se apoia em duas medidas
+- **Com o dataset não conhecido, a árvore fica abaixo do acaso.** A frase se apoia em duas medidas
   que têm o mesmo valor para qualquer resposta sem modelo. A acurácia balanceada é 0,500 para
   qualquer chute, e a árvore ficou em 0,460, 0,352 e 0,405. O MCC é 0 para qualquer chute, e
   ficou negativo nos três: −0,085, −0,291 e −0,106. De cada 1.000 ataques, a árvore
@@ -307,12 +308,12 @@ O CIC tem 76,6 % dos registros dessa conta.
   3 no cenário A (2 no UNSW e 1 no CIC), 1 no cenário C, 2 no cenário D e nenhum no cenário
   B. O número e a distribuição são compatíveis com as 3 combinações de atributos que o Passo 4
   achou com rótulos diferentes entre datasets. Eu não conferi registro a registro.
-- **Por tipo de ataque, com o dataset não visto quase nada é detectado.** Dos 25 tipos do
+- **Por tipo de ataque, com o dataset não conhecido quase nada é detectado.** Dos 25 tipos do
   gráfico, 12 têm recall abaixo de 0,100 e só 2 passam de 0,500 (`ddos attack-loic-udp`,
   0,912, e `ddos attacks-loic-http`, 0,654). Os tipos dominantes caem assim: `exploits` de
   0,973 para 0,022; `xss` de 0,943 para 0,229; `dos attacks-hulk` de 1,000 para 0,001. Um caso
   vai no sentido contrário: a `infilteration` tem recall de 0,178 com o CIC conhecido e de
-  0,298 com o CIC não visto.
+  0,298 com o CIC não conhecido.
 - **Mesmo com o dataset conhecido, 4 dos 25 tipos do gráfico ficam abaixo de 0,800:**
   `infilteration` (0,178), `scanning` (0,422), `ransomware` (0,500) e `analysis` (0,781).
   Contando os 32 tipos, são 8: entram o `backdoor` do ToN (0,476, com 21 registros), o
@@ -323,13 +324,13 @@ O CIC tem 76,6 % dos registros dessa conta.
 - **Os dois tipos que não têm nenhum registro no treino balanceado** (`ftp-bruteforce` e
   `dos attacks-slowhttptest`) não foram detectados na validação do CIC: 0 de 3 e 0 de 2. São
   só 5 registros.
-- **O erro vem dos dois lados** (é a pergunta do gráfico c). Com o dataset não visto, os
+- **O erro vem dos dois lados** (é a pergunta do gráfico c). Com o dataset não conhecido, os
   ataques passam (recall de ataque de 0,066, 0,184 e 0,065) e os alarmes falsos sobem (taxa
   de alarme falso de 14,6 %, 48,0 % e 25,4 %).
 - **As três métricas contam histórias diferentes.**
   - **Acurácia.** A melhor resposta fixa muda com a proporção de benignos do dataset: 0,843
     no UNSW, 0,754 no ToN e 0,939 no CIC. Por isso um mesmo valor quer dizer coisas
-    diferentes em cada dataset. Exemplo: com o CIC não visto, a acurácia é 0,704, e a árvore
+    diferentes em cada dataset. Exemplo: com o CIC não conhecido, a acurácia é 0,704, e a árvore
     detecta 65 de cada 1.000 ataques.
   - **Acurácia balanceada.** Qualquer resposta sem modelo dá 0,500 em qualquer dataset, o que
     permite comparar um dataset com outro. O que ela não vê são os alarmes falsos em um
@@ -338,7 +339,7 @@ O CIC tem 76,6 % dos registros dessa conta.
     sem modelo mudam com o dataset e com o tipo de chute.
   - Com o dataset conhecido, a acurácia e a acurácia balanceada quase coincidem (0,967 e 0,963
     no UNSW; 0,942 e 0,942 no ToN; 0,872 e 0,879 no CIC). A diferença aparece com o dataset
-    não visto.
+    não conhecido.
 - **Nos quatro cenários, as medianas do tempo seguem o número de folhas:** 0,272 (10.471
   folhas), 0,259 (8.513), 0,242 (7.370) e 0,186 (4.655) microssegundo por registro, com os
   mesmos 37 atributos. Mas a medida é ruidosa. As faixas dos cenários A (0,243 a 0,484), B
@@ -352,14 +353,14 @@ O CIC tem 76,6 % dos registros dessa conta.
 **Correções de 07/12/2026.**
 
 - Na primeira versão desta nota, eu comparei o F1-macro só com quem responde sempre benigno
-  e escrevi que, com o ToN não visto, ele ficava acima do piso (0,267 contra 0,197). Contra a
+  e escrevi que, com o ToN não conhecido, ele ficava acima do piso (0,267 contra 0,197). Contra a
   melhor resposta fixa, que no ToN é responder sempre ataque (0,430), ele fica abaixo.
 - Na segunda versão, eu chamei a melhor resposta fixa de "piso" de cada métrica e escrevi que
   a árvore ficava abaixo "nas 9 comparações". A revisão independente mostrou que ela não é
   piso para o F1-macro e que uma das 9 é empate. O texto acima já está corrigido.
 
 **Previsto contra obtido:** as referências sem modelo e os tamanhos dos treinos bateram
-exatamente. A expectativa de queda com o dataset não visto se confirmou, com tamanho maior do
+exatamente. A expectativa de queda com o dataset não conhecido se confirmou, com tamanho maior do
 que eu supunha. A expectativa de a árvore acertar quase tudo nos próprios registros de treino
 se confirmou. A expectativa de a árvore ficar "bem acima da referência sem modelo" com o
 dataset conhecido não se confirmou em um caso: a acurácia no CIC.
@@ -374,17 +375,17 @@ Os cinco gráficos seguem um padrão só, que é o do primeiro:
 
 - **A cor da barra diz a métrica**, sempre a mesma cor para a mesma métrica. A exceção é o gráfico
   do tempo de inferência, em que cada cenário tem uma cor, e a legenda diz qual.
-- **O fundo colorido diz que o dataset é não visto.** Sem fundo, o dataset é conhecido.
+- **O fundo colorido diz que o dataset é não conhecido.** Sem fundo, o dataset é conhecido.
 - **Painéis e rótulos iguais:** "Desempenho: dataset conhecido" à esquerda e "Generalização:
-  dataset não visto" à direita, com o cenário e o treino escritos sob cada grupo.
+  dataset não conhecido" à direita, com o cenário e o treino escritos sob cada grupo.
 - **Legenda embaixo, centralizada.** O rodapé, quando há, vem sob ela.
 - **Eixos com duas casas; valores com três.**
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
 | `p05_a_linha_de_base.png` | A linha de base como na tabela dos cenários: à esquerda, o cenário A na validação de cada dataset (desempenho); à direita, os cenários B, C e D, cada um na validação do dataset que não entrou no treino (generalização). O custo fica no gráfico e | Quais são os resultados da linha de base em desempenho e em generalização? |
-| `p05_b_conhecido_e_nao_visto.png` | As três métricas candidatas a erro (acurácia, acurácia balanceada e F1-macro) em três painéis: dataset conhecido, controle com dois datasets no treino e dataset não visto. Cada barra traz a linha da melhor resposta fixa | Quanto se perde em um domínio não visto? E o que cada métrica mostra? |
-| `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não visto | O erro vem de deixar passar ataque ou de alarme falso? |
+| `p05_b_conhecido_e_nao_conhecido.png` | As três métricas candidatas a erro (acurácia, acurácia balanceada e F1-macro) em três painéis: dataset conhecido, controle com dois datasets no treino e dataset não conhecido. Cada barra traz a linha da melhor resposta fixa | Quanto se perde em um domínio não conhecido? E o que cada métrica mostra? |
+| `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não conhecido | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |
 | `p05_e_custo.png` | O tempo de inferência de cada cenário: mediana, mínimo e máximo. O tamanho da árvore saiu do gráfico por enquanto e continua na tabela de custo | Qual é o custo de partida? |
 
@@ -409,7 +410,7 @@ Os testes automáticos conferem as fórmulas das métricas contra as do scikit-l
 - **Uma seed só.** Com uma única execução, eu não sei quanto os números variam por acaso.
   Diferenças pequenas entre a linha de base e o NSGA-II não poderão ser lidas como ganho.
 - **Treinos de tamanhos diferentes.** O cenário A tem 155.928 registros e os de generalização,
-  103.952. Para separar o efeito do domínio não visto do efeito do treino menor, o gráfico b
+  103.952. Para separar o efeito do domínio não conhecido do efeito do treino menor, o gráfico b
   mostra também o dataset conhecido com o treino de dois datasets.
 - **Tipos raros.** Dois tipos do CIC não estão no treino balanceado, e outros três têm 3 ou 4
   registros.
@@ -425,18 +426,18 @@ Os testes automáticos conferem as fórmulas das métricas contra as do scikit-l
 - **A validação vai ser usada duas vezes.** O NSGA-II vai escolher atributos olhando a mesma
   validação em que a linha de base foi medida. A comparação entre os dois, na validação,
   favorece o NSGA-II. A comparação justa é a do teste, no fim.
-- **Para a busca, o dataset "não visto" deixa de ser não visto.** Se o NSGA-II usar a
+- **Para a busca, o dataset "não conhecido" deixa de ser não conhecido.** Se o NSGA-II usar a
   validação do dataset deixado de fora como objetivo, a seleção de atributos passa a
   conhecê-lo. Com três datasets, não sobra um quarto domínio que ninguém viu.
 - **A melhor resposta fixa conhece a proporção do dataset medido.** Um modelo de verdade não
-  conhece essa proporção em um dataset não visto.
+  conhece essa proporção em um dataset não conhecido.
 
 ## Perguntas em aberto
 
 Nada desta seção foi feito. Cada item precisa dos dados, e a decisão é dos orientadores e
 minha.
 
-1. **Por que a árvore fica abaixo do acaso em um dataset não visto?** Diagnósticos baratos:
+1. **Por que a árvore fica abaixo do acaso em um dataset não conhecido?** Diagnósticos baratos:
    treinar em um dataset e medir em cada um dos outros (matriz de 3 por 3); treinar um
    classificador para dizer de qual dataset veio o registro; olhar os atributos do topo da
    árvore; conferir se os 37 atributos têm o mesmo significado e a mesma unidade nos três
@@ -445,13 +446,13 @@ minha.
    menores.
 3. **O custo distingue seleções de atributos?** Antes do NSGA-II, vale medir com mais
    repetições e mais aquecimento, intercalando os modelos.
-4. **Como o NSGA-II vai usar a validação** sem gastar o dataset não visto?
+4. **Como o NSGA-II vai usar a validação** sem gastar o dataset não conhecido?
 5. **Que diferença contará como ganho**, com uma seed só?
 
 ## O que este passo decide para o próximo
 
 - A referência para o NSGA-II. Com o dataset conhecido: acurácia de 0,927, acurácia
-  balanceada de 0,928 e F1-macro de 0,853. Com o dataset não visto: 0,567, 0,406 e
+  balanceada de 0,928 e F1-macro de 0,853. Com o dataset não conhecido: 0,567, 0,406 e
   0,383. Custo de 0,272 microssegundo por registro.
 - A pergunta para os orientadores: qual das três métricas é o erro do NSGA-II? Os números
   mostram o que cada uma vê e o que esconde. Enquanto eles não decidirem, as três seguem lado

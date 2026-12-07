@@ -17,9 +17,9 @@ Não dá para medir generalização com o cenário A: ele já viu registros dos 
 
 Dois termos, usados em todo o passo:
     dataset conhecido   o treino do cenário tem registros de treino desse dataset
-    dataset não visto   o treino do cenário não tem nenhum registro desse dataset
+    dataset não conhecido   o treino do cenário não tem nenhum registro desse dataset
 Nos dois casos a medida é feita na VALIDAÇÃO do dataset, em registros que o modelo nunca viu.
-"Conhecido" e "não visto" falam do dataset, e não dos registros medidos.
+"Conhecido" e "não conhecido" falam do dataset, e não dos registros medidos.
 
 Os três objetivos da linha de base:
     desempenho     média, entre os datasets, do erro do cenário A na validação de cada um
@@ -79,9 +79,9 @@ CUSTO_PADRAO = {'registros': 65536, 'lote': 4096, 'aquecimentos': 2, 'repeticoes
 
 # Padrão de todos os gráficos do passo, que é o do gráfico da linha de base (p05_a):
 #   - a cor de uma barra diz qual é a métrica, sempre a mesma cor para a mesma métrica;
-#   - o fundo colorido diz que o dataset é não visto; sem fundo, o dataset é conhecido;
+#   - o fundo colorido diz que o dataset é não conhecido; sem fundo, o dataset é conhecido;
 #   - a legenda fica embaixo, centralizada, em uma linha; o rodapé, quando há, vem sob ela.
-COR_FORA = '#D55E00'          # fundo do dataset não visto (com transparência)
+COR_FORA = '#D55E00'          # fundo do dataset não conhecido (com transparência)
 TRANSPARENCIA_DO_FUNDO = .10
 # No gráfico do tempo de inferência, cada cenário tem uma cor, tirada da paleta do primeiro
 # gráfico, na ordem em que as cores aparecem nele. Ali a cor diz o cenário, e a legenda avisa.
@@ -202,7 +202,7 @@ def referencias(validacoes):
 
 
 def tabela_por_tipo(validacoes, previsoes, treino, minimo):
-    """Recall de cada tipo de ataque, com o dataset conhecido (cenário A) e não visto."""
+    """Recall de cada tipo de ataque, com o dataset conhecido (cenário A) e não conhecido."""
     _, y, tipo, origem = treino
     cenario_de_fora = {c['fica_de_fora']: c['id'] for c in montar_cenarios(list(validacoes))[1:]}
     linhas = []
@@ -237,7 +237,7 @@ def resumir_objetivos(linhas, por_cenario, datasets):
         'desempenho': [validacao('A', d) for d in datasets],
         'generalizacao': [validacao(de_fora[d], d) for d in datasets],
         # O dataset está no treino, mas o treino tem um dataset a menos. Serve para separar
-        # o efeito do domínio não visto do efeito de treinar com menos registros.
+        # o efeito do domínio não conhecido do efeito de treinar com menos registros.
         'no_treino_com_um_dataset_a_menos': [
             validacao(c['cenario'], d) for d in datasets for c in por_cenario
             if c['fica_de_fora'] and c['fica_de_fora'] != d],
@@ -412,7 +412,7 @@ def _legenda_e_rodape(fig, entradas, ncol, rodape='', topo=1.0):
     fig.tight_layout(rect=[0, (pe + .29) / altura, 1, topo])
 
 
-def _paineis_conhecido_e_nao_visto(por_cenario, datasets):
+def _paineis_conhecido_e_nao_conhecido(por_cenario, datasets):
     """Os dois painéis do padrão: título, cenário de cada dataset, rótulos e se tem fundo."""
     do_cenario = {c['cenario']: c for c in por_cenario}
     de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
@@ -425,17 +425,18 @@ def _paineis_conhecido_e_nao_visto(por_cenario, datasets):
     do_a = {d: 'A' for d in datasets}
     return (('Desempenho: dataset conhecido\nCenário A, treinado com ' + enumerar(datasets),
              do_a, rotulos(do_a), False),
-            ('Generalização: dataset não visto\nCenários ' + enumerar(sorted(de_fora.values()))
+            ('Generalização: dataset não conhecido\nCenários '
+             + enumerar(sorted(de_fora.values()))
              + ', cada um medido no dataset que não entrou no treino',
              de_fora, rotulos(de_fora), True))
 
 
 def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos, frase,
                          pasta):
-    """A linha de base como na tabela dos cenários: A nos três; B, C e D no não visto."""
+    """A linha de base como na tabela dos cenários: A nos três; B, C e D no não conhecido."""
     nomes = list(CORES_DAS_METRICAS)
     fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
-    paineis = _paineis_conhecido_e_nao_visto(por_cenario, datasets)
+    paineis = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
     for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
         _barras_de_metricas(ax, lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m], datasets,
                             nomes, rotulos, fundo)
@@ -452,10 +453,10 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atribu
     return salvar(fig, pasta, 'p05_a_linha_de_base')
 
 
-def figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, pasta):
+def figura_conhecido_e_nao_conhecido(linhas, por_cenario, sem_modelo, datasets, pasta):
     """As três métricas candidatas a erro, com a melhor resposta fixa de cada uma."""
     de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
-    conhecido, nao_visto = _paineis_conhecido_e_nao_visto(por_cenario, datasets)
+    conhecido, nao_conhecido = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
 
     def com_dois(apelido, metrica):
         return float(np.mean([_linha(linhas, c, apelido)[metrica]
@@ -468,7 +469,8 @@ def figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, past
                  f"{enumerar(sorted(c for f, c in de_fora.items() if f != d))} (média)"
                  for d in datasets], False)
     fig, eixos = plt.subplots(1, 3, figsize=(2.6 * len(datasets) * 3 + 1.4, 4.9), sharey=True)
-    for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, (conhecido, controle, nao_visto)):
+    paineis = (conhecido, controle, nao_conhecido)
+    for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
         valor = com_dois if cenario_de is None else (
             lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m])
         _barras_de_metricas(ax, valor, datasets, METRICAS_DO_ERRO, rotulos, fundo,
@@ -482,13 +484,13 @@ def figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, past
         fig, eixos[0].get_legend_handles_labels(), 4,
         'Linha pontilhada: a melhor resposta fixa, que é o maior valor entre responder sempre '
         'benigno e responder sempre ataque. Ela é escolhida conhecendo a proporção do dataset.')
-    return salvar(fig, pasta, 'p05_b_conhecido_e_nao_visto')
+    return salvar(fig, pasta, 'p05_b_conhecido_e_nao_conhecido')
 
 
 def figura_recalls(linhas, por_cenario, datasets, pasta):
-    """Recall de ataque e de benigno, com o dataset conhecido e com o dataset não visto."""
+    """Recall de ataque e de benigno, com o dataset conhecido e com o dataset não conhecido."""
     fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
-    paineis = _paineis_conhecido_e_nao_visto(por_cenario, datasets)
+    paineis = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
     for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
         _barras_de_metricas(ax, lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m], datasets,
                             ('recall_ataque', 'recall_benigno'), rotulos, fundo)
@@ -503,7 +505,7 @@ def figura_recalls(linhas, por_cenario, datasets, pasta):
 
 
 def figura_por_tipo(tipos, datasets, minimo, pasta):
-    """Recall de cada tipo de ataque, com o dataset conhecido e com o dataset não visto."""
+    """Recall de cada tipo de ataque, com o dataset conhecido e com o dataset não conhecido."""
     por_dataset = {d: [t for t in tipos if t['dataset'] == d and t['entra_no_grafico']][::-1]
                    for d in datasets}
     maior = max((len(linhas) for linhas in por_dataset.values()), default=1) or 1
@@ -514,7 +516,7 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
         dentro = [t['recall_com_o_dataset_no_treino'] for t in linhas]
         fora = [t['recall_com_o_dataset_fora_do_treino'] for t in linhas]
         cor = CORES_DAS_METRICAS['recall_ataque']
-        # Faixa de fundo na linha do dataset não visto, como nos outros gráficos do passo.
+        # Faixa de fundo na linha do dataset não conhecido, como nos outros gráficos do passo.
         ax.barh(posicoes - .2, [1] * len(linhas), .4, color=COR_FORA,
                 alpha=TRANSPARENCIA_DO_FUNDO, lw=0)
         ax.barh(posicoes + .2, dentro, .36, color=cor)
@@ -533,16 +535,17 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
         ax.set_title(f'Validação do {apelido}: {len(linhas)} tipos de ataque', loc='left',
                      fontsize=9.5)
     fig.suptitle('Recall de cada tipo de ataque na validação, com o dataset conhecido e com o '
-                 'dataset não visto', x=.01, ha='left')
+                 'dataset não conhecido', x=.01, ha='left')
     entradas = ([Patch(color=CORES_DAS_METRICAS['recall_ataque']),
                  Patch(color=COR_FORA, alpha=TRANSPARENCIA_DO_FUNDO * 2.5)],
                 [NOMES_DAS_METRICAS['recall_ataque'],
-                 'Barra com fundo colorido: dataset não visto. Barra sem fundo: dataset '
+                 'Barra com fundo colorido: dataset não conhecido. Barra sem fundo: dataset '
                  'conhecido'])
     _legenda_e_rodape(
         fig, entradas, 2,
         f'Só os tipos com {minimo} registros ou mais na validação. Números: recall com o '
-        'dataset conhecido e com o dataset não visto;\nentre parênteses, os registros do tipo '
+        'dataset conhecido e com o dataset não conhecido;\nentre parênteses, os registros do '
+        'tipo '
         'na validação e no treino balanceado.')
     return salvar(fig, pasta, 'p05_d_recall_por_tipo_de_ataque')
 
@@ -649,12 +652,12 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
                   + tres(objetivos['desempenho']),
                   ['Dataset conhecido, treino com dois datasets (média de 6 medidas)']
                   + tres(objetivos['no_treino_com_um_dataset_a_menos']),
-                  ['Dataset não visto'] + tres(objetivos['generalizacao']),
+                  ['Dataset não conhecido'] + tres(objetivos['generalizacao']),
                   ['Melhor resposta fixa, sem modelo (média das três, uma por dataset)']
                   + tres(sem_modelo['media_dos_datasets']),
                   ['Erro de desempenho (1 − a métrica, com o dataset conhecido)']
                   + [_n(objetivos['desempenho'][ERRO_DE[m]]) for m in METRICAS_DO_ERRO],
-                  ['Erro de generalização (1 − a métrica, com o dataset não visto)']
+                  ['Erro de generalização (1 − a métrica, com o dataset não conhecido)']
                   + [_n(objetivos['generalizacao'][ERRO_DE[m]]) for m in METRICAS_DO_ERRO]])]
     custo_a = objetivos['custo']
     blocos.append(f"**Custo:** {_n(custo_a['inferencia_mediana_us'])} microssegundo por registro "
@@ -664,7 +667,7 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
 
     blocos.append('**Dataset por dataset, com a melhor resposta fixa de cada métrica:**')
     blocos.append(_tabela(
-        ['Dataset', 'Métrica', 'Dataset conhecido (cenário A)', 'Dataset não visto',
+        ['Dataset', 'Métrica', 'Dataset conhecido (cenário A)', 'Dataset não conhecido',
          'Melhor resposta fixa'],
         [[d, NOMES_DAS_METRICAS[m], _n(_linha(linhas, 'A', d)[m]),
           _n(_linha(linhas, de_fora[d], d)[m]),
@@ -679,7 +682,7 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
     blocos.append(_tabela(['Dataset'] + titulos, [
         [d] + [_n(_linha(linhas, 'A', d)[c]) for c in colunas] for d in datasets]
         + [['Média'] + [_n(objetivos['desempenho'][c]) for c in colunas]]))
-    blocos.append('**Dataset não visto, medido na validação:**')
+    blocos.append('**Dataset não conhecido, medido na validação:**')
     blocos.append(_tabela(['Dataset medido', 'Cenário'] + titulos, [
         [d, de_fora[d]] + [_n(_linha(linhas, de_fora[d], d)[c]) for c in colunas]
         for d in datasets]
@@ -696,7 +699,7 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
          + [pct(l['fp'], l['fp'] + l['vn']),
             str(round(1000 * l['fp'] / (l['fp'] + l['vp']))) if l['fp'] + l['vp'] else '—']
          for d in datasets
-         for situacao, cenario in (('conhecido', 'A'), ('não visto', de_fora[d]))
+         for situacao, cenario in (('conhecido', 'A'), ('não conhecido', de_fora[d]))
          for l in [_linha(linhas, cenario, d)]]))
 
     blocos.append('**Referências sem modelo, em cada dataset.** As duas respostas fixas são '
@@ -731,7 +734,8 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
     maior = max(datasets, key=lambda d: _linha(linhas, 'A', d)['registros'])
     blocos.append(_tabela(['', 'Registros'] + nomes, [
         ['Dataset conhecido (cenário A)', milhar(total)] + tres(junta({d: 'A' for d in datasets})),
-        ['Dataset não visto (cenários ' + enumerar(sorted(de_fora.values())) + ')', milhar(total)]
+        ['Dataset não conhecido (cenários ' + enumerar(sorted(de_fora.values())) + ')',
+         milhar(total)]
         + tres(junta(de_fora))]))
     blocos.append(f"O {maior} tem {pct(_linha(linhas, 'A', maior)['registros'], total)} dos "
                   'registros dessa conta.')
@@ -782,7 +786,7 @@ def gravar_figuras(pasta, linhas, por_cenario, sem_modelo, tipos, datasets, mini
                    titulo_do_modelo, atributos, frase_do_modelo):
     figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos,
                          frase_do_modelo, pasta)
-    figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, pasta)
+    figura_conhecido_e_nao_conhecido(linhas, por_cenario, sem_modelo, datasets, pasta)
     figura_recalls(linhas, por_cenario, datasets, pasta)
     figura_por_tipo(tipos, datasets, minimo, pasta)
     figura_custo(por_cenario, pasta)
@@ -793,7 +797,7 @@ def mostrar(objetivos, sem_modelo, linhas, datasets):
     for metrica in METRICAS_DO_ERRO:
         print(f"  {NOMES_DAS_METRICAS[metrica]}: {br(objetivos['desempenho'][metrica])} com o "
               f"dataset conhecido e {br(objetivos['generalizacao'][metrica])} com o dataset "
-              f"não visto; "
+              f"não conhecido; "
               f"melhor resposta fixa, {br(sem_modelo['media_dos_datasets'][metrica])}")
     print(f"  Custo: {br(objetivos['custo']['inferencia_mediana_us'])} microssegundos por "
           'registro')

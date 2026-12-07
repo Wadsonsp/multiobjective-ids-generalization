@@ -124,7 +124,7 @@ def test_frases_sobre_o_dataset_conhecido(frases, medidas):
             in frases)
 
 
-def test_frases_sobre_o_dataset_nao_visto(frases, medidas):
+def test_frases_sobre_o_dataset_nao_conhecido(frases, medidas):
     fora = {d: linha(medidas, NAO_VISTO[d], d) for d in DATASETS}
     balanceadas = [fora[d]['acuracia_balanceada'] for d in DATASETS]
     assert 'a árvore ficou em ' + tres(balanceadas) in frases
@@ -182,21 +182,23 @@ def test_frases_sobre_o_treino_e_o_tamanho(frases, medidas, resumo):
 
 
 def test_frases_sobre_os_tipos_de_ataque(frases, tipos, medidas):
-    conhecido, nao_visto = 'recall_com_o_dataset_no_treino', 'recall_com_o_dataset_fora_do_treino'
+    conhecido = 'recall_com_o_dataset_no_treino'
+    nao_conhecido = 'recall_com_o_dataset_fora_do_treino'
     no_grafico = tipos[tipos['entra_no_grafico']]
     assert f'Dos {len(no_grafico)} tipos do gráfico' in frases
-    assert (f"{int((no_grafico[nao_visto] < .1).sum())} têm recall abaixo de 0,100 e só "
-            f"{int((no_grafico[nao_visto] > .5).sum())} passam de 0,500") in frases
+    assert (f"{int((no_grafico[nao_conhecido] < .1).sum())} têm recall abaixo de 0,100 e só "
+            f"{int((no_grafico[nao_conhecido] > .5).sum())} passam de 0,500") in frases
 
     def do_tipo(dataset, nome):
         return tipos[(tipos['dataset'] == dataset) & (tipos['tipo'] == nome)].iloc[0]
 
     for dataset, nome in (('UNSW', 'exploits'), ('ToN', 'xss'), ('CIC', 'dos attacks-hulk')):
         t = do_tipo(dataset, nome)
-        assert f'`{nome}` de {br(t[conhecido])} para {br(t[nao_visto])}' in frases
+        assert f'`{nome}` de {br(t[conhecido])} para {br(t[nao_conhecido])}' in frases
     inf = do_tipo('CIC', 'infilteration')
-    assert (f'recall de {br(inf[conhecido])} com o CIC conhecido e de {br(inf[nao_visto])} com o '
-            'CIC não visto') in frases
+    assert (f'recall de {br(inf[conhecido])} com o CIC conhecido e de '
+            f'{br(inf[nao_conhecido])} com o '
+            'CIC não conhecido') in frases
     fracos = no_grafico[no_grafico[conhecido] < .8]
     assert f'{len(fracos)} dos {len(no_grafico)} tipos do gráfico ficam abaixo de 0,800' in frases
     for _, t in fracos.iterrows():

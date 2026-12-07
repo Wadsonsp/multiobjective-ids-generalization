@@ -7,6 +7,9 @@ procura falhas. Só leu e refez contas; não alterou o repositório.
 **Versão revisada:** commit `70392fa`.
 **O que ele não tinha:** os datasets. Por isso não treinou nada de novo.
 
+Nota de vocabulário: este registro usa "dataset não visto", que era o termo no dia da revisão.
+Depois dela, o termo passou a "dataset não conhecido" na nota, no script e nos gráficos.
+
 ## Veredito do revisor
 
 "A aritmética fecha toda, mas a nota não deve ir aos orientadores como está. Há uma
