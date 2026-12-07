@@ -397,7 +397,7 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atribu
         _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
         ax.set_ylim(0, 1.28)
     fig.suptitle(f'Linha de base: {titulo_do_modelo.lower()} com todos os {atributos} '
-                 'atributos, sem seleção', x=.01, y=.985, ha='left')
+                 'atributos', x=.01, y=.985, ha='left')
     # Segunda linha do título: a configuração do modelo, em uma frase.
     fig.text(.01, .935, frase, fontsize=8.5, ha='left', va='top')
     fig.legend(*eixos[0].get_legend_handles_labels(), ncol=6, loc='lower center',
