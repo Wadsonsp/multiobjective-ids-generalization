@@ -372,7 +372,8 @@ Em `figuras/arvore/`:
 
 Os cinco gráficos seguem um padrão só, que é o do primeiro:
 
-- **A cor da barra diz a métrica**, sempre a mesma cor para a mesma métrica.
+- **A cor da barra diz a métrica**, sempre a mesma cor para a mesma métrica. A exceção é o gráfico
+  do tempo de inferência, em que cada cenário tem uma cor, e a legenda diz qual.
 - **O fundo colorido diz que o dataset é não visto.** Sem fundo, o dataset é conhecido.
 - **Painéis e rótulos iguais:** "Desempenho: dataset conhecido" à esquerda e "Generalização:
   dataset não visto" à direita, com o cenário e o treino escritos sob cada grupo.

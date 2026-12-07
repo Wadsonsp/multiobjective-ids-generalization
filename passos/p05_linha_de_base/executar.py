@@ -83,7 +83,9 @@ CUSTO_PADRAO = {'registros': 65536, 'lote': 4096, 'aquecimentos': 2, 'repeticoes
 #   - a legenda fica embaixo, centralizada, em uma linha; o rodapé, quando há, vem sob ela.
 COR_FORA = '#D55E00'          # fundo do dataset não visto (com transparência)
 TRANSPARENCIA_DO_FUNDO = .10
-COR_DO_TEMPO = '#F0E442'      # amarelo da mesma paleta: o tempo não é uma das seis métricas
+# No gráfico do tempo de inferência, cada cenário tem uma cor, tirada da paleta do primeiro
+# gráfico, na ordem em que as cores aparecem nele. Ali a cor diz o cenário, e a legenda avisa.
+CORES_DOS_CENARIOS = ('#E69F00', '#0072B2', '#009E73', '#56B4E9', '#4C4C4C', '#CC79A7')
 CORES_DAS_METRICAS = {'recall_ataque': ATAQUE, 'recall_benigno': BENIGNO, 'precisao': '#009E73',
                       'acuracia': '#56B4E9', 'acuracia_balanceada': '#4C4C4C',
                       'f1_macro': '#CC79A7'}
@@ -556,7 +558,7 @@ def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
                               figsize=(10.4 if tem_tamanho else 7.4, 4.4))
     nomes = [f"Cenário {c['cenario']}\ntreina com {enumerar(c['treina_com'].split(' + '))}"
              for c in por_cenario]
-    cores = [COR_DO_TEMPO] * len(por_cenario)
+    cores = [CORES_DOS_CENARIOS[i % len(CORES_DOS_CENARIOS)] for i in range(len(por_cenario))]
     ax = eixos[0][0]
     medianas = [c['inferencia_mediana_us'] for c in por_cenario]
     ax.bar(range(len(por_cenario)), medianas, .6, color=cores)
@@ -600,14 +602,14 @@ def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
         grade(ax)
     cenario_a = por_cenario[0]
     fig.suptitle('Tempo de inferência da linha de base em cada cenário', x=.01, ha='left')
-    entradas = ([Patch(color=COR_DO_TEMPO),
-                 Line2D([0], [0], color='black', lw=.9, marker='_', markersize=7)],
-                ['Tempo de inferência (mediana das repetições, em negrito)',
-                 'Do mínimo ao máximo (em cinza)'])
+    entradas = ([Patch(color=cor) for cor in cores]
+                + [Line2D([0], [0], color='black', lw=.9, marker='_', markersize=7)],
+                [f"Cenário {c['cenario']}" for c in por_cenario] + ['Do mínimo ao máximo'])
     _legenda_e_rodape(
-        fig, entradas, 2,
-        f"Medido em {milhar(cenario_a['registros_medidos'])} registros da validação, os "
-        'mesmos para todos os cenários. O tempo depende da máquina.')
+        fig, entradas, len(por_cenario) + 1,
+        'Barra e número em negrito: mediana das repetições. Números em cinza: do mínimo ao '
+        f"máximo.\nMedido em {milhar(cenario_a['registros_medidos'])} registros da validação, "
+        'os mesmos para todos os cenários. O tempo depende da máquina.')
     return salvar(fig, pasta, 'p05_e_custo')
 
 
