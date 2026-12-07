@@ -143,9 +143,14 @@ piso sem modelo. Nenhum número medido mudou: o resumo e as figuras foram refeit
 resultados gravados, com `python passos/p05_linha_de_base/executar.py --redesenhar`. A figura
 das duas métricas foi incorporada à figura b, e a do custo passou a se chamar `p05_e_custo`.
 
+**As tabelas abaixo são escritas pelo script, e não digitadas.** Ficam também em
+`resultados/arvore/p05_tabelas.md`. Um teste (`tests/test_nota_p05.py`) confere que todo número
+citado no restante desta nota existe nos arquivos de resultado.
+
+<!-- tabelas-arvore:inicio -->
 **A linha de base nas três métricas** (média dos três datasets, na validação):
 
-| | Acurácia | Acurácia balanceada | F1-macro |
+|  | Acurácia | Acurácia balanceada | F1-macro |
 |---|---|---|---|
 | Dataset conhecido, treino com os três datasets (cenário A) | 0,927 | 0,928 | 0,853 |
 | Dataset conhecido, treino com dois datasets | 0,928 | 0,929 | 0,854 |
@@ -154,7 +159,7 @@ das duas métricas foi incorporada à figura b, e a do custo passou a se chamar 
 | Erro de desempenho (1 − a métrica, com o dataset conhecido) | 0,073 | 0,072 | 0,147 |
 | Erro de generalização (1 − a métrica, com o dataset não visto) | 0,433 | 0,594 | 0,617 |
 
-**Custo:** 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 7 repetições).
+**Custo:** 0,272 microssegundo por registro (mínimo 0,243 e máximo 0,484, em 65.536 registros).
 
 **Dataset por dataset, com o piso de cada métrica:**
 
@@ -186,7 +191,37 @@ das duas métricas foi incorporada à figura b, e a do custo passou a se chamar 
 | UNSW | B | 0,066 | 0,854 | 0,078 | 0,731 | 0,460 | 0,457 | −0,085 |
 | ToN | C | 0,184 | 0,520 | 0,541 | 0,267 | 0,352 | 0,267 | −0,291 |
 | CIC | D | 0,065 | 0,746 | 0,016 | 0,704 | 0,405 | 0,426 | −0,106 |
-| Média | | 0,105 | 0,707 | 0,212 | 0,567 | 0,406 | 0,383 | −0,161 |
+| Média |  | 0,105 | 0,707 | 0,212 | 0,567 | 0,406 | 0,383 | −0,161 |
+
+**Matriz de confusão na validação** (ataque é a classe positiva):
+
+| Dataset | Situação | Cenário | Ataques detectados | Ataques que passaram | Benignos acertados | Alarmes falsos | Alarmes falsos em cada 1.000 alarmes |
+|---|---|---|---|---|---|---|---|
+| UNSW | conhecido | A | 5.334 | 235 | 29.037 | 931 | 149 |
+| UNSW | não visto | B | 368 | 5.201 | 25.592 | 4.376 | 922 |
+| ToN | conhecido | A | 263.431 | 16.133 | 85.775 | 5.383 | 20 |
+| ToN | não visto | C | 51.431 | 228.133 | 47.444 | 43.714 | 459 |
+| CIC | conhecido | A | 72.247 | 9.212 | 1.085.383 | 160.394 | 689 |
+| CIC | não visto | D | 5.298 | 76.161 | 928.829 | 316.948 | 984 |
+
+**Medido nos próprios registros de treino** (para ver se o modelo decorou):
+
+| Cenário | Treina com | Registros no treino | Erros nos registros de treino | Ataques classificados como benigno | Benignos classificados como ataque |
+|---|---|---|---|---|---|
+| A | UNSW + ToN + CIC | 155.928 | 3 | 3 | 0 |
+| B | ToN + CIC | 103.952 | 0 | 0 | 0 |
+| C | UNSW + CIC | 103.952 | 1 | 1 | 0 |
+| D | UNSW + ToN | 103.952 | 2 | 2 | 0 |
+
+**Custo e tamanho do modelo em cada cenário:**
+
+| Cenário | Treina com | Microssegundo por registro (mediana) | Mínimo | Máximo | Profundidade | Folhas |
+|---|---|---|---|---|---|---|
+| A | UNSW + ToN + CIC | 0,272 | 0,243 | 0,484 | 55 | 10.471 |
+| B | ToN + CIC | 0,259 | 0,253 | 0,328 | 62 | 8.513 |
+| C | UNSW + CIC | 0,242 | 0,239 | 0,247 | 64 | 7.370 |
+| D | UNSW + ToN | 0,186 | 0,182 | 0,193 | 56 | 4.655 |
+<!-- tabelas-arvore:fim -->
 
 **O que os números mostram:**
 

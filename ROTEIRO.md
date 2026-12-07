@@ -20,3 +20,15 @@ as verificações.
 - Os passos 1 a 4, que preparam os dados, são mostrados aos orientadores antes dos passos 6 e 7.
 - Os números da coluna "Resultado" são copiados da nota do passo, que os lê dos arquivos de
   resultado.
+
+Três regras adotadas em 07/12/2026, a partir do Passo 5, para reduzir erros:
+
+- **Número de resultado não é digitado.** As tabelas da nota são escritas pelo script do passo.
+  Um teste confere que todo número do restante do texto existe nos arquivos de resultado ou
+  em uma lista declarada de valores derivados, cada um com a sua conta.
+- **Revisão independente antes de cada entrega.** Um segundo agente, que não viu o trabalho
+  ser feito, refaz as contas a partir dos arquivos e procura falhas como um orientador faria.
+  Os achados e o que foi feito com cada um ficam em `REVISAO.md`, na pasta do passo.
+- **Materiais de estudo só depois da validação.** Enquanto o passo não está validado, só a
+  nota, os resultados e os gráficos mudam. O Estúdio, os flashcards e os guias são
+  atualizados uma vez, depois da validação.

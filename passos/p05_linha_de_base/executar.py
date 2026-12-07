@@ -59,7 +59,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from ids import configuracao, custo, dados, metricas, modelos  # noqa: E402
+from ids import conferencia, configuracao, custo, dados, metricas, modelos  # noqa: E402
 from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
 from ids.graficos import ATAQUE, BENIGNO, CINZA, grade, plt, salvar  # noqa: E402
 from ids.texto import br, milhar  # noqa: E402
@@ -481,7 +481,8 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
                  'dataset não visto', x=.01, ha='left')
     fig.legend(*eixos[0][0].get_legend_handles_labels(), ncol=2, loc='lower right',
                bbox_to_anchor=(.99, 0), fontsize=8, frameon=False)
-    fig.text(.01, .0, f'Só os tipos com {minimo} registros ou mais na validação. Números: recall '
+    fig.text(.01, .0, f'Só os tipos com {minimo} registros ou mais na validação. Números: '
+             'recall '
              'com o dataset conhecido e com o dataset não visto;\nentre parênteses, os registros '
              'do tipo na validação e no treino balanceado.', fontsize=7.5, color=CINZA)
     fig.tight_layout(rect=[0, .07, 1, 1])
@@ -539,7 +540,123 @@ def figura_custo(por_cenario, pasta):
 
 
 # --------------------------------------------------------------------------------------
-# 5. Execução
+# 5. Tabelas da nota, escritas pelo script
+# --------------------------------------------------------------------------------------
+# Regra do projeto: número de resultado não é digitado na nota. O script escreve as tabelas
+# em resultados/<modelo>/p05_tabelas.md e as coloca na NOTA.md, entre dois marcadores.
+def _tabela(cabecalho, linhas_da_tabela):
+    partes = ['| ' + ' | '.join(cabecalho) + ' |', '|' + '---|' * len(cabecalho)]
+    partes += ['| ' + ' | '.join(linha) + ' |' for linha in linhas_da_tabela]
+    return '\n'.join(partes)
+
+
+def _n(valor):
+    """Número com três casas e sinal de menos tipográfico, como na nota."""
+    return br(valor).replace('-', '−')
+
+
+def tabelas_da_nota(resumo, linhas, datasets):
+    objetivos, sem_modelo, por_cenario = resumo['objetivos'], resumo['sem_modelo'], resumo[
+        'cenarios']
+    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
+    nomes = [NOMES_DAS_METRICAS[m] for m in METRICAS_DO_ERRO]
+    resposta = {'sempre_benigno': ' (sempre benigno)', 'sempre_ataque': ' (sempre ataque)'}
+
+    def tres(grupo):
+        return [_n(grupo[m]) for m in METRICAS_DO_ERRO]
+
+    blocos = ['**A linha de base nas três métricas** (média dos três datasets, na '
+              'validação):',
+              _tabela([''] + nomes, [
+                  ['Dataset conhecido, treino com os três datasets (cenário A)']
+                  + tres(objetivos['desempenho']),
+                  ['Dataset conhecido, treino com dois datasets']
+                  + tres(objetivos['no_treino_com_um_dataset_a_menos']),
+                  ['Dataset não visto'] + tres(objetivos['generalizacao']),
+                  ['Melhor resposta fixa, sem modelo'] + tres(sem_modelo['media_dos_datasets']),
+                  ['Erro de desempenho (1 − a métrica, com o dataset conhecido)']
+                  + [_n(objetivos['desempenho'][ERRO_DE[m]]) for m in METRICAS_DO_ERRO],
+                  ['Erro de generalização (1 − a métrica, com o dataset não visto)']
+                  + [_n(objetivos['generalizacao'][ERRO_DE[m]]) for m in METRICAS_DO_ERRO]])]
+    custo_a = objetivos['custo']
+    blocos.append(f"**Custo:** {_n(custo_a['inferencia_mediana_us'])} microssegundo por registro "
+                  f"(mínimo {_n(custo_a['inferencia_minimo_us'])} e máximo "
+                  f"{_n(custo_a['inferencia_maximo_us'])}, em "
+                  f"{milhar(custo_a['registros_medidos'])} registros).")
+
+    blocos.append('**Dataset por dataset, com o piso de cada métrica:**')
+    blocos.append(_tabela(
+        ['Dataset', 'Métrica', 'Dataset conhecido (cenário A)', 'Dataset não visto',
+         'Melhor resposta fixa'],
+        [[d, NOMES_DAS_METRICAS[m], _n(_linha(linhas, 'A', d)[m]),
+          _n(_linha(linhas, de_fora[d], d)[m]),
+          _n(sem_modelo['por_dataset'][d][m]['valor'])
+          + resposta.get(sem_modelo['por_dataset'][d][m]['resposta'], '')]
+         for d in datasets for m in METRICAS_DO_ERRO]))
+
+    colunas = ('recall_ataque', 'recall_benigno', 'precisao', 'acuracia', 'acuracia_balanceada',
+               'f1_macro', 'mcc')
+    titulos = [NOMES_DAS_METRICAS[c] for c in colunas]
+    blocos.append('**Dataset conhecido (cenário A), medido na validação:**')
+    blocos.append(_tabela(['Dataset'] + titulos, [
+        [d] + [_n(_linha(linhas, 'A', d)[c]) for c in colunas] for d in datasets]
+        + [['Média'] + [_n(objetivos['desempenho'][c]) for c in colunas]]))
+    blocos.append('**Dataset não visto, medido na validação:**')
+    blocos.append(_tabela(['Dataset medido', 'Cenário'] + titulos, [
+        [d, de_fora[d]] + [_n(_linha(linhas, de_fora[d], d)[c]) for c in colunas]
+        for d in datasets]
+        + [['Média', ''] + [_n(objetivos['generalizacao'][c]) for c in colunas]]))
+
+    blocos.append('**Matriz de confusão na validação** (ataque é a classe positiva):')
+    blocos.append(_tabela(
+        ['Dataset', 'Situação', 'Cenário', 'Ataques detectados', 'Ataques que passaram',
+         'Benignos acertados', 'Alarmes falsos', 'Alarmes falsos em cada 1.000 alarmes'],
+        [[d, situacao, cenario] + [milhar(l[c]) for c in ('vp', 'fn', 'vn', 'fp')]
+         + [str(round(1000 * l['fp'] / (l['fp'] + l['vp']))) if l['fp'] + l['vp'] else '—']
+         for d in datasets
+         for situacao, cenario in (('conhecido', 'A'), ('não visto', de_fora[d]))
+         for l in [_linha(linhas, cenario, d)]]))
+
+    blocos.append('**Medido nos próprios registros de treino** (para ver se o modelo decorou):')
+    do_treino = {c['cenario']: [l for l in linhas if l['parte'] == 'treino'
+                                and l['cenario'] == c['cenario']] for c in por_cenario}
+    blocos.append(_tabela(
+        ['Cenário', 'Treina com', 'Registros no treino', 'Erros nos registros de treino',
+         'Ataques classificados como benigno', 'Benignos classificados como ataque'],
+        [[c['cenario'], c['treina_com'], milhar(c['registros_no_treino']),
+          str(sum(l['fn'] + l['fp'] for l in do_treino[c['cenario']])),
+          str(sum(l['fn'] for l in do_treino[c['cenario']])),
+          str(sum(l['fp'] for l in do_treino[c['cenario']]))] for c in por_cenario]))
+
+    blocos.append('**Custo e tamanho do modelo em cada cenário:**')
+    tem_tamanho = all('profundidade' in c for c in por_cenario)
+    blocos.append(_tabela(
+        ['Cenário', 'Treina com', 'Microssegundo por registro (mediana)', 'Mínimo', 'Máximo']
+        + (['Profundidade', 'Folhas'] if tem_tamanho else []),
+        [[c['cenario'], c['treina_com'], _n(c['inferencia_mediana_us']),
+          _n(c['inferencia_minimo_us']), _n(c['inferencia_maximo_us'])]
+         + ([str(c['profundidade']), milhar(c['folhas'])] if tem_tamanho else [])
+         for c in por_cenario]))
+    return '\n\n'.join(blocos) + '\n'
+
+
+def gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, datasets):
+    """Grava as tabelas ao lado dos resultados e, se a pasta tiver a NOTA.md, dentro dela."""
+    texto = tabelas_da_nota(resumo, linhas, datasets)
+    caminho = pasta / 'resultados' / nome_do_modelo / 'p05_tabelas.md'
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    caminho.write_text(texto, encoding='utf-8')
+    nota = pasta / 'NOTA.md'
+    if nota.exists() and f'<!-- tabelas-{nome_do_modelo}:inicio -->' in nota.read_text(
+            encoding='utf-8'):
+        nota.write_text(conferencia.trocar_bloco(nota.read_text(encoding='utf-8'),
+                                                 f'tabelas-{nome_do_modelo}', texto),
+                        encoding='utf-8')
+    return caminho
+
+
+# --------------------------------------------------------------------------------------
+# 6. Execução
 # --------------------------------------------------------------------------------------
 def gravar_figuras(pasta, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
                    titulo_do_modelo):
@@ -596,6 +713,7 @@ def redesenhar(caminho_config=None, pasta=PASTA, nome_do_modelo=None):
     resumo = {chave: valor for chave, valor in resumo.items() if chave != 'cenarios'}
     resumo.update(objetivos=objetivos, sem_modelo=sem_modelo, cenarios=por_cenario)
     salvar_json(resultados / 'p05_resumo.json', resumo)
+    gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
     gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
                    resumo['titulo_do_modelo'])
@@ -654,7 +772,8 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_pa
         'configuracao_do_modelo': modelos.MODELOS[nome_do_modelo]['configuracao'],
         'seed': config['seed'],
         'atributos': len(atributos),
-        'partes_lidas': 'treino balanceado (Passo 4) e validação (Passo 3); o teste não foi lido',
+        'partes_lidas': 'treino balanceado (Passo 4) e validação (Passo 3); o teste não foi '
+                        'lido',
         'objetivos': objetivos,
         'sem_modelo': sem_modelo,
         'cenarios': por_cenario,
@@ -666,6 +785,7 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_pa
     salvar_csv(resultados / 'p05_referencias_sem_modelo.csv', linhas_de_referencia)
     salvar_csv(resultados / 'p05_recall_por_tipo_de_ataque.csv', tipos)
     salvar_json(resultados / 'p05_verificacoes.json', verificacoes)
+    gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
     gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
                    titulo_do_modelo)
