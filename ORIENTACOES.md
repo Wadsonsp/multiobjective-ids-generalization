@@ -53,6 +53,10 @@ Depois do Passo 1, eu perguntei sobre os registros repetidos e os rótulos em co
 | 10 | Configuração do NSGA-II | População de 24, 100 gerações, seed 42, operadores padrão do pymoo | Minha, a confirmar |
 | 11 | Classificador | Árvore de decisão nesta rodada. A MLP entra depois, no mesmo protocolo, para a comparação | Minha, a confirmar |
 | 12 | Métricas com validação e teste desbalanceados | Calculadas por dataset e depois tiradas em média, para os três pesarem igual | Minha, a confirmar |
+| 13 | Linha de base (Passo 5) | O classificador com os 37 atributos, sem seleção, em quatro cenários: A com os três datasets (desempenho e custo) e um cenário para cada dataset deixado de fora (generalização). Só treino e validação; o teste não é lido | Minha, a confirmar |
+| 14 | Qual métrica é o erro | Ainda não decidido. A linha de base mede o F1-macro e a acurácia balanceada lado a lado, com os recalls, a precisão e o MCC. A escolha é feita antes da 1ª passada do NSGA-II | A decidir com os orientadores |
+| 15 | Árvore de decisão | Configuração padrão do scikit-learn, sem limite de profundidade, seed 42. A profundidade e o número de folhas ficam registrados | Minha, a confirmar |
+| 16 | Medida do custo | Tempo de inferência por registro, em 65.536 registros da validação (partes iguais dos três datasets, os mesmos para todos os modelos), em lotes de 4.096, com 2 aquecimentos e 7 repetições; fica a mediana. Medido sempre na mesma máquina | Minha, a confirmar |
 
 ## O que fica fora desta rodada
 

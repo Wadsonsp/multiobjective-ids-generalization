@@ -10,7 +10,7 @@ as verificações.
 | 2 | Quanto de cada dataset sobra depois de retirar as cópias e os conflitos? | [p02](passos/p02_limpeza/NOTA.md) | `p02_a_antes_e_depois.png` | Ficam 11,9 % do UNSW (236.912 registros), 18,8 % do ToN (2.471.464) e 46,8 % do CIC (8.848.241); em cada dataset, um tipo de ataque passa a ser mais da metade dos ataques | validado em 04/12/2026 |
 | 3 | A divisão em 70, 15 e 15 manteve a composição nas três partes? | [p03](passos/p03_divisao_70_15_15/NOTA.md) | `p03_a_partes.png` | Sim: cada dataset ficou com 70, 15 e 15 e com a mesma proporção de benigno nas três partes (84,3 % no UNSW, 24,6 % no ToN, 93,9 % no CIC); os 35 tipos aparecem nas três partes; o previsto bateu exatamente | validado em 04/12/2026 |
 | 4 | Como fica o treino balanceado, com a mesma quantidade dos três datasets? | [p04](passos/p04_treino_balanceado/NOTA.md) | `p04_c_tipos_de_ataque_no_treino_balanceado.png` | 155.928 registros: 51.976 de cada dataset, metade benigno e metade ataque (tamanhos iguais ao previsto); o tipo mais presente tem 59,3 % dos ataques no UNSW, 50,4 % no ToN e 58,0 % no CIC; 2 dos 32 tipos ficaram de fora do treino | validado em 04/12/2026 |
-| 5 | Quanto a linha de base, com todos os atributos, atinge nos três objetivos? | | | | a fazer |
+| 5 | Quanto a linha de base, com todos os atributos, atinge nos três objetivos? | [p05](passos/p05_linha_de_base/NOTA.md) | `arvore/p05_b_dentro_e_fora_do_treino.png` | aguardando execução | script pronto |
 | 6 | Qual é a quantidade ótima de atributos? (NSGA-II, 1ª passada) | | | | a fazer |
 | 7 | Quais seleções são ótimas para os três objetivos? (NSGA-II, 2ª passada) | | | | a fazer |
 

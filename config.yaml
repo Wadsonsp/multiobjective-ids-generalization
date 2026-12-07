@@ -41,3 +41,15 @@ divisao:
   treino: 0.70
   validacao: 0.15
   teste: 0.15
+
+# Linha de base (Passo 5)
+linha_de_base:
+  modelo: arvore                # classificador; os disponíveis estão em ids/modelos.py
+  minimo_por_tipo: 30           # registros na validação para um tipo de ataque entrar no gráfico
+
+# Medida do custo computacional (tempo de inferência)
+custo:
+  registros: 65536              # registros classificados em cada medida
+  lote: 4096                    # registros por chamada do modelo
+  aquecimentos: 2               # passadas que não contam
+  repeticoes: 7                 # passadas que contam; fica a mediana

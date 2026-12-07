@@ -1,0 +1,624 @@
+"""Passo 5 — Linha de base: o classificador com todos os atributos, sem seleção.
+
+Pergunta: quanto a linha de base, com todos os atributos, atinge nos três objetivos?
+
+A linha de base é o ponto de partida. Ela mostra o que o classificador consegue com todos os
+atributos, antes de qualquer seleção. Os resultados do NSGA-II serão comparados com ela.
+
+O mesmo classificador é treinado em quatro cenários, um para cada pergunta:
+
+    cenário  treina com               é medido para
+    A        os três datasets         desempenho (domínios conhecidos) e custo
+    B        todos menos o primeiro   generalização: o primeiro dataset nunca foi visto
+    C        todos menos o segundo    generalização: o segundo dataset nunca foi visto
+    D        todos menos o terceiro   generalização: o terceiro dataset nunca foi visto
+
+Não dá para medir generalização com o cenário A: ele já viu registros dos três datasets.
+
+Os três objetivos da linha de base:
+    desempenho     média, entre os datasets, do erro do cenário A na validação de cada um
+    generalização  média, entre os datasets, do erro do cenário que não viu aquele dataset
+    custo          tempo de inferência do cenário A, por registro
+
+O erro é calculado de duas formas, lado a lado: 1 - F1-macro e 1 - acurácia balanceada.
+
+O que este script lê: o treino balanceado (Passo 4) e a validação de cada dataset (Passo 3).
+O teste não é lido: ele fica guardado para o fim do projeto.
+
+O classificador é uma peça trocável (ids/modelos.py). Os dados, os cenários, as métricas e os
+gráficos são os mesmos para qualquer modelo; cada modelo grava os resultados na própria pasta.
+
+Como rodar, a partir da raiz do projeto:
+    python passos/p05_linha_de_base/executar.py
+    python passos/p05_linha_de_base/executar.py --modelo arvore
+"""
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pyarrow.parquet as pq
+
+RAIZ = Path(__file__).resolve().parents[2]
+if str(RAIZ) not in sys.path:
+    sys.path.insert(0, str(RAIZ))
+
+from ids import configuracao, custo, dados, metricas, modelos  # noqa: E402
+from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
+from ids.graficos import ATAQUE, BENIGNO, CINZA, grade, plt, salvar  # noqa: E402
+from ids.texto import br, milhar  # noqa: E402
+
+PASTA = Path(__file__).resolve().parent
+TREINO = 'p04_treino_balanceado'
+DIVISAO = 'p03_divisao'
+SAIDA = 'p05_linha_de_base'
+
+# Valores usados quando o config.yaml não traz a seção correspondente.
+MODELO_PADRAO = 'arvore'
+MINIMO_POR_TIPO = 30
+CUSTO_PADRAO = {'registros': 65536, 'lote': 4096, 'aquecimentos': 2, 'repeticoes': 7}
+
+# Cores das três situações de um dataset em relação ao treino.
+COR_DENTRO = '#4C4C4C'        # o dataset está no treino, com os três datasets
+COR_DENTRO_MENOR = CINZA      # o dataset está no treino, com um dataset a menos
+COR_FORA = '#D55E00'          # o dataset não está no treino
+CORES_DAS_METRICAS = {'recall_ataque': ATAQUE, 'recall_benigno': BENIGNO, 'precisao': '#009E73',
+                      'f1_macro': '#CC79A7', 'acuracia_balanceada': '#4C4C4C'}
+NOMES_DAS_METRICAS = {'recall_ataque': 'Recall de ataque', 'recall_benigno': 'Recall de benigno',
+                      'precisao': 'Precisão', 'f1_macro': 'F1-macro',
+                      'acuracia_balanceada': 'Acurácia balanceada', 'mcc': 'MCC',
+                      'acuracia': 'Acurácia'}
+
+
+def enumerar(partes):
+    """['a', 'b', 'c'] -> 'a, b e c'."""
+    partes = list(partes)
+    return partes[0] if len(partes) == 1 else ', '.join(partes[:-1]) + ' e ' + partes[-1]
+
+
+# --------------------------------------------------------------------------------------
+# 1. Leitura
+# --------------------------------------------------------------------------------------
+def ler(caminho, atributos, extras=()):
+    """Lê os atributos como uma matriz de números e as colunas extras como vetores."""
+    tabela = pq.read_table(caminho, columns=atributos + list(extras))
+    X = np.column_stack([tabela.column(nome).to_numpy() for nome in atributos])
+    X = X.astype(np.float32, copy=False)
+    resto = {nome: tabela.column(nome).to_numpy(zero_copy_only=False) for nome in extras}
+    return X, resto
+
+
+def montar_cenarios(datasets):
+    """Cenário A com todos os datasets e um cenário para cada dataset deixado de fora."""
+    cenarios = [{'id': 'A', 'treina_com': list(datasets), 'fica_de_fora': None}]
+    for letra, fora in zip('BCDEFGHIJ', datasets):
+        cenarios.append({'id': letra, 'treina_com': [d for d in datasets if d != fora],
+                         'fica_de_fora': fora})
+    return cenarios
+
+
+def amostra_do_custo(validacoes, registros, seed):
+    """Os registros usados para medir o tempo: partes iguais da validação de cada dataset.
+
+    A mesma amostra, na mesma ordem, é usada para todos os modelos.
+    """
+    gerador = np.random.default_rng([seed, 5])
+    por_dataset = registros // len(validacoes)
+    partes = []
+    for i, (X, _, _) in enumerate(validacoes.values()):
+        quantos = min(len(X), por_dataset + (1 if i < registros % len(validacoes) else 0))
+        partes.append(X[np.sort(gerador.choice(len(X), size=quantos, replace=False))])
+    return np.ascontiguousarray(np.concatenate(partes))
+
+
+# --------------------------------------------------------------------------------------
+# 2. Treino e medida
+# --------------------------------------------------------------------------------------
+def treinar_e_medir(nome_do_modelo, config, treino, validacoes, amostra, pasta_dos_modelos):
+    """Treina o modelo em cada cenário e mede tudo. Devolve as tabelas de resultados."""
+    X, y, tipo, origem = treino
+    datasets = list(validacoes)
+    parametros_do_custo = {**CUSTO_PADRAO, **config.get('custo', {})}
+    linhas, por_cenario, previsoes = [], [], {}
+    for cenario in montar_cenarios(datasets):
+        no_cenario = np.isin(origem, cenario['treina_com'])
+        modelo = modelos.criar(nome_do_modelo, config['seed'])
+        inicio = time.perf_counter()
+        modelo.fit(X[no_cenario], y[no_cenario])
+        segundos = time.perf_counter() - inicio
+        pasta_dos_modelos.mkdir(parents=True, exist_ok=True)
+        joblib.dump(modelo, pasta_dos_modelos / f"cenario_{cenario['id']}.joblib")
+
+        comum = {'cenario': cenario['id'], 'treina_com': ' + '.join(cenario['treina_com'])}
+        # No próprio treino: mostra se o modelo decorou os registros que viu.
+        for apelido in cenario['treina_com']:
+            do_dataset = origem == apelido
+            linhas.append({**comum, 'dataset': apelido, 'parte': 'treino', 'no_treino': True,
+                           **metricas.calcular(y[do_dataset], modelo.predict(X[do_dataset]))})
+        # Na validação de cada dataset: é a medida que vale.
+        for apelido, (X_val, y_val, _) in validacoes.items():
+            previsto = modelo.predict(X_val).astype(bool)
+            previsoes[cenario['id'], apelido] = previsto
+            linhas.append({**comum, 'dataset': apelido, 'parte': 'validacao',
+                           'no_treino': apelido in cenario['treina_com'],
+                           **metricas.calcular(y_val, previsto)})
+
+        tempo = custo.tempo_de_inferencia(
+            modelo, amostra, lote=parametros_do_custo['lote'],
+            aquecimentos=parametros_do_custo['aquecimentos'],
+            repeticoes=parametros_do_custo['repeticoes'])
+        por_cenario.append({**comum, 'fica_de_fora': cenario['fica_de_fora'] or '',
+                            'registros_no_treino': int(no_cenario.sum()),
+                            'benignos_no_treino': int((~y[no_cenario]).sum()),
+                            'ataques_no_treino': int(y[no_cenario].sum()),
+                            'segundos_de_treino': round(segundos, 3),
+                            'inferencia_mediana_us': tempo['mediana_us'],
+                            'inferencia_minimo_us': tempo['minimo_us'],
+                            'inferencia_maximo_us': tempo['maximo_us'],
+                            'registros_medidos': tempo['registros'],
+                            **modelos.descrever(modelo)})
+        print(f"  cenário {cenario['id']} ({comum['treina_com']}): treino em "
+              f"{br(segundos, 1)} s", flush=True)
+    return linhas, por_cenario, previsoes
+
+
+def referencias(validacoes):
+    """O que se obtém sem modelo nenhum, respondendo sempre a mesma coisa."""
+    linhas = []
+    for apelido, (_, y_val, _) in validacoes.items():
+        for resposta in ('sempre_benigno', 'sempre_ataque'):
+            linhas.append({'dataset': apelido, 'referencia': resposta,
+                           **metricas.sem_modelo(y_val, resposta)})
+    return linhas
+
+
+def tabela_por_tipo(validacoes, previsoes, treino, minimo):
+    """Recall de cada tipo de ataque, com o dataset no treino (cenário A) e fora do treino."""
+    _, y, tipo, origem = treino
+    cenario_de_fora = {c['fica_de_fora']: c['id'] for c in montar_cenarios(list(validacoes))[1:]}
+    linhas = []
+    for apelido, (_, y_val, tipo_val) in validacoes.items():
+        dentro = metricas.recall_por_tipo(tipo_val, y_val, previsoes['A', apelido])
+        fora = metricas.recall_por_tipo(tipo_val, y_val,
+                                        previsoes[cenario_de_fora[apelido], apelido])
+        for nome, d in sorted(dentro.items(), key=lambda par: -par[1]['registros']):
+            linhas.append({
+                'dataset': apelido, 'tipo': nome,
+                'registros_na_validacao': d['registros'],
+                'registros_no_treino_balanceado': int(((origem == apelido) & (tipo == nome)).sum()),
+                'entra_no_grafico': d['registros'] >= minimo,
+                'recall_com_o_dataset_no_treino': d['recall'],
+                'recall_com_o_dataset_fora_do_treino': fora[nome]['recall'],
+            })
+    return linhas
+
+
+def resumir_objetivos(linhas, por_cenario, datasets):
+    """Os três números da linha de base, com o erro nas duas formas."""
+    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
+
+    def validacao(cenario, apelido):
+        return next(l for l in linhas if l['parte'] == 'validacao'
+                    and l['cenario'] == cenario and l['dataset'] == apelido)
+
+    def media(grupo, metrica):
+        return float(np.mean([l[metrica] for l in grupo]))
+
+    grupos = {
+        'desempenho': [validacao('A', d) for d in datasets],
+        'generalizacao': [validacao(de_fora[d], d) for d in datasets],
+        # O dataset está no treino, mas o treino tem um dataset a menos. Serve para separar
+        # o efeito do domínio não visto do efeito de treinar com menos registros.
+        'no_treino_com_um_dataset_a_menos': [
+            validacao(c['cenario'], d) for d in datasets for c in por_cenario
+            if c['fica_de_fora'] and c['fica_de_fora'] != d],
+    }
+    objetivos = {}
+    for nome, grupo in grupos.items():
+        objetivos[nome] = {metrica: media(grupo, metrica)
+                           for metrica in ('f1_macro', 'acuracia_balanceada', 'recall_ataque',
+                                           'recall_benigno', 'precisao', 'mcc')}
+        objetivos[nome]['erro_pelo_f1_macro'] = 1 - objetivos[nome]['f1_macro']
+        objetivos[nome]['erro_pela_acuracia_balanceada'] = 1 - objetivos[nome][
+            'acuracia_balanceada']
+    cenario_a = next(c for c in por_cenario if c['cenario'] == 'A')
+    objetivos['custo'] = {'inferencia_mediana_us': cenario_a['inferencia_mediana_us'],
+                          'inferencia_minimo_us': cenario_a['inferencia_minimo_us'],
+                          'inferencia_maximo_us': cenario_a['inferencia_maximo_us'],
+                          'registros_medidos': cenario_a['registros_medidos']}
+    return objetivos
+
+
+# --------------------------------------------------------------------------------------
+# 3. Verificações
+# --------------------------------------------------------------------------------------
+def verificar(linhas, por_cenario, linhas_de_referencia, treino, validacoes, passo3, passo4):
+    itens = []
+
+    def registrar(texto, passou, detalhe, falha_interrompe=True):
+        situacao = 'ok' if passou else ('falhou' if falha_interrompe else 'atenção')
+        itens.append({'verificacao': texto, 'situacao': situacao, 'detalhe': detalhe})
+
+    _, y, _, origem = treino
+    datasets = list(validacoes)
+    por_dataset = {d: int((origem == d).sum()) for d in datasets}
+    if passo4 is None:
+        registrar('O treino é o do Passo 4', False, 'não encontrei o resumo do Passo 4',
+                  falha_interrompe=False)
+    else:
+        registrar('O treino é o do Passo 4', len(y) == passo4['total_registros']
+                  and int(y.sum()) == passo4['total_ataques'],
+                  f"{len(y)} registros e {int(y.sum())} ataques")
+    registrar('O treino tem a mesma quantidade de cada dataset, metade benigno e metade ataque',
+              len(set(por_dataset.values())) == 1
+              and all(int(y[origem == d].sum()) * 2 == por_dataset[d] for d in datasets),
+              enumerar(f'{d}: {n}' for d, n in por_dataset.items()))
+    for apelido, (X_val, y_val, _) in validacoes.items():
+        p3 = (passo3 or {}).get(apelido)
+        if p3 is None:
+            registrar(f'{apelido}: a validação é a do Passo 3', False,
+                      'não encontrei o resumo do Passo 3', falha_interrompe=False)
+        else:
+            registrar(f'{apelido}: a validação é a do Passo 3',
+                      (len(y_val), int(y_val.sum())) == (p3['validacao_registros'],
+                                                         p3['validacao_ataques']),
+                      f"{len(y_val)} registros e {int(y_val.sum())} ataques")
+    for c in por_cenario:
+        esperado = sum(por_dataset[d] for d in c['treina_com'].split(' + '))
+        registrar(f"Cenário {c['cenario']}: treinou só com {c['treina_com']}",
+                  c['registros_no_treino'] == esperado
+                  and c['benignos_no_treino'] == c['ataques_no_treino'],
+                  f"{c['registros_no_treino']} registros")
+    tamanhos = {(l['parte'], l['dataset']): l['registros'] for l in linhas}
+    fecha = all(l['vp'] + l['fn'] + l['vn'] + l['fp'] == l['registros'] for l in linhas) and all(
+        tamanhos['validacao', d] == len(validacoes[d][1]) for d in datasets)
+    registrar('Em toda medida, a matriz de confusão soma o total de registros avaliados', fecha,
+              f'{len(linhas)} medidas')
+    metricas_de_0_a_1 = ('recall_ataque', 'recall_benigno', 'precisao', 'f1_macro',
+                         'acuracia_balanceada', 'acuracia')
+    registrar('As métricas estão entre 0 e 1 (o MCC, entre -1 e 1)',
+              all(0 <= l[m] <= 1 for l in linhas for m in metricas_de_0_a_1)
+              and all(-1 <= l['mcc'] <= 1 for l in linhas), f'{len(linhas)} medidas')
+    registrar('Sem modelo, a acurácia balanceada é 0,500 em todos os datasets',
+              all(abs(r['acuracia_balanceada'] - .5) < 1e-12 for r in linhas_de_referencia),
+              f'{len(linhas_de_referencia)} referências')
+    fracos = [f"cenário {l['cenario']} em {l['dataset']}" for l in linhas
+              if l['parte'] == 'validacao' and l['no_treino'] and l['acuracia_balanceada'] <= .5]
+    registrar('Com o dataset no treino, o modelo fica acima da referência sem modelo',
+              not fracos, 'todos acima de 0,500' if not fracos else enumerar(fracos),
+              falha_interrompe=False)
+    return itens
+
+
+# --------------------------------------------------------------------------------------
+# 4. Figuras
+# --------------------------------------------------------------------------------------
+def _linha(linhas, cenario, apelido, parte='validacao'):
+    return next(l for l in linhas if l['cenario'] == cenario and l['dataset'] == apelido
+                and l['parte'] == parte)
+
+
+def _rotular(ax, x, valor, **estilo):
+    ax.text(x, valor + .015, br(valor), ha='center', va='bottom', fontsize=7, **estilo)
+
+
+def _eixo_de_0_a_1(ax, rotulo):
+    ax.set_ylim(0, 1.16)
+    ax.set_yticks([0, .25, .5, .75, 1])
+    ax.set_yticklabels(['0', '0,25', '0,50', '0,75', '1,00'])
+    ax.set_ylabel(rotulo)
+    grade(ax)
+
+
+def figura_desempenho(linhas, datasets, titulo_do_modelo, pasta):
+    """Cenário A: as métricas na validação de cada dataset."""
+    nomes = list(CORES_DAS_METRICAS)
+    largura = .8 / len(nomes)
+    fig, ax = plt.subplots(figsize=(3.0 * len(datasets) + 1.6, 4.3))
+    for i, metrica in enumerate(nomes):
+        for j, apelido in enumerate(datasets):
+            valor = _linha(linhas, 'A', apelido)[metrica]
+            x = j + (i - (len(nomes) - 1) / 2) * largura
+            ax.bar(x, valor, largura * .92, color=CORES_DAS_METRICAS[metrica],
+                   label=NOMES_DAS_METRICAS[metrica] if j == 0 else None)
+            ax.text(x, valor + .015, br(valor), ha='center', va='bottom', fontsize=6.5,
+                    rotation=90)
+    ax.axhline(.5, color='black', lw=.9, ls='--', label='Acurácia balanceada sem modelo: 0,500')
+    ax.set_xticks(range(len(datasets)))
+    ax.set_xticklabels(datasets)
+    _eixo_de_0_a_1(ax, 'Valor na validação')
+    ax.set_ylim(0, 1.28)
+    balanceadas = enumerar(f"{br(_linha(linhas, 'A', d)['acuracia_balanceada'])} no {d}"
+                           for d in datasets)
+    fig.suptitle(f'{titulo_do_modelo} com todos os atributos e os três datasets no treino:\n'
+                 f'acurácia balanceada de {balanceadas}', x=.01, ha='left')
+    ax.legend(ncol=3, loc='upper center', bbox_to_anchor=(.5, -.08), fontsize=7.5, frameon=False)
+    fig.tight_layout()
+    return salvar(fig, pasta, 'p05_a_desempenho')
+
+
+def figura_dentro_e_fora(linhas, por_cenario, objetivos, datasets, pasta):
+    """Acurácia balanceada de cada dataset: no treino, no treino menor e fora do treino."""
+    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
+    fig, ax = plt.subplots(figsize=(2.6 * len(datasets) + 1.6, 4.2))
+    for j, apelido in enumerate(datasets):
+        dentro = _linha(linhas, 'A', apelido)['acuracia_balanceada']
+        menor = float(np.mean([_linha(linhas, c, apelido)['acuracia_balanceada']
+                               for d, c in de_fora.items() if d != apelido]))
+        fora = _linha(linhas, de_fora[apelido], apelido)['acuracia_balanceada']
+        barras = ((dentro, COR_DENTRO, f'No treino, com {len(datasets)} datasets'),
+                  (menor, COR_DENTRO_MENOR,
+                   f'No treino, com {len(datasets) - 1} datasets (média)'),
+                  (fora, COR_FORA, 'Fora do treino'))
+        for i, (valor, cor, nome) in enumerate(barras):
+            x = j + (i - 1) * .27
+            ax.bar(x, valor, .25, color=cor, label=nome if j == 0 else None)
+            _rotular(ax, x, valor)
+    ax.axhline(.5, color='black', lw=.9, ls='--', label='Sem modelo: 0,500')
+    ax.set_xticks(range(len(datasets)))
+    ax.set_xticklabels([f'Medido no {d}' for d in datasets])
+    _eixo_de_0_a_1(ax, 'Acurácia balanceada na validação')
+    fig.suptitle('Em um dataset que o modelo não viu, a acurácia balanceada média vai de '
+                 f"{br(objetivos['desempenho']['acuracia_balanceada'])} para "
+                 f"{br(objetivos['generalizacao']['acuracia_balanceada'])}", x=.01, ha='left')
+    ax.legend(ncol=2, loc='upper center', bbox_to_anchor=(.5, -.08), fontsize=7.5, frameon=False)
+    fig.tight_layout()
+    return salvar(fig, pasta, 'p05_b_dentro_e_fora_do_treino')
+
+
+def figura_recalls(linhas, por_cenario, datasets, pasta):
+    """Recall de ataque e de benigno, com o dataset no treino e fora do treino."""
+    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
+    fig, eixos = plt.subplots(1, 2, figsize=(2.3 * len(datasets) * 2 + 1.2, 4.0), sharey=True)
+    paineis = (('O dataset está no treino (cenário A)', {d: 'A' for d in datasets}),
+               ('O dataset está fora do treino', de_fora))
+    for ax, (titulo, cenario_de) in zip(eixos, paineis):
+        for j, apelido in enumerate(datasets):
+            l = _linha(linhas, cenario_de[apelido], apelido)
+            for i, (metrica, cor) in enumerate((('recall_ataque', ATAQUE),
+                                                ('recall_benigno', BENIGNO))):
+                x = j + (i - .5) * .36
+                ax.bar(x, l[metrica], .34, color=cor,
+                       label=NOMES_DAS_METRICAS[metrica] if j == 0 else None)
+                _rotular(ax, x, l[metrica])
+        ax.set_xticks(range(len(datasets)))
+        ax.set_xticklabels(datasets)
+        ax.set_title(titulo, loc='left')
+        _eixo_de_0_a_1(ax, 'Recall na validação' if ax is eixos[0] else '')
+    fig.suptitle('O erro vem de deixar passar ataque ou de dar alarme falso?', x=.01, ha='left')
+    fig.legend(*eixos[0].get_legend_handles_labels(), ncol=2, loc='lower center',
+               bbox_to_anchor=(.5, 0), fontsize=8, frameon=False)
+    fig.text(.01, .0, 'Recall de ataque baixo: ataques passam.\nRecall de benigno baixo: '
+             'alarme falso.', fontsize=7.5, color=CINZA)
+    fig.tight_layout(rect=[0, .08, 1, 1])
+    return salvar(fig, pasta, 'p05_c_recall_de_ataque_e_de_benigno')
+
+
+def figura_por_tipo(tipos, datasets, minimo, pasta):
+    """Recall de cada tipo de ataque, com o dataset no treino e fora do treino."""
+    por_dataset = {d: [t for t in tipos if t['dataset'] == d and t['entra_no_grafico']][::-1]
+                   for d in datasets}
+    maior = max((len(linhas) for linhas in por_dataset.values()), default=1) or 1
+    fig, eixos = plt.subplots(1, len(datasets), figsize=(4.9 * len(datasets), .5 * maior + 2.1),
+                              squeeze=False)
+    for ax, (apelido, linhas) in zip(eixos[0], por_dataset.items()):
+        posicoes = np.arange(len(linhas))
+        dentro = [t['recall_com_o_dataset_no_treino'] for t in linhas]
+        fora = [t['recall_com_o_dataset_fora_do_treino'] for t in linhas]
+        ax.barh(posicoes + .2, dentro, .36, color=COR_DENTRO, label='Dataset no treino')
+        ax.barh(posicoes - .2, fora, .36, color=COR_FORA, label='Dataset fora do treino')
+        for y, t, d, f in zip(posicoes, linhas, dentro, fora):
+            ax.text(1.03, y, f"{br(d)} e {br(f)}   "
+                    f"({milhar(t['registros_na_validacao'])} na validação, "
+                    f"{milhar(t['registros_no_treino_balanceado'])} no treino)",
+                    va='center', fontsize=6.5)
+        ax.set_yticks(posicoes)
+        ax.set_yticklabels([t['tipo'] for t in linhas], fontsize=8)
+        ax.set_xlim(0, 2.25)
+        ax.set_xticks([0, .5, 1])
+        ax.set_xticklabels(['0', '0,50', '1,00'])
+        ax.spines['bottom'].set_bounds(0, 1)
+        ax.set_title(f'{apelido}: {len(linhas)} tipos', loc='left')
+    fig.suptitle('Recall de cada tipo de ataque na validação, com o dataset no treino e fora '
+                 'do treino', x=.01, ha='left')
+    fig.legend(*eixos[0][0].get_legend_handles_labels(), ncol=2, loc='lower right',
+               bbox_to_anchor=(.99, 0), fontsize=8, frameon=False)
+    fig.text(.01, .0, f'Só os tipos com {minimo} registros ou mais na validação. Números: recall '
+             'com o dataset no treino e fora do treino;\nentre parênteses, os registros do tipo '
+             'na validação e no treino balanceado.', fontsize=7.5, color=CINZA)
+    fig.tight_layout(rect=[0, .07, 1, 1])
+    return salvar(fig, pasta, 'p05_d_recall_por_tipo_de_ataque')
+
+
+def figura_duas_metricas(linhas, por_cenario, linhas_de_referencia, datasets, pasta):
+    """F1-macro e acurácia balanceada do mesmo modelo, com o piso sem modelo de cada uma."""
+    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
+    piso = {(r['dataset'], m): r[m] for r in linhas_de_referencia
+            if r['referencia'] == 'sempre_benigno' for m in ('f1_macro', 'acuracia_balanceada')}
+    fig, eixos = plt.subplots(1, 2, figsize=(2.3 * len(datasets) * 2 + 1.2, 4.0), sharey=True)
+    paineis = (('O dataset está no treino (cenário A)', {d: 'A' for d in datasets}),
+               ('O dataset está fora do treino', de_fora))
+    for ax, (titulo, cenario_de) in zip(eixos, paineis):
+        for j, apelido in enumerate(datasets):
+            l = _linha(linhas, cenario_de[apelido], apelido)
+            for i, metrica in enumerate(('f1_macro', 'acuracia_balanceada')):
+                x = j + (i - .5) * .36
+                ax.bar(x, l[metrica], .34, color=CORES_DAS_METRICAS[metrica],
+                       label=NOMES_DAS_METRICAS[metrica] if j == 0 else None)
+                _rotular(ax, x, l[metrica])
+                ax.plot([x - .17, x + .17], [piso[apelido, metrica]] * 2, color='white', lw=2.4)
+                ax.plot([x - .17, x + .17], [piso[apelido, metrica]] * 2, color='black', lw=1,
+                        ls=':', label='Responder sempre benigno' if (j, i) == (0, 0) else None)
+        ax.set_xticks(range(len(datasets)))
+        ax.set_xticklabels(datasets)
+        ax.set_title(titulo, loc='left')
+        _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
+    fig.suptitle('F1-macro e acurácia balanceada do mesmo modelo, lado a lado', x=.01, ha='left')
+    fig.legend(*eixos[0].get_legend_handles_labels(), ncol=3, loc='lower center',
+               bbox_to_anchor=(.5, 0), fontsize=8, frameon=False)
+    pisos = enumerar(f"{br(piso[d, 'f1_macro'])} no {d}" for d in datasets)
+    fig.text(.01, .0, f'Linha pontilhada: o valor de quem responde sempre benigno.\nNo F1-macro '
+             f'esse piso muda com o dataset ({pisos}); na acurácia balanceada é sempre 0,500.',
+             fontsize=7.5, color=CINZA)
+    fig.tight_layout(rect=[0, .1, 1, 1])
+    return salvar(fig, pasta, 'p05_e_f1_macro_e_acuracia_balanceada')
+
+
+def figura_custo(por_cenario, pasta):
+    """Tempo de inferência de cada cenário e, quando o modelo informa, o tamanho dele."""
+    tem_tamanho = all('profundidade' in c for c in por_cenario)
+    fig, eixos = plt.subplots(1, 2 if tem_tamanho else 1, squeeze=False,
+                              figsize=((5.2 if tem_tamanho else 2.8) * 2, 3.9))
+    nomes = [f"{c['cenario']}\n{c['treina_com']}" for c in por_cenario]
+    cores = [COR_DENTRO if not c['fica_de_fora'] else COR_DENTRO_MENOR for c in por_cenario]
+    ax = eixos[0][0]
+    medianas = [c['inferencia_mediana_us'] for c in por_cenario]
+    ax.bar(range(len(por_cenario)), medianas, .6, color=cores)
+    ax.errorbar(range(len(por_cenario)), medianas,
+                yerr=[[m - c['inferencia_minimo_us'] for m, c in zip(medianas, por_cenario)],
+                      [c['inferencia_maximo_us'] - m for m, c in zip(medianas, por_cenario)]],
+                fmt='none', ecolor='black', elinewidth=.8, capsize=3)
+    topo = max(c['inferencia_maximo_us'] for c in por_cenario)
+    for i, c in enumerate(por_cenario):
+        ax.text(i, c['inferencia_maximo_us'] + topo * .03, br(c['inferencia_mediana_us']),
+                ha='center', va='bottom', fontsize=8)
+    ax.set_ylim(0, topo * 1.2)
+    ax.set_xticks(range(len(por_cenario)))
+    ax.set_xticklabels(nomes, fontsize=7.5)
+    ax.set_ylabel('Microssegundos por registro')
+    ax.yaxis.set_major_formatter(lambda valor, _: br(valor, 2))
+    ax.set_title('Tempo de inferência (mediana; a haste vai do mínimo ao máximo)', loc='left')
+    grade(ax)
+    if tem_tamanho:
+        ax = eixos[0][1]
+        profundidades = [c['profundidade'] for c in por_cenario]
+        ax.bar(range(len(por_cenario)), profundidades, .6, color=cores)
+        for i, c in enumerate(por_cenario):
+            ax.text(i, c['profundidade'] + max(profundidades) * .03,
+                    f"{c['profundidade']}\n{milhar(c['folhas'])} folhas", ha='center',
+                    va='bottom', fontsize=8)
+        ax.set_ylim(0, max(profundidades) * 1.28)
+        ax.set_xticks(range(len(por_cenario)))
+        ax.set_xticklabels(nomes, fontsize=7.5)
+        ax.set_ylabel('Profundidade')
+        ax.set_title('Tamanho da árvore', loc='left')
+        grade(ax)
+    cenario_a = por_cenario[0]
+    fig.suptitle('Custo da linha de base: '
+                 f"{br(cenario_a['inferencia_mediana_us'])} microssegundos por registro no "
+                 'cenário A', x=.01, ha='left')
+    fig.text(.01, .0, f"Medido em {milhar(cenario_a['registros_medidos'])} registros da "
+             'validação, os mesmos para todos os cenários. O tempo depende da máquina.',
+             fontsize=7.5, color=CINZA)
+    fig.tight_layout(rect=[0, .05, 1, 1])
+    return salvar(fig, pasta, 'p05_f_custo')
+
+
+# --------------------------------------------------------------------------------------
+# 5. Execução
+# --------------------------------------------------------------------------------------
+def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_passo3=None,
+             resumo_do_passo4=None):
+    pasta = Path(pasta)
+    config = configuracao.carregar(caminho_config)
+    da_linha_de_base = config.get('linha_de_base', {})
+    nome_do_modelo = nome_do_modelo or da_linha_de_base.get('modelo', MODELO_PADRAO)
+    minimo = da_linha_de_base.get('minimo_por_tipo', MINIMO_POR_TIPO)
+    registros_do_custo = {**CUSTO_PADRAO, **config.get('custo', {})}['registros']
+    titulo_do_modelo = modelos.MODELOS[nome_do_modelo]['titulo']
+    atributos, _ = dados.descrever_colunas(config)
+    pasta_dos_dados = Path(config['dados']['pasta'])
+    datasets = list(config['datasets']['arquivos'])
+
+    print('Lendo o treino balanceado e as validações...', flush=True)
+    X, resto = ler(pasta_dos_dados / TREINO / 'treino.parquet', atributos,
+                   extras=('ataque', 'tipo', 'dataset'))
+    treino = (X, resto['ataque'].astype(bool), resto['tipo'], resto['dataset'])
+    validacoes = {}
+    for apelido in datasets:
+        X_val, resto = ler(pasta_dos_dados / DIVISAO / apelido / 'validacao.parquet', atributos,
+                           extras=('ataque', 'tipo'))
+        validacoes[apelido] = (X_val, resto['ataque'].astype(bool), resto['tipo'])
+    amostra = amostra_do_custo(validacoes, registros_do_custo, config['seed'])
+
+    print(f'Treinando e medindo ({titulo_do_modelo}, {len(atributos)} atributos)...', flush=True)
+    linhas, por_cenario, previsoes = treinar_e_medir(
+        nome_do_modelo, config, treino, validacoes, amostra,
+        pasta_dos_dados / SAIDA / nome_do_modelo)
+    linhas_de_referencia = referencias(validacoes)
+    tipos = tabela_por_tipo(validacoes, previsoes, treino, minimo)
+    objetivos = resumir_objetivos(linhas, por_cenario, datasets)
+
+    def resumo_de(caminho, padrao):
+        caminho = Path(caminho or padrao)
+        return ler_json(caminho) if caminho.exists() else None
+
+    passo3 = resumo_de(resumo_do_passo3, PASTA.parent / 'p03_divisao_70_15_15' / 'resultados'
+                       / 'p03_resumo.json')
+    passo4 = resumo_de(resumo_do_passo4, PASTA.parent / 'p04_treino_balanceado' / 'resultados'
+                       / 'p04_resumo.json')
+    verificacoes = verificar(linhas, por_cenario, linhas_de_referencia, treino, validacoes,
+                             passo3['datasets'] if passo3 else None, passo4)
+
+    resumo = {
+        'modelo': nome_do_modelo,
+        'titulo_do_modelo': titulo_do_modelo,
+        'configuracao_do_modelo': modelos.MODELOS[nome_do_modelo]['configuracao'],
+        'seed': config['seed'],
+        'atributos': len(atributos),
+        'partes_lidas': 'treino balanceado (Passo 4) e validação (Passo 3); o teste não foi lido',
+        'objetivos': objetivos,
+        'cenarios': por_cenario,
+    }
+    resultados = pasta / 'resultados' / nome_do_modelo
+    salvar_json(resultados / 'p05_resumo.json', resumo)
+    salvar_csv(resultados / 'p05_metricas.csv', linhas)
+    salvar_csv(resultados / 'p05_cenarios.csv', por_cenario)
+    salvar_csv(resultados / 'p05_referencias_sem_modelo.csv', linhas_de_referencia)
+    salvar_csv(resultados / 'p05_recall_por_tipo_de_ataque.csv', tipos)
+    salvar_json(resultados / 'p05_verificacoes.json', verificacoes)
+    figuras = pasta / 'figuras' / nome_do_modelo
+    figura_desempenho(linhas, datasets, titulo_do_modelo, figuras)
+    figura_dentro_e_fora(linhas, por_cenario, objetivos, datasets, figuras)
+    figura_recalls(linhas, por_cenario, datasets, figuras)
+    figura_por_tipo(tipos, datasets, minimo, figuras)
+    figura_duas_metricas(linhas, por_cenario, linhas_de_referencia, datasets, figuras)
+    figura_custo(por_cenario, figuras)
+
+    print('\nOs três objetivos da linha de base:')
+    for nome, rotulo in (('desempenho', 'Desempenho (dataset no treino)'),
+                         ('generalizacao', 'Generalização (dataset fora do treino)')):
+        o = objetivos[nome]
+        print(f"  {rotulo}: erro de {br(o['erro_pela_acuracia_balanceada'])} pela acurácia "
+              f"balanceada e de {br(o['erro_pelo_f1_macro'])} pelo F1-macro")
+    print(f"  Custo: {br(objetivos['custo']['inferencia_mediana_us'])} microssegundos por "
+          'registro')
+    print('\nAcurácia balanceada no treino e na validação (cenário A):')
+    for apelido in datasets:
+        print(f"  {apelido}: {br(_linha(linhas, 'A', apelido, 'treino')['acuracia_balanceada'])} "
+              f"no treino e {br(_linha(linhas, 'A', apelido)['acuracia_balanceada'])} na "
+              'validação')
+    print('\nVerificações:')
+    for item in verificacoes:
+        print(f"  [{item['situacao']}] {item['verificacao']} ({item['detalhe']})")
+    falhas = [item for item in verificacoes if item['situacao'] == 'falhou']
+    print(f'\nResultados em {resultados}\nFiguras em {figuras}')
+    return resumo, linhas, tipos, verificacoes, falhas
+
+
+def main():
+    argumentos = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    argumentos.add_argument('--config', default=None, help='caminho de outro config.yaml')
+    argumentos.add_argument('--modelo', default=None, choices=sorted(modelos.MODELOS),
+                            help='classificador da linha de base (padrão: o do config.yaml)')
+    opcoes = argumentos.parse_args()
+    *_, falhas = executar(opcoes.config, nome_do_modelo=opcoes.modelo)
+    if falhas:
+        print(f'\n{len(falhas)} verificação(ões) falharam. Confira antes de seguir.')
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
