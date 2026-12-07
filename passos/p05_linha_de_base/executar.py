@@ -63,6 +63,8 @@ if str(RAIZ) not in sys.path:
 from ids import conferencia, configuracao, custo, dados, metricas, modelos  # noqa: E402
 from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
 from ids.graficos import ATAQUE, BENIGNO, CINZA, grade, plt, salvar  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 from ids.texto import br, milhar, pct  # noqa: E402
 
 PASTA = Path(__file__).resolve().parent
@@ -75,10 +77,13 @@ MODELO_PADRAO = 'arvore'
 MINIMO_POR_TIPO = 30
 CUSTO_PADRAO = {'registros': 65536, 'lote': 4096, 'aquecimentos': 2, 'repeticoes': 7}
 
-# Cores das três situações de um dataset em relação ao treino.
-COR_DENTRO = '#4C4C4C'        # dataset conhecido, treino com os três datasets
-COR_DENTRO_MENOR = CINZA      # dataset conhecido, treino com um dataset a menos
-COR_FORA = '#D55E00'          # dataset não visto
+# Padrão de todos os gráficos do passo, que é o do gráfico da linha de base (p05_a):
+#   - a cor de uma barra diz qual é a métrica, sempre a mesma cor para a mesma métrica;
+#   - o fundo colorido diz que o dataset é não visto; sem fundo, o dataset é conhecido;
+#   - a legenda fica embaixo, centralizada, em uma linha; o rodapé, quando há, vem sob ela.
+COR_FORA = '#D55E00'          # fundo do dataset não visto (com transparência)
+TRANSPARENCIA_DO_FUNDO = .10
+COR_DO_TEMPO = '#F0E442'      # amarelo da mesma paleta: o tempo não é uma das seis métricas
 CORES_DAS_METRICAS = {'recall_ataque': ATAQUE, 'recall_benigno': BENIGNO, 'precisao': '#009E73',
                       'acuracia': '#56B4E9', 'acuracia_balanceada': '#4C4C4C',
                       'f1_macro': '#CC79A7'}
@@ -359,40 +364,79 @@ def _rotular(ax, x, valor, evitar=None, **estilo):
 def _eixo_de_0_a_1(ax, rotulo):
     ax.set_ylim(0, 1.16)
     ax.set_yticks([0, .25, .5, .75, 1])
-    ax.set_yticklabels(['0', '0,25', '0,50', '0,75', '1,00'])
+    ax.set_yticklabels(['0', '0,25', '0,50', '0,75', '1,00'])  # duas casas em todo eixo
     ax.set_ylabel(rotulo)
     grade(ax)
+
+
+def _barras_de_metricas(ax, valor, datasets, metricas, rotulos, fundo=False, referencia=None):
+    """Um painel no padrão do passo: um grupo por dataset, uma barra por métrica.
+
+    `valor(dataset, metrica)` devolve a altura da barra. `referencia`, quando dada, devolve a
+    melhor resposta fixa daquela métrica naquele dataset, desenhada como linha pontilhada.
+    """
+    largura = .8 / len(metricas)
+    for j, apelido in enumerate(datasets):
+        if fundo:
+            ax.axvspan(j - .47, j + .47, color=COR_FORA, alpha=TRANSPARENCIA_DO_FUNDO, lw=0)
+        for i, metrica in enumerate(metricas):
+            v = valor(apelido, metrica)
+            x = j + (i - (len(metricas) - 1) / 2) * largura
+            ax.bar(x, v, largura * .92, color=CORES_DAS_METRICAS[metrica],
+                   label=NOMES_DAS_METRICAS[metrica] if j == 0 else None)
+            base_do_rotulo = v
+            if referencia is not None:
+                r = referencia(apelido, metrica)
+                meia = largura * .46
+                ax.plot([x - meia, x + meia], [r, r], color='white', lw=2.6, zorder=3)
+                ax.plot([x - meia, x + meia], [r, r], color='black', lw=1.1, ls=':', zorder=4,
+                        label='Melhor resposta fixa, sem modelo' if (i, j) == (0, 0) else None)
+                if v - .01 < r < v + .12:  # o número iria cruzar a linha: fica acima dela
+                    base_do_rotulo = r
+            ax.text(x, base_do_rotulo + .015, br(v), ha='center', va='bottom', fontsize=6.5,
+                    rotation=90)
+    ax.set_xticks(range(len(datasets)))
+    ax.set_xticklabels(rotulos, fontsize=8)
+
+
+def _legenda_e_rodape(fig, entradas, ncol, rodape='', topo=1.0):
+    """Legenda embaixo, centralizada, em uma linha; sob ela, o rodapé em cinza."""
+    altura = fig.get_figheight()
+    pe = (rodape.count('\n') + 1) * .15 + .1 if rodape else 0
+    if rodape:
+        fig.text(.01, .02 / altura, rodape, fontsize=7.5, color=CINZA, va='bottom')
+    fig.legend(*entradas, ncol=ncol, loc='lower center', bbox_to_anchor=(.5, pe / altura),
+               fontsize=8, frameon=False)
+    fig.tight_layout(rect=[0, (pe + .29) / altura, 1, topo])
+
+
+def _paineis_conhecido_e_nao_visto(por_cenario, datasets):
+    """Os dois painéis do padrão: título, cenário de cada dataset, rótulos e se tem fundo."""
+    do_cenario = {c['cenario']: c for c in por_cenario}
+    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
+
+    def rotulos(cenario_de):
+        return [f"Validação do {d}\ncenário {cenario_de[d]}: treina com "
+                f"{enumerar(do_cenario[cenario_de[d]]['treina_com'].split(' + '))}"
+                for d in datasets]
+
+    do_a = {d: 'A' for d in datasets}
+    return (('Desempenho: dataset conhecido\nCenário A, treinado com ' + enumerar(datasets),
+             do_a, rotulos(do_a), False),
+            ('Generalização: dataset não visto\nCenários ' + enumerar(sorted(de_fora.values()))
+             + ', cada um medido no dataset que não entrou no treino',
+             de_fora, rotulos(de_fora), True))
 
 
 def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos, frase,
                          pasta):
     """A linha de base como na tabela dos cenários: A nos três; B, C e D no não visto."""
     nomes = list(CORES_DAS_METRICAS)
-    largura = .8 / len(nomes)
-    do_cenario = {c['cenario']: c for c in por_cenario}
-    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
     fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
-    paineis = (('Desempenho: dataset conhecido\nCenário A, treinado com '
-                + enumerar(datasets), {d: 'A' for d in datasets}, None),
-               ('Generalização: dataset não visto\nCenários '
-                + enumerar(sorted(de_fora.values()))
-                + ', cada um medido no dataset que não entrou no treino', de_fora, COR_FORA))
-    for ax, (titulo, cenario_de, fundo) in zip(eixos, paineis):
-        for j, apelido in enumerate(datasets):
-            if fundo:
-                ax.axvspan(j - .47, j + .47, color=fundo, alpha=.10, lw=0)
-            for i, metrica in enumerate(nomes):
-                valor = _linha(linhas, cenario_de[apelido], apelido)[metrica]
-                x = j + (i - (len(nomes) - 1) / 2) * largura
-                ax.bar(x, valor, largura * .92, color=CORES_DAS_METRICAS[metrica],
-                       label=NOMES_DAS_METRICAS[metrica] if j == 0 else None)
-                ax.text(x, valor + .015, br(valor), ha='center', va='bottom', fontsize=6.5,
-                        rotation=90)
-        ax.set_xticks(range(len(datasets)))
-        ax.set_xticklabels([
-            f"Validação do {d}\ncenário {cenario_de[d]}: treina com "
-            f"{enumerar(do_cenario[cenario_de[d]]['treina_com'].split(' + '))}"
-            for d in datasets], fontsize=8)
+    paineis = _paineis_conhecido_e_nao_visto(por_cenario, datasets)
+    for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
+        _barras_de_metricas(ax, lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m], datasets,
+                            nomes, rotulos, fundo)
         ax.set_title(titulo, loc='left', fontsize=9.5)
         _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
         ax.set_ylim(0, 1.28)
@@ -407,79 +451,52 @@ def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atribu
 
 
 def figura_conhecido_e_nao_visto(linhas, por_cenario, sem_modelo, datasets, pasta):
-    """Cada dataset, conhecido e não visto, medido na validação por três métricas."""
+    """As três métricas candidatas a erro, com a melhor resposta fixa de cada uma."""
     de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
-    fig, eixos = plt.subplots(1, len(METRICAS_DO_ERRO), sharey=True,
-                              figsize=(2.0 * len(datasets) * len(METRICAS_DO_ERRO) + 1.2, 4.6))
-    for ax, metrica in zip(eixos, METRICAS_DO_ERRO):
-        for j, apelido in enumerate(datasets):
-            dentro = _linha(linhas, 'A', apelido)[metrica]
-            menor = float(np.mean([_linha(linhas, c, apelido)[metrica]
-                                   for d, c in de_fora.items() if d != apelido]))
-            fora = _linha(linhas, de_fora[apelido], apelido)[metrica]
-            barras = ((dentro, COR_DENTRO,
-                       f'Dataset conhecido, treino com {len(datasets)} datasets'),
-                      (menor, COR_DENTRO_MENOR,
-                       f'Dataset conhecido, treino com {len(datasets) - 1} datasets (média)'),
-                      (fora, COR_FORA, 'Dataset não visto'))
-            piso = sem_modelo['por_dataset'][apelido][metrica]['valor']
-            for i, (valor, cor, nome) in enumerate(barras):
-                x = j + (i - 1) * .27
-                ax.bar(x, valor, .25, color=cor, label=nome if j == 0 else None)
-                _rotular(ax, x, valor, evitar=piso)
-            ax.plot([j - .43, j + .43], [piso] * 2, color='white', lw=2.6, zorder=3)
-            ax.plot([j - .43, j + .43], [piso] * 2, color='black', lw=1.1, ls=':', zorder=4,
-                    label='Melhor resposta fixa, sem modelo' if j == 0 else None)
-        ax.set_xticks(range(len(datasets)))
-        ax.set_xticklabels(datasets)
-        ax.set_title(NOMES_DAS_METRICAS[metrica], loc='left')
+    conhecido, nao_visto = _paineis_conhecido_e_nao_visto(por_cenario, datasets)
+
+    def com_dois(apelido, metrica):
+        return float(np.mean([_linha(linhas, c, apelido)[metrica]
+                              for d, c in de_fora.items() if d != apelido]))
+
+    controle = ('Controle: dataset conhecido, com dois datasets no treino\n'
+                'Média dos dois cenários que treinam com o dataset medido',
+                None,
+                [f"Validação do {d}\ncenários "
+                 f"{enumerar(sorted(c for f, c in de_fora.items() if f != d))} (média)"
+                 for d in datasets], False)
+    fig, eixos = plt.subplots(1, 3, figsize=(2.6 * len(datasets) * 3 + 1.4, 4.9), sharey=True)
+    for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, (conhecido, controle, nao_visto)):
+        valor = com_dois if cenario_de is None else (
+            lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m])
+        _barras_de_metricas(ax, valor, datasets, METRICAS_DO_ERRO, rotulos, fundo,
+                            referencia=lambda d, m: sem_modelo['por_dataset'][d][m]['valor'])
+        ax.set_title(titulo, loc='left', fontsize=9.5)
         _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
-    fig.suptitle('Dataset conhecido e dataset não visto, medidos na validação por três '
-                 'métricas', x=.01, ha='left')
-    fig.legend(*eixos[0].get_legend_handles_labels(), ncol=4, loc='lower center',
-               bbox_to_anchor=(.5, .105), fontsize=8, frameon=False)
-
-    def pisos(metrica):
-        return enumerar(f"{br(sem_modelo['por_dataset'][d][metrica]['valor'])} no {d}"
-                        for d in datasets)
-
-    fig.text(.01, .0, 'Todas as medidas são na validação do dataset. Conhecido: o treino tem '
-             'registros desse dataset. Não visto: o treino não tem nenhum registro dele.\n'
-             'Linha pontilhada: a melhor resposta fixa, que é o maior valor entre '
-             'responder sempre benigno e responder sempre ataque. Ela é escolhida conhecendo a '
-             'proporção do dataset.\n'
-             f"Na acurácia, ela vale {pisos('acuracia')}. Na acurácia balanceada, 0,500 em "
-             f"qualquer dataset. No F1-macro, {pisos('f1_macro')}.", fontsize=7.5, color=CINZA)
-    fig.tight_layout(rect=[0, .18, 1, 1])
+        ax.set_ylim(0, 1.28)
+    fig.suptitle('As três métricas candidatas a erro, com a melhor resposta fixa de cada uma',
+                 x=.01, ha='left')
+    _legenda_e_rodape(
+        fig, eixos[0].get_legend_handles_labels(), 4,
+        'Linha pontilhada: a melhor resposta fixa, que é o maior valor entre responder sempre '
+        'benigno e responder sempre ataque. Ela é escolhida conhecendo a proporção do dataset.')
     return salvar(fig, pasta, 'p05_b_conhecido_e_nao_visto')
 
 
 def figura_recalls(linhas, por_cenario, datasets, pasta):
     """Recall de ataque e de benigno, com o dataset conhecido e com o dataset não visto."""
-    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
-    fig, eixos = plt.subplots(1, 2, figsize=(2.3 * len(datasets) * 2 + 1.2, 4.0), sharey=True)
-    paineis = (('Dataset conhecido (cenário A), medido na validação',
-                {d: 'A' for d in datasets}),
-               ('Dataset não visto, medido na validação', de_fora))
-    for ax, (titulo, cenario_de) in zip(eixos, paineis):
-        for j, apelido in enumerate(datasets):
-            l = _linha(linhas, cenario_de[apelido], apelido)
-            for i, (metrica, cor) in enumerate((('recall_ataque', ATAQUE),
-                                                ('recall_benigno', BENIGNO))):
-                x = j + (i - .5) * .36
-                ax.bar(x, l[metrica], .34, color=cor,
-                       label=NOMES_DAS_METRICAS[metrica] if j == 0 else None)
-                _rotular(ax, x, l[metrica])
-        ax.set_xticks(range(len(datasets)))
-        ax.set_xticklabels(datasets)
-        ax.set_title(titulo, loc='left')
-        _eixo_de_0_a_1(ax, 'Recall na validação' if ax is eixos[0] else '')
+    fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
+    paineis = _paineis_conhecido_e_nao_visto(por_cenario, datasets)
+    for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
+        _barras_de_metricas(ax, lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m], datasets,
+                            ('recall_ataque', 'recall_benigno'), rotulos, fundo)
+        ax.set_title(titulo, loc='left', fontsize=9.5)
+        _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
+        ax.set_ylim(0, 1.28)
     fig.suptitle('O erro vem de deixar passar ataque ou de dar alarme falso?', x=.01, ha='left')
-    fig.legend(*eixos[0].get_legend_handles_labels(), ncol=2, loc='lower center',
-               bbox_to_anchor=(.5, 0), fontsize=8, frameon=False)
-    fig.text(.01, .0, 'Recall de ataque baixo: ataques passam.\nRecall de benigno baixo: '
-             'alarme falso.', fontsize=7.5, color=CINZA)
-    fig.tight_layout(rect=[0, .08, 1, 1])
+    _legenda_e_rodape(fig, eixos[0].get_legend_handles_labels(), 2,
+                      'Recall de ataque baixo: ataques passam. Recall de benigno baixo: alarme '
+                      'falso.')
     return salvar(fig, pasta, 'p05_c_recall_de_ataque_e_de_benigno')
 
 
@@ -494,8 +511,12 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
         posicoes = np.arange(len(linhas))
         dentro = [t['recall_com_o_dataset_no_treino'] for t in linhas]
         fora = [t['recall_com_o_dataset_fora_do_treino'] for t in linhas]
-        ax.barh(posicoes + .2, dentro, .36, color=COR_DENTRO, label='Dataset conhecido')
-        ax.barh(posicoes - .2, fora, .36, color=COR_FORA, label='Dataset não visto')
+        cor = CORES_DAS_METRICAS['recall_ataque']
+        # Faixa de fundo na linha do dataset não visto, como nos outros gráficos do passo.
+        ax.barh(posicoes - .2, [1] * len(linhas), .4, color=COR_FORA,
+                alpha=TRANSPARENCIA_DO_FUNDO, lw=0)
+        ax.barh(posicoes + .2, dentro, .36, color=cor)
+        ax.barh(posicoes - .2, fora, .36, color=cor)
         for y, t, d, f in zip(posicoes, linhas, dentro, fora):
             ax.text(1.03, y, f"{br(d)} e {br(f)}   "
                     f"({milhar(t['registros_na_validacao'])} na validação, "
@@ -507,16 +528,20 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
         ax.set_xticks([0, .5, 1])
         ax.set_xticklabels(['0', '0,50', '1,00'])
         ax.spines['bottom'].set_bounds(0, 1)
-        ax.set_title(f'{apelido}: {len(linhas)} tipos', loc='left')
+        ax.set_title(f'Validação do {apelido}: {len(linhas)} tipos de ataque', loc='left',
+                     fontsize=9.5)
     fig.suptitle('Recall de cada tipo de ataque na validação, com o dataset conhecido e com o '
                  'dataset não visto', x=.01, ha='left')
-    fig.legend(*eixos[0][0].get_legend_handles_labels(), ncol=2, loc='lower right',
-               bbox_to_anchor=(.99, 0), fontsize=8, frameon=False)
-    fig.text(.01, .0, f'Só os tipos com {minimo} registros ou mais na validação. Números: '
-             'recall '
-             'com o dataset conhecido e com o dataset não visto;\nentre parênteses, os registros '
-             'do tipo na validação e no treino balanceado.', fontsize=7.5, color=CINZA)
-    fig.tight_layout(rect=[0, .07, 1, 1])
+    entradas = ([Patch(color=CORES_DAS_METRICAS['recall_ataque']),
+                 Patch(color=COR_FORA, alpha=TRANSPARENCIA_DO_FUNDO * 2.5)],
+                [NOMES_DAS_METRICAS['recall_ataque'],
+                 'Barra com fundo colorido: dataset não visto. Barra sem fundo: dataset '
+                 'conhecido'])
+    _legenda_e_rodape(
+        fig, entradas, 2,
+        f'Só os tipos com {minimo} registros ou mais na validação. Números: recall com o '
+        'dataset conhecido e com o dataset não visto;\nentre parênteses, os registros do tipo '
+        'na validação e no treino balanceado.')
     return salvar(fig, pasta, 'p05_d_recall_por_tipo_de_ataque')
 
 
@@ -529,8 +554,9 @@ def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
     tem_tamanho = mostrar_tamanho and all('profundidade' in c for c in por_cenario)
     fig, eixos = plt.subplots(1, 2 if tem_tamanho else 1, squeeze=False,
                               figsize=(10.4 if tem_tamanho else 7.4, 4.4))
-    nomes = [f"Cenário {c['cenario']}\n{c['treina_com']}" for c in por_cenario]
-    cores = [COR_DENTRO if not c['fica_de_fora'] else COR_DENTRO_MENOR for c in por_cenario]
+    nomes = [f"Cenário {c['cenario']}\ntreina com {enumerar(c['treina_com'].split(' + '))}"
+             for c in por_cenario]
+    cores = [COR_DO_TEMPO] * len(por_cenario)
     ax = eixos[0][0]
     medianas = [c['inferencia_mediana_us'] for c in por_cenario]
     ax.bar(range(len(por_cenario)), medianas, .6, color=cores)
@@ -545,20 +571,17 @@ def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
     limite = (int(topo / passo) + 2) * passo
     for i, c in enumerate(por_cenario):
         ax.text(i, c['inferencia_maximo_us'] + limite * .065,
-                f"{br(c['inferencia_mediana_us'])}", ha='center', va='bottom', fontsize=10,
+                f"{br(c['inferencia_mediana_us'])}", ha='center', va='bottom', fontsize=9,
                 fontweight='bold')
         ax.text(i, c['inferencia_maximo_us'] + limite * .02,
                 f"de {br(c['inferencia_minimo_us'])} a {br(c['inferencia_maximo_us'])}",
                 ha='center', va='bottom', fontsize=7.5, color=CINZA)
     ax.set_ylim(0, limite)
     ax.set_yticks(np.arange(0, limite + passo / 2, passo))
-    ax.yaxis.set_major_formatter(lambda valor, _: br(valor, 3))
+    ax.yaxis.set_major_formatter(lambda valor, _: '0' if valor == 0 else br(valor, 2))
     ax.set_xticks(range(len(por_cenario)))
     ax.set_xticklabels(nomes, fontsize=8)
     ax.set_ylabel('Microssegundo por registro')
-    ax.set_title('Barra e número em negrito: mediana das repetições.\n'
-                 'Haste e números em cinza: do mínimo ao máximo.',
-                 loc='left', fontsize=8.5, fontweight='normal')
     grade(ax)
     if tem_tamanho:
         ax = eixos[0][1]
@@ -577,11 +600,14 @@ def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
         grade(ax)
     cenario_a = por_cenario[0]
     fig.suptitle('Tempo de inferência da linha de base em cada cenário', x=.01, ha='left')
-    fig.text(.01, .0, f"Medido em {milhar(cenario_a['registros_medidos'])} registros da "
-             'validação, os mesmos para todos os cenários. O tempo depende da máquina.\n'
-             'Em escuro, o cenário A, treinado com os três datasets.',
-             fontsize=7.5, color=CINZA)
-    fig.tight_layout(rect=[0, .07, 1, 1])
+    entradas = ([Patch(color=COR_DO_TEMPO),
+                 Line2D([0], [0], color='black', lw=.9, marker='_', markersize=7)],
+                ['Tempo de inferência (mediana das repetições, em negrito)',
+                 'Do mínimo ao máximo (em cinza)'])
+    _legenda_e_rodape(
+        fig, entradas, 2,
+        f"Medido em {milhar(cenario_a['registros_medidos'])} registros da validação, os "
+        'mesmos para todos os cenários. O tempo depende da máquina.')
     return salvar(fig, pasta, 'p05_e_custo')
 
 
