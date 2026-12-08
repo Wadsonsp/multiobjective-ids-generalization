@@ -69,7 +69,7 @@ validação do UNSW; ali o UNSW é um dataset não conhecido.
 |---|---|
 | Desempenho | Média, entre os três datasets, do erro do cenário A na validação de cada um |
 | Generalização | Média, entre os três datasets, do erro do cenário que não viu aquele dataset |
-| Custo | Tempo de inferência do cenário A, em microssegundos por registro |
+| Custo | Tempo de inferência do cenário A, em microssegundos por registro. Desde 08/12/2026 o custo inclui também o número de atributos (`ORIENTACOES.md`, decisão 17) |
 
 O erro é calculado de três formas, lado a lado: 1 − acurácia, 1 − acurácia balanceada e
 1 − F1-macro. Nenhuma delas foi escolhida como o erro do projeto. Qual guia o NSGA-II é
@@ -110,10 +110,10 @@ e as duas linhas de base saem comparáveis.
 | Quatro cenários; na generalização, o dataset medido não tem nenhum registro no treino | É o que separa domínio conhecido de domínio não conhecido | Minha, a confirmar |
 | Só treino e validação | O teste é lido uma única vez, no fim | Protocolo do projeto |
 | Métrica por dataset e depois a média | A validação do CIC é 37 vezes maior que a do UNSW; juntando tudo, o CIC decidiria a nota | Minha, a confirmar |
-| Acurácia, acurácia balanceada e F1-macro lado a lado nas tabelas, cada uma com a melhor resposta fixa, sem modelo. Nos gráficos, só a acurácia e o F1-macro | A acurácia balanceada ainda não foi tratada com os orientadores. Nenhuma métrica é eleita como o erro antes da decisão deles | A decidir com os orientadores |
+| Acurácia, acurácia balanceada e F1-macro lado a lado nas tabelas, cada uma com a melhor resposta fixa, sem modelo. Das três, o gráfico b mostra a acurácia e o F1-macro; as barras da linha de base mostram só o F1-macro, e a acurácia fica na tabela acadêmica | A acurácia balanceada ainda não foi tratada com os orientadores. Nenhuma métrica é eleita como o erro antes da decisão deles | A decidir com os orientadores |
 | Árvore com a configuração padrão, sem limite de profundidade | Não cria um parâmetro a justificar. A profundidade fica registrada | Minha, a confirmar |
 | Mínimo de 30 registros para um tipo entrar no gráfico por tipo | Com poucos registros, o recall de um tipo não tem significado | Minha, a confirmar |
-| Custo medido pelo tempo de inferência | É o custo de um IDS em operação | Minha, a confirmar |
+| Custo medido pelo tempo de inferência | É o custo de um IDS em operação | Minha, a confirmar. Desde 08/12/2026 o custo inclui também o número de atributos (`ORIENTACOES.md`, decisão 17) |
 
 ## Previsto
 
@@ -366,6 +366,9 @@ O CIC tem 76,6 % dos registros dessa conta.
   `p05_a2_linha_de_base_generalizacao.png`), com o mesmo tamanho e a mesma escala nos dois
   eixos. O último grupo de cada um dos dois é a média dos três datasets, e o rodapé diz que
   ela é a média simples, com o mesmo peso para cada dataset.
+- Em 08/12/2026, esses dois gráficos e o das matrizes de confusão foram trocados pelas
+  figuras no padrão acadêmico (seção "Gráficos"). Os números são os mesmos. A média continua
+  sendo o último grupo das barras, e a definição dela passou do rodapé para a legenda.
 
 **Previsto contra obtido:** as referências sem modelo e os tamanhos dos treinos bateram
 exatamente. A expectativa de queda com o dataset não conhecido se confirmou, com tamanho maior do
@@ -373,20 +376,73 @@ que eu supunha. A expectativa de a árvore acertar quase tudo nos próprios regi
 se confirmou. A expectativa de a árvore ficar "bem acima da referência sem modelo" com o
 dataset conhecido não se confirmou em um caso: a acurácia no CIC.
 
-Validado em: aguardando.
+Validado em: 08/12/2026.
 
 ## Gráficos
 
-Em `figuras/arvore/`:
+São dois grupos. As figuras da linha de base seguem o padrão acadêmico, aprovado em
+08/12/2026. Os gráficos de apoio (b, c, d, e) continuam no padrão anterior.
 
-Os sete gráficos seguem um padrão só, que é o dos dois primeiros:
+### Figuras da linha de base, no padrão acadêmico
+
+Em `figuras/arvore/academico/`. Em 08/12/2026 elas tomaram o lugar dos gráficos `p05_a1`,
+`p05_a2` e `p05_f`, que saíram do repositório. **Nenhum número foi medido de novo:** elas são
+desenhadas a partir de `p05_metricas.csv` e `p05_resumo.json`.
+
+Como gerar só este grupo, sem ler os datasets e sem tocar no resumo, nas tabelas desta nota nem
+nos outros gráficos: `python passos/p05_linha_de_base/executar.py --academico`. As opções
+`--com-acuracia` e `--com-hachura` mudam o gráfico de barras.
+
+O estilo é um bloco só (`ESTILO`, em `ids/academico.py`), igual para todas: fonte serifada,
+tons de azul e um único destaque em vermelho para o F1-macro, PDF vetorial e PNG com 300 dpi.
+O painel das matrizes e o gráfico de barras têm 16 cm de largura; cada matriz individual tem
+7,5 cm por 6,0 cm. Dentro da figura ficam só os dados e os eixos. O cenário, os parâmetros do
+modelo e a definição da média vão para a legenda. A fonte que eu pedi é a Times New Roman; os
+arquivos gravados foram gerados em uma máquina sem ela e saíram com a Liberation Serif, que
+tem as mesmas medidas.
+
+Para o desempenho (dataset conhecido) e para a generalização (dataset não conhecido), cada
+arquivo em PDF e em PNG:
+
+| Arquivo | O que mostra | Pergunta que responde |
+|---|---|---|
+| `p05_desempenho_barras` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com quatro métricas: recall de ataque, recall de benigno, precisão e F1-macro. O último grupo, depois da linha pontilhada, é a média simples dos três datasets: é o valor do objetivo, lido de `resumo['objetivos']` | Qual é o resultado da linha de base em desempenho? |
+| `p05_generalizacao_barras` | Generalização: os cenários B, C e D, cada um na validação do dataset que não entrou no treino (dataset não conhecido), com as mesmas métricas, o mesmo tamanho e a mesma escala. Aqui cada parcela da média vem de um cenário diferente (B, C e D): ela não é a medida de um modelo só | Qual é o resultado da linha de base em generalização? |
+| `p05_desempenho_matrizes` e `p05_generalizacao_matrizes` | As três matrizes de confusão em um painel só: (a) UNSW, (b) ToN e (c) CIC. Em cada célula, a taxa em relação ao total da classe real e, entre parênteses, a contagem. A cor segue a taxa, sempre de 0 a 100 %, e não a contagem | De onde vem cada grupo de barras? |
+| `p05_desempenho_matriz_unsw`, `_ton` e `_cic`, e os três de `p05_generalizacao_matriz_` | A mesma matriz de cada dataset, em um arquivo próprio, com a mesma escala de cor | A mesma, um dataset por vez |
+
+Os valores exatos das barras não estão escritos na figura. Eles ficam em
+`resultados/arvore/p05_tabela_academica.md` e `p05_tabela_academica.tex` (formato booktabs),
+com a acurácia e as contagens da validação. As quatro legendas de figura (as matrizes
+individuais usam a do painel) e a da tabela estão em
+`resultados/arvore/p05_legendas_academicas.md`. A tabela e as legendas são escritas pelo
+script. O teste `tests/test_p05_academico.py` confere cada célula das matrizes, cada barra, a
+média e cada célula da tabela contra as medidas; os PNG e os PDF gravados são conferidos só
+pela existência.
+
+Decisões deste grupo:
+
+| Decisão | Motivo | Situação |
+|---|---|---|
+| A acurácia fica fora do gráfico de barras e entra na tabela | Em um dataset desbalanceado, como o CIC, ela é dominada pela classe mais frequente | Minha, a confirmar |
+| A acurácia balanceada e o MCC ficam fora da tabela acadêmica | A acurácia balanceada ainda não foi tratada com os orientadores. O MCC saiu para a tabela ficar só com as métricas dos gráficos e a acurácia. As duas continuam nas tabelas desta nota | Minha, em 08/12/2026 |
+| Barras lisas, sem hachura | A hachura deixava o gráfico carregado. A desvantagem: em preto e branco, o recall de ataque e o F1-macro ficam com o mesmo tom de cinza. Por isso a legenda diz a ordem das barras em cada grupo | Minha, em 08/12/2026 |
+| Cor do texto das células pela razão de contraste, e não por um limiar fixo de 50 % | Perto de 50 % o azul ainda é claro, e o texto branco sobre ele fica pouco legível. Nos resultados atuais, só muda a célula de 52,0 % | Minha, a confirmar |
+| Eixo das barras com uma casa decimal, de 0,0 a 1,0 | Foi o que eu pedi para este grupo. Nos gráficos de apoio, o eixo de 0 a 1 tem duas casas | Minha, a confirmar |
+
+O que não foi verificado: se este visual e o formato das legendas correspondem a um padrão
+escrito do PPGIa ou da PUCPR. Nenhum documento do programa foi consultado.
+
+### Gráficos de apoio (b, c, d, e)
+
+Em `figuras/arvore/`. Os quatro seguem o padrão anterior:
 
 - **A cor da barra diz a métrica**, sempre a mesma cor para a mesma métrica. A exceção é o gráfico
   do tempo de inferência, em que cada cenário tem uma cor, e a legenda diz qual.
 - **O fundo colorido diz que o dataset é não conhecido.** Sem fundo, o dataset é conhecido.
 - **Painéis e rótulos iguais:** "Desempenho: dataset conhecido" e "Generalização: dataset não
-  conhecido", com o cenário e o treino escritos sob cada grupo. Na linha de base, cada um é
-  um gráfico; nos gráficos b, c e f, são painéis do mesmo gráfico, o de desempenho à esquerda.
+  conhecido", com o cenário e o treino escritos sob cada grupo. Nos gráficos b e c, são
+  painéis do mesmo gráfico, o de desempenho à esquerda.
 - **Legenda embaixo, centralizada.** O rodapé, quando há, vem sob ela.
 - **Eixos com duas casas; valores com três.**
 - **A acurácia balanceada não aparece nos gráficos.** Ela fica só nas tabelas desta nota,
@@ -395,13 +451,10 @@ Os sete gráficos seguem um padrão só, que é o dos dois primeiros:
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p05_a1_linha_de_base_desempenho.png` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com cinco métricas: recall de ataque, recall de benigno, precisão, acurácia e F1-macro. O último grupo, depois da linha tracejada e com os números em negrito, é a média dos três datasets: é o valor do objetivo, o mesmo das tabelas desta nota. Cada barra da média é a média simples das três barras da mesma cor | Qual é o resultado da linha de base em desempenho? |
-| `p05_a2_linha_de_base_generalizacao.png` | Generalização: os cenários B, C e D, cada um na validação do dataset que não entrou no treino (dataset não conhecido), com as mesmas métricas, a mesma escala nos dois eixos e o mesmo grupo de média. Aqui cada valor da média vem de um cenário diferente (B, C e D): ela não é a medida de um modelo só. O custo fica no gráfico e | Qual é o resultado da linha de base em generalização? |
 | `p05_b_conhecido_e_nao_conhecido.png` | A acurácia e o F1-macro em três painéis: dataset conhecido, controle com dois datasets no treino e dataset não conhecido. Cada barra traz a linha da melhor resposta fixa | Quanto se perde em um domínio não conhecido? E o que cada métrica mostra? |
 | `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não conhecido | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |
 | `p05_e_custo.png` | O tempo de inferência de cada cenário: mediana, mínimo e máximo. O tamanho da árvore saiu do gráfico por enquanto e continua na tabela de custo | Qual é o custo de partida? |
-| `p05_f_matrizes_de_confusao.png` | A matriz de confusão de cada um dos seis grupos de dataset dos dois primeiros gráficos, com as contagens, a parte de cada linha e as cinco métricas dos gráficos, que saem dela | De onde vem cada barra dos dois primeiros gráficos? |
 
 ## Verificações
 
@@ -475,3 +528,9 @@ minha.
   a lado e nenhuma é tratada como o erro.
 - O custo, na 2ª passada do NSGA-II, vai refletir também o tamanho da árvore, e não só a
   seleção de atributos. Vale decidir se a árvore continua sem limite de profundidade.
+- Em 08/12/2026, depois deste passo, os orientadores orientaram que o custo leva em conta,
+  por enquanto, o número de atributos e o tempo de inferência (`ORIENTACOES.md`, decisão 17).
+  Eu entendo que as duas medidas viram um número só; esse entendimento é meu, a confirmar, e a
+  regra para juntá-las ainda não está definida. As duas partes, na linha de base, são os 37
+  atributos e o tempo de inferência do cenário A. Nesta nota, "custo" continua sendo só o
+  tempo de inferência.

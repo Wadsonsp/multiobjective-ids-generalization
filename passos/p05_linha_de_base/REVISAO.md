@@ -155,3 +155,80 @@ nos dois gráficos. A orientação de formar um dataset único a partir dos trê
 treino era sempre com um dataset só. Isso não vale para o experimento com a MLP, que já
 treinava com os três datasets juntos. A mensagem define os sentidos estritos sem citar o
 estudo anterior.
+
+## Quinta revisão: figuras no padrão acadêmico (08/12/2026)
+
+**O que foi revisado.** O conjunto novo de figuras da linha de base (dez figuras em
+`figuras/arvore/academico/`), a tabela em Markdown e em LaTeX, as legendas, o módulo
+`ids/academico.py`, a parte nova do script e os testes. Revisão completa, por um segundo agente
+que não participou da produção. Ele não alterou o repositório e não tinha os datasets.
+
+**O que ele confirmou.** Todas as taxas, contagens, alturas de barra, médias, células da tabela
+e números das legendas batem com `p05_metricas.csv` e `p05_resumo.json`. As matrizes têm a
+classe real nas linhas e a prevista nas colunas. A figura de generalização usa, para cada
+dataset, o cenário que não treinou com ele. Nenhum arquivo já versionado mudou com a geração
+das figuras.
+
+| # | Tipo | Achado | O que foi feito |
+|---|---|---|---|
+| 41 | Erro | Um comentário do código dava o contraste do texto branco em uma célula de 52 % como 2,4 para 1; a conta dá 2,6 | Corrigido |
+| 42 | Risco | Os testes deixavam passar cinco erros feitos de propósito pelo revisor: texto das células em posição trocada (dois casos), cores da legenda invertidas, cor de uma barra trocada e a conta do contraste errada. Outros dois passavam depois de gerar os arquivos de novo: cabeçalho da tabela trocado e número de atributos digitado nas legendas | Testes reforçados. Os sete erros foram refeitos e agora são pegos |
+| 43 | Risco | Sem hachura, o recall de ataque e o F1-macro ficam com o mesmo tom em tons de cinza | A legenda passou a dizer a ordem das barras em cada grupo. A opção `--com-hachura` foi criada. As barras lisas são decisão minha |
+| 44 | Risco | A tabela em LaTeX cabia em 16 cm com folga de menos de 1 mm na fonte padrão e não cabia com Arial | Colunas mais juntas. A função diz com que fontes foi conferida |
+| 45 | Risco | O teste aceitava a largura de 16 cm com tolerância de 0,3 cm | Tolerância de 0,05 cm |
+| 46 | Risco | A tabela em LaTeX não protegia caracteres como `_` e `%` | Protegidos |
+| 47 | Clareza | Legenda das barras de generalização: "cada valor da média vem de um cenário diferente" podia ser lido como "cada métrica vem de um cenário" | Reescrito: "cada uma das três parcelas da média" |
+| 48 | Clareza | "Dataset que não tem nenhum registro no treino" podia ser lido como "nenhum registro idêntico" | Reescrito com a definição da nota: o treino do cenário não tem nenhum registro dele |
+| 49 | Clareza | As matrizes individuais não tinham legenda | As legendas dos dois painéis dizem que valem para elas |
+| 50 | Clareza | O texto que descrevia o conjunto dizia "16 cm" para todas as figuras e não dava o motivo de tirar o MCC da tabela | Corrigido |
+
+**O que ficou como estava.**
+
+- As legendas repetem "configuração padrão" e listam `random_state=42`. O texto vem do resumo
+  do passo, que é anterior a esta mudança.
+- O resumo gravado não tem a versão do scikit-learn; ela entra quando o passo rodar de novo na
+  máquina dos dados.
+- Os parâmetros do modelo aparecem inteiros nas quatro legendas.
+- A tabela acadêmica não traz o F1 de cada classe, que está no CSV.
+- Os PNG e os PDF gravados não são conferidos pelo conteúdo, só pela existência.
+- As figuras gravadas saíram com a fonte Liberation Serif; não havia Times New Roman na máquina
+  em que foram geradas.
+
+**O que o revisor não verificou.** Tudo o que exige os datasets. Se o visual e o formato das
+legendas correspondem a um padrão escrito do PPGIa ou da PUCPR. A compilação da tabela com o
+modelo de dissertação da PUCPR e a impressão em papel.
+
+## Regra de revisão a partir de 08/12/2026
+
+Revisão completa na entrega de um passo. Revisão curta, só de números e afirmações, em
+mensagens e ajustes pequenos. A regra está também no `ROTEIRO.md`.
+
+## Sexta revisão (curta): troca dos gráficos, validação e custo (08/12/2026)
+
+**O que foi revisado.** Só números e afirmações do texto novo: a seção "Gráficos" e os outros
+trechos alterados da nota, a linha do Passo 5 no `ROTEIRO.md`, a orientação de 08/12/2026 e a
+decisão 17 no `ORIENTACOES.md`, e a quinta revisão acima. O contexto: os gráficos `p05_a1`,
+`p05_a2` e `p05_f` foram trocados pelas figuras no padrão acadêmico, o Passo 5 foi validado e
+os orientadores disseram que o custo leva em conta, por enquanto, o número de atributos e o
+tempo de inferência.
+
+**O que ele confirmou.** Nenhum erro de número. Os números do roteiro, a tabela acadêmica e as
+legendas batem com os arquivos de resultado. A pasta `academico/` tem as dez figuras, cada uma
+em PDF e em PNG, e em `figuras/arvore/` restam só os gráficos b, c, d, e. As três opções de
+linha de comando citadas existem. Não sobrou menção aos gráficos trocados como se existissem.
+
+| # | Tipo | Achado | O que foi feito |
+|---|---|---|---|
+| 51 | Risco | Na nota, "os orientadores definiram" deixava o "número só" de custo parecer parte da orientação. No `ORIENTACOES.md` ele está como entendimento meu | Reescrito: a orientação é o que entra no custo; o número só é entendimento meu, a confirmar |
+| 52 | Risco | "É o pedido para este grupo" e "a fonte pedida" não diziam quem pediu | Reescrito: o pedido foi meu |
+| 53 | Clareza | O quadro dos três objetivos e a decisão "custo medido pelo tempo de inferência" tinham ficado como antes da decisão 17 | As duas linhas apontam para a decisão 17 |
+| 54 | Clareza | No roteiro, "Custo: 0,272" já não é o custo inteiro | A linha diz que é só o tempo de inferência, com os 37 atributos |
+| 55 | Clareza | A regra nova de revisão estava só neste arquivo | Acrescentada ao `ROTEIRO.md` |
+| 56 | Clareza | "O custo: em preto e branco" usava "custo" fora do sentido do objetivo; "as legendas das quatro figuras" convivia com "dez figuras" | Reescritos |
+
+**O que ficou como estava.** A nota diz que o padrão e as figuras foram "aprovados em
+08/12/2026", sem dizer por quem. Falta eu registrar quem aprovou.
+
+**O que o revisor não conferiu.** Os testes, o conteúdo visual das figuras, a compilação da
+tabela em LaTeX e o que a quinta revisão diz ter feito.
+
