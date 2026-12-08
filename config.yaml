@@ -47,6 +47,12 @@ linha_de_base:
   modelo: arvore                # classificador; os disponíveis estão em ids/modelos.py
   minimo_por_tipo: 30           # registros na validação para um tipo de ataque entrar no gráfico
 
+# NSGA-II, 1ª passada (Passo 6): erro e número de atributos
+nsga2_1a_passada:
+  modelo: arvore                # classificador; os disponíveis estão em ids/modelos.py
+  populacao: 24                 # soluções por geração
+  geracoes: 100
+
 # Medida do custo computacional (tempo de inferência)
 custo:
   registros: 65536              # registros classificados em cada medida

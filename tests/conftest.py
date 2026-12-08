@@ -127,3 +127,41 @@ def projeto_desigual(tmp_path):
     caminho = tmp_path / 'config.yaml'
     caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
     return caminho
+
+
+@pytest.fixture
+def projeto_com_troca(tmp_path):
+    """Três datasets em que mais atributos dão menos erro, para testar a seleção de atributos.
+
+    Em cada dataset, 600 registros diferentes entre si. O registro é ataque quando a soma de
+    IN_BYTES, OUT_BYTES e TCP_FLAGS passa de um limiar, que muda de um dataset para o outro.
+    Um atributo sozinho diz pouco, dois dizem mais, os três dizem quase tudo. PROTOCOL é ruído.
+    """
+    pasta = tmp_path / 'Datasets'
+    pasta.mkdir()
+    arquivos = {}
+    for k, (apelido, limiar) in enumerate((('A', 1500), ('B', 1400), ('C', 1600))):
+        gerador = np.random.default_rng(100 + k)
+        v1 = gerador.permutation(1000)[:600]          # sem repetição: registros todos diferentes
+        v2, v3 = gerador.integers(0, 1000, 600), gerador.integers(0, 1000, 600)
+        ruido = gerador.integers(0, 4, 600)
+        ataque = (v1 + v2 + v3) > limiar
+        tipos = np.where(~ataque, 'Benign', np.where(v2 % 4 == 0, 'raro', 'grande'))
+        linhas = list(zip(ruido.tolist(), v1.tolist(), v2.tolist(), v3.tolist(), tipos.tolist()))
+        df = _tabela(linhas, 'float64', ataque.astype(int).tolist())
+        df.to_parquet(pasta / f'{apelido}.parquet', index=False)
+        arquivos[apelido] = {'nome': f'dataset-{apelido}', 'arquivo': f'{apelido}.parquet'}
+    config = {
+        'seed': 42,
+        'datasets': {'pasta': 'Datasets', 'arquivos': arquivos},
+        'colunas': {'tipo_de_ataque': 'Attack', 'rotulo_binario': 'Label',
+                    'nome_do_benigno': 'benign',
+                    'fora_dos_atributos': ['IPV4_SRC_ADDR', 'IPV4_DST_ADDR', 'L4_SRC_PORT',
+                                           'L4_DST_PORT', 'MIN_TTL', 'MAX_TTL']},
+        'leitura': {'lote': 64},
+        'dados': {'pasta': 'dados'},
+        'divisao': {'treino': .70, 'validacao': .15, 'teste': .15},
+    }
+    caminho = tmp_path / 'config.yaml'
+    caminho.write_text(yaml.safe_dump(config, allow_unicode=True), encoding='utf-8')
+    return caminho
