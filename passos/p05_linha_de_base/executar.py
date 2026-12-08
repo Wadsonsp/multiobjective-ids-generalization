@@ -59,7 +59,6 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import pyarrow.parquet as pq
 import sklearn
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -67,6 +66,7 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from ids import academico, conferencia, configuracao, custo, dados, metricas, modelos  # noqa: E402
+from ids.cenarios import amostra_do_custo, ler, montar_cenarios  # noqa: E402
 from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
 from ids.graficos import ATAQUE, BENIGNO, CINZA, grade, plt, salvar  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
@@ -119,36 +119,8 @@ def enumerar(partes):
 # --------------------------------------------------------------------------------------
 # 1. Leitura
 # --------------------------------------------------------------------------------------
-def ler(caminho, atributos, extras=()):
-    """Lê os atributos como uma matriz de números e as colunas extras como vetores."""
-    tabela = pq.read_table(caminho, columns=atributos + list(extras))
-    X = np.column_stack([tabela.column(nome).to_numpy() for nome in atributos])
-    X = X.astype(np.float32, copy=False)
-    resto = {nome: tabela.column(nome).to_numpy(zero_copy_only=False) for nome in extras}
-    return X, resto
-
-
-def montar_cenarios(datasets):
-    """Cenário A com todos os datasets e um cenário para cada dataset deixado de fora."""
-    cenarios = [{'id': 'A', 'treina_com': list(datasets), 'fica_de_fora': None}]
-    for letra, fora in zip('BCDEFGHIJ', datasets):
-        cenarios.append({'id': letra, 'treina_com': [d for d in datasets if d != fora],
-                         'fica_de_fora': fora})
-    return cenarios
-
-
-def amostra_do_custo(validacoes, registros, seed):
-    """Os registros usados para medir o tempo: partes iguais da validação de cada dataset.
-
-    A mesma amostra, na mesma ordem, é usada para todos os modelos.
-    """
-    gerador = np.random.default_rng([seed, 5])
-    por_dataset = registros // len(validacoes)
-    partes = []
-    for i, (X, _, _) in enumerate(validacoes.values()):
-        quantos = min(len(X), por_dataset + (1 if i < registros % len(validacoes) else 0))
-        partes.append(X[np.sort(gerador.choice(len(X), size=quantos, replace=False))])
-    return np.ascontiguousarray(np.concatenate(partes))
+# A leitura, os cenários e a amostra do tempo de inferência ficam em ids/cenarios.py, para
+# os passos seguintes usarem os mesmos.
 
 
 # --------------------------------------------------------------------------------------
