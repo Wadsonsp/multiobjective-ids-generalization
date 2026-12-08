@@ -36,6 +36,20 @@ Depois do Passo 1, eu perguntei sobre os registros repetidos e os rótulos em co
 - A preferência dele é multiclasse, com balanceamento por classe, porque no binário o tipo
   que acontece muito acaba dominando. Para um primeiro resultado, o binário balanceado serve.
 
+## Orientação de 08/12/2026
+
+- O custo leva em conta, por enquanto, o número de atributos e o tempo de inferência.
+
+Eu entendo que as duas medidas viram um número só de custo. Esse entendimento é meu, a
+confirmar, e a regra para juntar as duas ainda não foi definida.
+
+Dois pontos que essa orientação abre, a levar aos orientadores (observações minhas):
+
+- Como juntar duas medidas de unidades diferentes (uma contagem e um tempo) em um número só.
+- Na 2ª passada do NSGA-II a quantidade de atributos é fixa (decisão 9). Nela, a parte do
+  custo que vem do número de atributos é igual para todas as soluções, e só o tempo de
+  inferência as distingue.
+
 ## Decisões
 
 | Nº | Assunto | Decisão | Origem |
@@ -49,14 +63,15 @@ Depois do Passo 1, eu perguntei sobre os registros repetidos e os rótulos em co
 | 6 | Tipos de ataque | Mostrar em gráfico a participação de cada tipo de ataque, antes e depois de cada tratamento | Orientador 2 |
 | 7 | Generalização | Treinar em dois datasets e testar no terceiro, nas três combinações. O resultado por dataset entra como relatório | Minha, a confirmar |
 | 8 | NSGA-II, 1ª passada | Dois objetivos: erro e número de atributos. Quantidade escolhida: a da solução da fronteira mais próxima do ponto ideal (erro 0 e nenhum atributo), com os dois eixos na mesma escala, de 0 a 1. A regra é declarada antes de rodar. Em 07/12/2026 eu larguei a regra anterior, de tolerância fixa no erro, que era minha e tinha um parâmetro arbitrário | Passada e critério: orientador (o ideal é o que estiver mais próximo de 0). Leitura de 0 como o ponto ideal dos dois objetivos e a forma de colocar os eixos na mesma escala: minhas, a confirmar |
-| 9 | NSGA-II, 2ª passada | Quantidade de atributos fixa. Três objetivos: desempenho, generalização e custo. Custo medido pelo tempo de inferência | Passada: orientadores. Medida do custo: minha, a confirmar |
+| 9 | NSGA-II, 2ª passada | Quantidade de atributos fixa. Três objetivos: desempenho, generalização e custo. O que entra no custo está na decisão 17 | Passada: orientadores |
 | 10 | Configuração do NSGA-II | População de 24, 100 gerações, seed 42, operadores padrão do pymoo | Minha, a confirmar |
 | 11 | Classificador | Árvore de decisão nesta rodada. A MLP entra depois, no mesmo protocolo, para a comparação | Minha, a confirmar |
 | 12 | Métricas com validação e teste desbalanceados | Calculadas por dataset e depois tiradas em média, para os três pesarem igual | Minha, a confirmar |
 | 13 | Linha de base (Passo 5) | O classificador com os 37 atributos, sem seleção, em quatro cenários: A com os três datasets (desempenho e custo) e um cenário para cada dataset deixado de fora (generalização). Só treino e validação; o teste não é lido | Minha, a confirmar |
 | 14 | Qual métrica é o erro | Ainda não decidido. A linha de base mede a acurácia, a acurácia balanceada e o F1-macro lado a lado, cada uma com o piso sem modelo (a melhor resposta fixa), além dos recalls, da precisão e do MCC. A acurácia balanceada ainda não foi tratada com os orientadores, e por isso nenhuma métrica é apresentada como o erro. Pergunta a levar: qual das três é o erro do NSGA-II? A escolha é feita antes da 1ª passada | A decidir com os orientadores |
 | 15 | Árvore de decisão | Configuração padrão do scikit-learn, sem limite de profundidade, seed 42. A profundidade e o número de folhas ficam registrados | Minha, a confirmar |
-| 16 | Medida do custo | Tempo de inferência por registro, em 65.536 registros da validação (partes iguais dos três datasets, os mesmos para todos os modelos), em lotes de 4.096, com 2 aquecimentos e 7 repetições; fica a mediana. Medido sempre na mesma máquina | Minha, a confirmar |
+| 16 | Medida do tempo de inferência, uma das duas partes do custo (decisão 17) | Tempo de inferência por registro, em 65.536 registros da validação (partes iguais dos três datasets, os mesmos para todos os modelos), em lotes de 4.096, com 2 aquecimentos e 7 repetições; fica a mediana. Medido sempre na mesma máquina | Minha, a confirmar |
+| 17 | Custo | Por enquanto, leva em conta o número de atributos e o tempo de inferência, juntados em um número só. A regra para juntar os dois não está definida. Até 08/12/2026 o custo era só o tempo de inferência, e é assim que a linha de base (Passo 5) o relata | O que entra no custo: orientadores, em 08/12/2026. Um número só: entendimento meu, a confirmar. Regra para juntar: a definir com os orientadores |
 
 ## O que fica fora desta rodada
 
