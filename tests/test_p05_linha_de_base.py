@@ -160,11 +160,14 @@ def test_recall_por_tipo_e_arquivos(resultado):
                  'p05_referencias_sem_modelo.csv', 'p05_recall_por_tipo_de_ataque.csv',
                  'p05_verificacoes.json'):
         assert (pasta / 'p05' / 'resultados' / 'arvore' / nome).stat().st_size > 0
-    for nome in ('p05_a1_linha_de_base_desempenho', 'p05_a2_linha_de_base_generalizacao',
-                 'p05_b_conhecido_e_nao_conhecido',
-                 'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque',
-                 'p05_e_custo', 'p05_f_matrizes_de_confusao'):
+    for nome in ('p05_b_conhecido_e_nao_conhecido', 'p05_c_recall_de_ataque_e_de_benigno',
+                 'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo',
+                 'academico/p05_desempenho_barras', 'academico/p05_desempenho_matrizes',
+                 'academico/p05_generalizacao_barras', 'academico/p05_generalizacao_matrizes'):
         assert (pasta / 'p05' / 'figuras' / 'arvore' / f'{nome}.png').stat().st_size > 0
+    for nome in ('p05_tabela_academica.md', 'p05_tabela_academica.tex',
+                 'p05_legendas_academicas.md'):
+        assert (pasta / 'p05' / 'resultados' / 'arvore' / nome).stat().st_size > 0
     assert (pasta / 'dados' / 'p05_linha_de_base' / 'arvore' / 'cenario_A.joblib').exists()
 
 
@@ -197,118 +200,7 @@ def test_redesenhar_nao_muda_os_numeros(resultado, projeto_desigual):
     assert refeito['sem_modelo']['media_dos_datasets'] == pytest.approx(
         resumo['sem_modelo']['media_dos_datasets'])
     assert sorted(f.stem for f in figuras.glob('*.png')) == [
-        'p05_a1_linha_de_base_desempenho', 'p05_a2_linha_de_base_generalizacao',
-        'p05_b_conhecido_e_nao_conhecido',
-        'p05_c_recall_de_ataque_e_de_benigno', 'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo',
-        'p05_f_matrizes_de_confusao']
-
-
-def test_o_grupo_da_media_do_grafico_vem_dos_objetivos(resultado):
-    """No gráfico da linha de base, o último grupo de cada painel é a média dos datasets, lida
-    de resumo['objetivos']: o gráfico não calcula nem digita esse número."""
-    import matplotlib.pyplot as plt
-    passo5 = carregar_passo('p05_linha_de_base')
-    resumo, linhas = resultado[0], resultado[1]
-    datasets = sorted({l['dataset'] for l in linhas})
-    metricas = list(passo5.METRICAS_DOS_GRAFICOS)
-    for nome in ('desempenho', 'generalizacao'):
-        fig, ax = plt.subplots()
-        passo5._barras_de_metricas(ax, lambda d, m: .5, datasets, metricas,
-                                   [f'Validação do {d}' for d in datasets],
-                                   media=resumo['objetivos'][nome])
-        alturas = [barra.get_height() for barra in ax.patches]
-        assert len(alturas) == len(metricas) * (len(datasets) + 1)
-        assert alturas[:-len(metricas)] == [.5] * len(metricas) * len(datasets)
-        assert alturas[-len(metricas):] == pytest.approx(
-            [resumo['objetivos'][nome][m] for m in metricas])
-        rotulos = [r.get_text() for r in ax.get_xticklabels()]
-        assert len(rotulos) == len(datasets) + 1 and rotulos[-1].startswith('Média dos ')
-        # Os números escritos sobre o grupo da média são os dos objetivos, com três casas.
-        escritos = [texto.get_text() for texto in ax.texts][-len(metricas):]
-        assert escritos == [passo5.br(resumo['objetivos'][nome][m]) for m in metricas]
-        plt.close(fig)
-
-
-def test_as_duas_figuras_da_linha_de_base_mostram_o_que_o_nome_diz(resultado):
-    """A figura de desempenho traz o cenário A e a média de desempenho; a de generalização traz
-    o cenário que não treinou com cada dataset e a média de generalização. Nada trocado."""
-    passo5 = carregar_passo('p05_linha_de_base')
-    resumo, linhas = resultado[0], resultado[1]
-    datasets = sorted({l['dataset'] for l in linhas})
-    por_cenario, objetivos = resumo['cenarios'], resumo['objetivos']
-    assert objetivos['desempenho'] != objetivos['generalizacao']
-    desempenho, generalizacao = passo5.paineis_da_linha_de_base(por_cenario, objetivos, datasets)
-
-    assert desempenho['arquivo'] == 'p05_a1_linha_de_base_desempenho'
-    assert desempenho['titulo'].startswith('Desempenho: dataset conhecido')
-    assert desempenho['cenario_de'] == {d: 'A' for d in datasets}
-    assert desempenho['media'] == objetivos['desempenho'] and not desempenho['fundo']
-
-    assert generalizacao['arquivo'] == 'p05_a2_linha_de_base_generalizacao'
-    assert generalizacao['titulo'].startswith('Generalização: dataset não conhecido')
-    de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
-    assert generalizacao['cenario_de'] == de_fora and 'A' not in de_fora.values()
-    assert generalizacao['media'] == objetivos['generalizacao'] and generalizacao['fundo']
-
-    # A média de cada figura é a média das barras dos datasets que ela mostra.
-    validacao = {(l['cenario'], l['dataset']): l for l in linhas if l['parte'] == 'validacao'}
-    for painel in (desempenho, generalizacao):
-        for metrica in passo5.METRICAS_DOS_GRAFICOS:
-            barras = [validacao[painel['cenario_de'][d], d][metrica] for d in datasets]
-            assert painel['media'][metrica] == pytest.approx(np.mean(barras))
-
-
-def test_as_duas_figuras_desenhadas_batem_com_as_medidas(resultado, monkeypatch, tmp_path):
-    """Confere as figuras como elas saem de figura_linha_de_base, e não só as suas peças: nome
-    do arquivo, título, rótulos, altura, cor e número de cada barra, média, escala e tamanho."""
-    from matplotlib.colors import to_hex
-    passo5 = carregar_passo('p05_linha_de_base')
-    resumo, linhas = resultado[0], resultado[1]
-    datasets = sorted({l['dataset'] for l in linhas})
-    por_cenario, objetivos = resumo['cenarios'], resumo['objetivos']
-    metricas = list(passo5.METRICAS_DOS_GRAFICOS)
-    desenhadas = []
-    monkeypatch.setattr(passo5, 'salvar',
-                        lambda fig, pasta, nome: desenhadas.append((nome, fig)) or nome)
-    passo5.figura_linha_de_base(linhas, por_cenario, objetivos, datasets, 'Árvore de decisão',
-                                resumo['atributos'], 'frase do modelo', tmp_path)
-    assert [nome for nome, _ in desenhadas] == ['p05_a1_linha_de_base_desempenho',
-                                                'p05_a2_linha_de_base_generalizacao']
-    # A acurácia balanceada fica só nas tabelas da nota: não aparece nos gráficos.
-    assert 'acuracia_balanceada' not in metricas and 'acuracia_balanceada' in passo5.METRICAS_DO_ERRO
-    assert metricas == ['recall_ataque', 'recall_benigno', 'precisao', 'acuracia', 'f1_macro']
-
-    # O que cada figura deve mostrar, tirado direto das medidas, sem passar pelo código do passo.
-    validacao = [l for l in linhas if l['parte'] == 'validacao']
-    do_a = {l['dataset']: l for l in validacao if l['cenario'] == 'A'}
-    de_fora = {l['dataset']: l for l in validacao if not l['no_treino']}
-    assert sorted(do_a) == sorted(de_fora) == datasets
-    esperado = (('Desempenho: dataset conhecido', do_a, objetivos['desempenho']),
-                ('Generalização: dataset não conhecido', de_fora, objetivos['generalizacao']))
-
-    for (nome, fig), (titulo, medidas, media) in zip(desenhadas, esperado):
-        ax, = fig.axes
-        assert ax.get_title(loc='left').startswith(titulo)
-        barras = [barra for grupo in ax.containers for barra in grupo]
-        alturas = [m[metrica] for m in (*[medidas[d] for d in datasets], media)
-                   for metrica in metricas]
-        assert [b.get_height() for b in barras] == pytest.approx(alturas)
-        assert [to_hex(b.get_facecolor()) for b in barras] == [
-            passo5.CORES_DAS_METRICAS[m].lower() for m in metricas] * (len(datasets) + 1)
-        # O número escrito sobre cada barra é o da própria barra; os da média, em negrito.
-        escritos = [texto for texto in ax.texts]
-        assert [texto.get_text() for texto in escritos] == [passo5.br(a) for a in alturas]
-        assert [texto.get_fontweight() == 'bold' for texto in escritos] == (
-            [False] * len(metricas) * len(datasets) + [True] * len(metricas))
-        rotulos = [r.get_text() for r in ax.get_xticklabels()]
-        for d, rotulo in zip(datasets, rotulos):
-            assert rotulo.startswith(f'Validação do {d}\ncenário {medidas[d]["cenario"]}: ')
-        assert rotulos[-1].startswith('Média dos ') and len(rotulos) == len(datasets) + 1
-        assert any(texto.get_text() == passo5.RODAPE_DA_MEDIA for texto in fig.texts)
-        assert any(texto.get_text() == 'frase do modelo' for texto in fig.texts)
-
-    # As duas figuras têm o mesmo tamanho e a mesma escala nos dois eixos.
-    (_, uma), (_, outra) = desenhadas
-    assert tuple(uma.get_size_inches()) == tuple(outra.get_size_inches())
-    assert uma.axes[0].get_ylim() == outra.axes[0].get_ylim()
-    assert uma.axes[0].get_xlim() == outra.axes[0].get_xlim()
+        'p05_b_conhecido_e_nao_conhecido', 'p05_c_recall_de_ataque_e_de_benigno',
+        'p05_d_recall_por_tipo_de_ataque', 'p05_e_custo']
+    # As figuras da linha de base (barras e matrizes) saem no padrão acadêmico, na subpasta.
+    assert len(list((figuras / 'academico').glob('*.png'))) == 2 * (2 + len(resumo['cenarios']) - 1)
