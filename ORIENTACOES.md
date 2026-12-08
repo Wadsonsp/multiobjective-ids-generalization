@@ -38,6 +38,7 @@ Depois do Passo 1, eu perguntei sobre os registros repetidos e os rótulos em co
 
 ## Orientação de 08/12/2026
 
+- O padrão visual acadêmico e as figuras novas da linha de base (Passo 5) foram aprovados.
 - O custo leva em conta, por enquanto, o número de atributos e o tempo de inferência.
 
 Eu entendo que as duas medidas viram um número só de custo. Esse entendimento é meu, a

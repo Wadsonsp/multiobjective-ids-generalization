@@ -380,8 +380,8 @@ Validado em: 08/12/2026.
 
 ## Gráficos
 
-São dois grupos. As figuras da linha de base seguem o padrão acadêmico, aprovado em
-08/12/2026. Os gráficos de apoio (b, c, d, e) continuam no padrão anterior.
+São dois grupos. As figuras da linha de base seguem o padrão acadêmico, aprovado pelos
+orientadores em 08/12/2026. Os gráficos de apoio (b, c, d, e) continuam no padrão anterior.
 
 ### Figuras da linha de base, no padrão acadêmico
 

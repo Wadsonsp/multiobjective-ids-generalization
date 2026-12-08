@@ -226,8 +226,9 @@ linha de comando citadas existem. Não sobrou menção aos gráficos trocados co
 | 55 | Clareza | A regra nova de revisão estava só neste arquivo | Acrescentada ao `ROTEIRO.md` |
 | 56 | Clareza | "O custo: em preto e branco" usava "custo" fora do sentido do objetivo; "as legendas das quatro figuras" convivia com "dez figuras" | Reescritos |
 
-**O que ficou como estava.** A nota diz que o padrão e as figuras foram "aprovados em
-08/12/2026", sem dizer por quem. Falta eu registrar quem aprovou.
+**Depois da revisão.** A nota dizia que o padrão e as figuras foram "aprovados em
+08/12/2026", sem dizer por quem. Eu registrei na nota e no `ORIENTACOES.md`: foram os
+orientadores. Esta frase não passou pelo revisor.
 
 **O que o revisor não conferiu.** Os testes, o conteúdo visual das figuras, a compilação da
 tabela em LaTeX e o que a quinta revisão diz ter feito.

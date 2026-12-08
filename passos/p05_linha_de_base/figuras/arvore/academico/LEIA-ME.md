@@ -1,6 +1,6 @@
 # Figuras da linha de base no padrão acadêmico
 
-Figuras do Passo 5, aprovadas em 08/12/2026. São desenhadas a partir dos resultados gravados
+Figuras do Passo 5, aprovadas pelos orientadores em 08/12/2026. São desenhadas a partir dos resultados gravados
 (`p05_metricas.csv` e `p05_resumo.json`); nenhum número é digitado.
 
 Como gerar, sem ler os datasets:
