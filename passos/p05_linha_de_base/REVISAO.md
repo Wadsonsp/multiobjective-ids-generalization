@@ -71,3 +71,36 @@ revisor calculou.
 - Os tempos, que dependem da máquina.
 - Os números dos Passos 1 a 4, dos quais ele só comparou os resumos entre si.
 - Se os 37 atributos têm o mesmo significado e a mesma unidade nos três datasets.
+
+## Segunda revisão: as duas figuras da linha de base (07/12/2026, à noite)
+
+**O que mudou e foi revisado.** O gráfico da linha de base foi dividido em dois
+(`p05_a1_linha_de_base_desempenho.png` e `p05_a2_linha_de_base_generalizacao.png`) e ganhou,
+em cada um, o grupo "Média dos três datasets". Um segundo agente, que não participou da
+mudança, conferiu as figuras, o código, os testes e o texto. A partir daqui este arquivo usa
+"dataset não conhecido", o termo atual.
+
+**O que ele confirmou.** Os 36 valores por dataset e as 12 médias escritos nas duas figuras
+são iguais aos de `p05_metricas.csv` e de `p05_resumo.json`. A média vem de
+`resumo['objetivos']`; não é digitada nem calculada dentro da figura. O `--redesenhar` não
+muda o resumo, as tabelas nem a nota, e os gráficos b, c, d e e saem idênticos.
+
+| # | Tipo | Achado | O que foi feito |
+|---|---|---|---|
+| 23 | Risco | As duas figuras tinham a mesma escala vertical, mas a horizontal diferia: o fundo colorido alargava o eixo só na de generalização | A escala horizontal foi fixada nas duas. Um teste confere tamanho e escala dos dois eixos |
+| 24 | Risco | O gráfico não dizia que a média é simples, com o mesmo peso por dataset. Pelas contagens somadas os valores são outros, porque o CIC pesa mais | Rodapé nas duas figuras. A nota diz que, na generalização, cada valor da média vem de um cenário diferente |
+| 25 | Erro de rótulo | O título e o rodapé do gráfico das matrizes de confusão falavam em "gráfico da linha de base", no singular | Corrigidos para "gráficos"; o título passou a dizer "de cada dataset" |
+| 26 | Risco alto | Os testes novos conferiam as peças da figura, e não a figura final. Nove trocas feitas pelo revisor passavam, entre elas dar a uma figura a média da outra | Teste novo, que confere as duas figuras como são desenhadas: arquivo, título, rótulos, altura, cor e número de cada barra, negrito da média, rodapé, tamanho e escala. As nove trocas e mais uma agora são pegas |
+| 27 | Redação | Na nota, "com a mesma escala" valia só para o eixo vertical, e a frase sobre a média vinha antes da que explica a divisão | Reescrito |
+| 28 | Resíduo | Um comentário do código ainda dizia "primeiro gráfico" | Corrigido |
+
+**O que ficou como estava, por ser anterior a esta mudança.**
+
+- O zero do eixo vertical aparece como "0", e não "0,00".
+- A frase dos parâmetros termina em "Seed teve o valor fixado =42.", que é o texto pedido.
+- Um parágrafo histórico da nota ("Ajustes de apresentação") ainda fala em "piso sem modelo".
+- Ao redesenhar, os PDF que não mudaram ganham uma data nova e aparecem como alterados no git.
+- A ligação entre cada figura e a sua média é feita pela ordem de duas listas. O teste novo
+  pega a troca.
+
+**O que o revisor não verificou.** O mesmo da primeira revisão: tudo o que exige os datasets.

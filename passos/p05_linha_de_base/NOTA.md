@@ -358,6 +358,13 @@ O CIC tem 76,6 % dos registros dessa conta.
 - Na segunda versão, eu chamei a melhor resposta fixa de "piso" de cada métrica e escrevi que
   a árvore ficava abaixo "nas 9 comparações". A revisão independente mostrou que ela não é
   piso para o F1-macro e que uma das 9 é empate. O texto acima já está corrigido.
+- Até a noite de 07/12/2026, o gráfico da linha de base mostrava só o valor de cada dataset.
+  As médias dos três datasets, que são os valores dos objetivos e que eu citava no texto, não
+  apareciam em nenhum gráfico. Na mesma data, esse gráfico foi dividido em dois, um de
+  desempenho e outro de generalização (`p05_a1_linha_de_base_desempenho.png` e
+  `p05_a2_linha_de_base_generalizacao.png`), com o mesmo tamanho e a mesma escala nos dois
+  eixos. O último grupo de cada um dos dois é a média dos três datasets, e o rodapé diz que
+  ela é a média simples, com o mesmo peso para cada dataset.
 
 **Previsto contra obtido:** as referências sem modelo e os tamanhos dos treinos bateram
 exatamente. A expectativa de queda com o dataset não conhecido se confirmou, com tamanho maior do
@@ -371,24 +378,26 @@ Validado em: aguardando.
 
 Em `figuras/arvore/`:
 
-Os seis gráficos seguem um padrão só, que é o do primeiro:
+Os sete gráficos seguem um padrão só, que é o dos dois primeiros:
 
 - **A cor da barra diz a métrica**, sempre a mesma cor para a mesma métrica. A exceção é o gráfico
   do tempo de inferência, em que cada cenário tem uma cor, e a legenda diz qual.
 - **O fundo colorido diz que o dataset é não conhecido.** Sem fundo, o dataset é conhecido.
-- **Painéis e rótulos iguais:** "Desempenho: dataset conhecido" à esquerda e "Generalização:
-  dataset não conhecido" à direita, com o cenário e o treino escritos sob cada grupo.
+- **Painéis e rótulos iguais:** "Desempenho: dataset conhecido" e "Generalização: dataset não
+  conhecido", com o cenário e o treino escritos sob cada grupo. Na linha de base, cada um é
+  um gráfico; nos gráficos b, c e f, são painéis do mesmo gráfico, o de desempenho à esquerda.
 - **Legenda embaixo, centralizada.** O rodapé, quando há, vem sob ela.
 - **Eixos com duas casas; valores com três.**
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p05_a_linha_de_base.png` | A linha de base como na tabela dos cenários: à esquerda, o cenário A na validação de cada dataset (desempenho); à direita, os cenários B, C e D, cada um na validação do dataset que não entrou no treino (generalização). O custo fica no gráfico e | Quais são os resultados da linha de base em desempenho e em generalização? |
+| `p05_a1_linha_de_base_desempenho.png` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com as seis métricas. O último grupo, depois da linha tracejada e com os números em negrito, é a média dos três datasets: é o valor do objetivo, o mesmo das tabelas desta nota. Cada barra da média é a média simples das três barras da mesma cor | Qual é o resultado da linha de base em desempenho? |
+| `p05_a2_linha_de_base_generalizacao.png` | Generalização: os cenários B, C e D, cada um na validação do dataset que não entrou no treino (dataset não conhecido), com as mesmas métricas, a mesma escala nos dois eixos e o mesmo grupo de média. Aqui cada valor da média vem de um cenário diferente (B, C e D): ela não é a medida de um modelo só. O custo fica no gráfico e | Qual é o resultado da linha de base em generalização? |
 | `p05_b_conhecido_e_nao_conhecido.png` | As três métricas candidatas a erro (acurácia, acurácia balanceada e F1-macro) em três painéis: dataset conhecido, controle com dois datasets no treino e dataset não conhecido. Cada barra traz a linha da melhor resposta fixa | Quanto se perde em um domínio não conhecido? E o que cada métrica mostra? |
 | `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não conhecido | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |
 | `p05_e_custo.png` | O tempo de inferência de cada cenário: mediana, mínimo e máximo. O tamanho da árvore saiu do gráfico por enquanto e continua na tabela de custo | Qual é o custo de partida? |
-| `p05_f_matrizes_de_confusao.png` | A matriz de confusão de cada um dos seis grupos do primeiro gráfico, com as contagens, a parte de cada linha e as seis métricas que saem dela | De onde vem cada barra do primeiro gráfico? |
+| `p05_f_matrizes_de_confusao.png` | A matriz de confusão de cada um dos seis grupos de dataset dos dois primeiros gráficos, com as contagens, a parte de cada linha e as seis métricas que saem dela | De onde vem cada barra dos dois primeiros gráficos? |
 
 ## Verificações
 
@@ -424,6 +433,8 @@ Os testes automáticos conferem as fórmulas das métricas contra as do scikit-l
   nela. No cenário A, o máximo das 7 repetições é o dobro do mínimo.
 - **Média simples entre datasets.** Cada dataset pesa igual, embora a validação do CIC seja
   37 vezes maior que a do UNSW. A tabela "juntando as três validações" mostra a outra conta.
+  Usar a média, e não a mediana ou o pior dataset, é decisão minha, a confirmar. Com três
+  valores, a mediana seria só o valor do meio e ignoraria o pior dataset.
 - **A validação vai ser usada duas vezes.** O NSGA-II vai escolher atributos olhando a mesma
   validação em que a linha de base foi medida. A comparação entre os dois, na validação,
   favorece o NSGA-II. A comparação justa é a do teste, no fim.

@@ -77,20 +77,29 @@ MODELO_PADRAO = 'arvore'
 MINIMO_POR_TIPO = 30
 CUSTO_PADRAO = {'registros': 65536, 'lote': 4096, 'aquecimentos': 2, 'repeticoes': 7}
 
-# Padrão de todos os gráficos do passo, que é o do gráfico da linha de base (p05_a):
+# Padrão de todos os gráficos do passo, que é o dos gráficos da linha de base (p05_a1 e
+# p05_a2):
 #   - a cor de uma barra diz qual é a métrica, sempre a mesma cor para a mesma métrica;
 #   - o fundo colorido diz que o dataset é não conhecido; sem fundo, o dataset é conhecido;
 #   - a legenda fica embaixo, centralizada, em uma linha; o rodapé, quando há, vem sob ela.
 COR_FORA = '#D55E00'          # fundo do dataset não conhecido (com transparência)
 TRANSPARENCIA_DO_FUNDO = .10
-# No gráfico do tempo de inferência, cada cenário tem uma cor, tirada da paleta do primeiro
-# gráfico, na ordem em que as cores aparecem nele. Ali a cor diz o cenário, e a legenda avisa.
+# No gráfico do tempo de inferência, cada cenário tem uma cor, tirada da paleta dos gráficos
+# da linha de base, na ordem em que as cores aparecem neles. Ali a cor diz o cenário, e a
+# legenda avisa.
 CORES_DOS_CENARIOS = ('#E69F00', '#0072B2', '#009E73', '#56B4E9', '#4C4C4C', '#CC79A7')
 CORES_DAS_METRICAS = {'recall_ataque': ATAQUE, 'recall_benigno': BENIGNO, 'precisao': '#009E73',
                       'acuracia': '#56B4E9', 'acuracia_balanceada': '#4C4C4C',
                       'f1_macro': '#CC79A7'}
 # As três métricas candidatas a virar o erro do NSGA-II. Nenhuma foi escolhida ainda.
 METRICAS_DO_ERRO = ('acuracia', 'acuracia_balanceada', 'f1_macro')
+DISTANCIA_DA_MEDIA = .25  # espaço a mais entre os datasets e o grupo da média, nos gráficos
+RODAPE_DA_MEDIA = ('Média dos datasets: média simples dos valores de cada métrica, com o mesmo '
+                   'peso para cada dataset. Não é a métrica calculada com os registros dos '
+                   'datasets somados.')
+# A linha de base sai em duas figuras: (objetivo em resumo['objetivos'], nome do arquivo).
+FIGURAS_DA_LINHA_DE_BASE = (('desempenho', 'p05_a1_linha_de_base_desempenho'),
+                            ('generalizacao', 'p05_a2_linha_de_base_generalizacao'))
 ERRO_DE = {'acuracia': 'erro_pela_acuracia', 'acuracia_balanceada': 'erro_pela_acuracia_balanceada',
            'f1_macro': 'erro_pelo_f1_macro'}
 NOMES_DAS_METRICAS = {'recall_ataque': 'Recall de ataque', 'recall_benigno': 'Recall de benigno',
@@ -371,11 +380,14 @@ def _eixo_de_0_a_1(ax, rotulo):
     grade(ax)
 
 
-def _barras_de_metricas(ax, valor, datasets, metricas, rotulos, fundo=False, referencia=None):
+def _barras_de_metricas(ax, valor, datasets, metricas, rotulos, fundo=False, referencia=None,
+                        media=None):
     """Um painel no padrão do passo: um grupo por dataset, uma barra por métrica.
 
     `valor(dataset, metrica)` devolve a altura da barra. `referencia`, quando dada, devolve a
     melhor resposta fixa daquela métrica naquele dataset, desenhada como linha pontilhada.
+    `media`, quando dada, é um dicionário métrica -> média dos datasets: vira um último grupo,
+    separado dos outros por uma linha, com o número em negrito.
     """
     largura = .8 / len(metricas)
     for j, apelido in enumerate(datasets):
@@ -397,8 +409,24 @@ def _barras_de_metricas(ax, valor, datasets, metricas, rotulos, fundo=False, ref
                     base_do_rotulo = r
             ax.text(x, base_do_rotulo + .015, br(v), ha='center', va='bottom', fontsize=6.5,
                     rotation=90)
-    ax.set_xticks(range(len(datasets)))
+    posicoes, rotulos = list(range(len(datasets))), list(rotulos)
+    if media is not None:
+        j = len(datasets) + DISTANCIA_DA_MEDIA
+        ax.axvline(len(datasets) - .5 + DISTANCIA_DA_MEDIA / 2, color=CINZA, lw=.8, ls='--')
+        if fundo:
+            ax.axvspan(j - .47, j + .47, color=COR_FORA, alpha=TRANSPARENCIA_DO_FUNDO, lw=0)
+        for i, metrica in enumerate(metricas):
+            x = j + (i - (len(metricas) - 1) / 2) * largura
+            ax.bar(x, media[metrica], largura * .92, color=CORES_DAS_METRICAS[metrica])
+            ax.text(x, media[metrica] + .015, br(media[metrica]), ha='center', va='bottom',
+                    fontsize=6.5, rotation=90, fontweight='bold')
+        posicoes.append(j)
+        quantos = {2: 'dois', 3: 'três', 4: 'quatro'}.get(len(datasets), len(datasets))
+        rotulos.append(f"Média dos {quantos} datasets\n{enumerar(datasets)}")
+    ax.set_xticks(posicoes)
     ax.set_xticklabels(rotulos, fontsize=8)
+    if media is not None:
+        ax.get_xticklabels()[-1].set_fontweight('bold')
 
 
 def _legenda_e_rodape(fig, entradas, ncol, rodape='', topo=1.0):
@@ -431,26 +459,45 @@ def _paineis_conhecido_e_nao_conhecido(por_cenario, datasets):
              de_fora, rotulos(de_fora), True))
 
 
-def figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos, frase,
-                         pasta):
-    """A linha de base como na tabela dos cenários: A nos três; B, C e D no não conhecido."""
-    nomes = list(CORES_DAS_METRICAS)
-    fig, eixos = plt.subplots(1, 2, figsize=(3.3 * len(datasets) * 2 + 1.4, 4.9), sharey=True)
+def paineis_da_linha_de_base(por_cenario, objetivos, datasets):
+    """O que cada uma das duas figuras da linha de base mostra, e de onde vem a sua média."""
     paineis = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
-    for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
-        _barras_de_metricas(ax, lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m], datasets,
-                            nomes, rotulos, fundo)
-        ax.set_title(titulo, loc='left', fontsize=9.5)
-        _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
+    return [{'arquivo': arquivo, 'titulo': titulo, 'cenario_de': cenario_de, 'rotulos': rotulos,
+             'fundo': fundo, 'media': objetivos[objetivo]}
+            for (titulo, cenario_de, rotulos, fundo), (objetivo, arquivo)
+            in zip(paineis, FIGURAS_DA_LINHA_DE_BASE)]
+
+
+def figura_linha_de_base(linhas, por_cenario, objetivos, datasets, titulo_do_modelo, atributos,
+                         frase, pasta):
+    """A linha de base como na tabela dos cenários, em duas figuras com a mesma escala.
+
+    p05_a1: desempenho, o cenário A na validação de cada dataset (dataset conhecido).
+    p05_a2: generalização, os cenários B, C e D, cada um na validação do dataset que não
+    entrou no treino (dataset não conhecido).
+    O último grupo de cada figura é a média dos datasets, que é o valor do objetivo: vem de
+    `objetivos`, o mesmo dicionário que alimenta o resumo e as tabelas da nota.
+    """
+    nomes = list(CORES_DAS_METRICAS)
+    arquivos = []
+    for painel in paineis_da_linha_de_base(por_cenario, objetivos, datasets):
+        fig, ax = plt.subplots(figsize=(2.75 * (len(datasets) + 1) + 1.9, 4.9))
+        _barras_de_metricas(ax, lambda d, m, c=painel['cenario_de']: _linha(linhas, c[d], d)[m],
+                            datasets, nomes, painel['rotulos'], painel['fundo'],
+                            media=painel['media'])
+        ax.set_title(painel['titulo'], loc='left', fontsize=9.5)
+        _eixo_de_0_a_1(ax, 'Valor na validação')
+        # A mesma escala nas duas figuras, nos dois eixos, para comparar uma sobre a outra.
         ax.set_ylim(0, 1.28)
-    fig.suptitle(f'Linha de base: {titulo_do_modelo.lower()} com todos os {atributos} '
-                 'atributos', x=.01, y=.985, ha='left')
-    # Segunda linha do título: a configuração do modelo, em uma frase.
-    fig.text(.01, .935, frase, fontsize=8.5, ha='left', va='top')
-    fig.legend(*eixos[0].get_legend_handles_labels(), ncol=6, loc='lower center',
-               bbox_to_anchor=(.5, 0), fontsize=8, frameon=False)
-    fig.tight_layout(rect=[0, .06, 1, .93])
-    return salvar(fig, pasta, 'p05_a_linha_de_base')
+        ax.set_xlim(-.68, len(datasets) + DISTANCIA_DA_MEDIA + .68)
+        fig.suptitle(f'Linha de base: {titulo_do_modelo.lower()} com todos os {atributos} '
+                     'atributos', x=.01, y=.985, ha='left')
+        # Segunda linha do título: a configuração do modelo, em uma frase.
+        fig.text(.01, .935, frase, fontsize=8.5, ha='left', va='top')
+        _legenda_e_rodape(fig, ax.get_legend_handles_labels(), len(nomes), RODAPE_DA_MEDIA,
+                          topo=.93)
+        arquivos.append(salvar(fig, pasta, painel['arquivo']))
+    return arquivos
 
 
 def figura_conhecido_e_nao_conhecido(linhas, por_cenario, sem_modelo, datasets, pasta):
@@ -553,9 +600,9 @@ def figura_por_tipo(tipos, datasets, minimo, pasta):
 def figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta):
     """A matriz de confusão por trás de cada grupo de barras do gráfico da linha de base.
 
-    Uma matriz para cada grupo do p05_a, na mesma ordem: à esquerda os três datasets
-    conhecidos (cenário A); à direita, com o fundo colorido, os três não conhecidos. Sob cada
-    matriz vão as seis métricas que saem dela, com as cores do p05_a.
+    Uma matriz para cada grupo de dataset do p05_a1 e do p05_a2, na mesma ordem: à esquerda os
+    três datasets conhecidos (cenário A); à direita, com o fundo colorido, os três não
+    conhecidos. Sob cada matriz vão as seis métricas que saem dela, com as mesmas cores.
     """
     metricas_do_grafico = list(CORES_DAS_METRICAS)
     paineis = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
@@ -595,13 +642,13 @@ def figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta):
                         ha='center', va='center', fontsize=10)
                 ax.text(x + .05, y, br(l[metrica]), transform=ax.transAxes, ha='left',
                         va='center', fontsize=8)
-    fig.suptitle('Matriz de confusão de cada grupo do gráfico da linha de base', x=.01,
+    fig.suptitle('Matriz de confusão de cada dataset dos gráficos da linha de base', x=.01,
                  y=.985, ha='left')
     _legenda_e_rodape(
         fig, ([Patch(color=CORES_DAS_METRICAS[m]) for m in metricas_do_grafico],
               [NOMES_DAS_METRICAS[m] for m in metricas_do_grafico]), len(metricas_do_grafico),
         'Em cada célula: a contagem e a parte da linha. Sob cada matriz: as seis métricas que '
-        'saem dela, as mesmas do gráfico da linha de base.\n'
+        'saem dela, as mesmas dos gráficos da linha de base.\n'
         'Recall de ataque = detectados / ataques. Recall de benigno = acertados / benignos. '
         'Precisão = detectados / (detectados + alarmes falsos). Acurácia = acertos / total.\n'
         'Acurácia balanceada = média dos dois recalls. F1-macro = média do F1 de ataque e do '
@@ -855,9 +902,9 @@ def gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, 
 # --------------------------------------------------------------------------------------
 # 6. Execução
 # --------------------------------------------------------------------------------------
-def gravar_figuras(pasta, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
+def gravar_figuras(pasta, linhas, por_cenario, objetivos, sem_modelo, tipos, datasets, minimo,
                    titulo_do_modelo, atributos, frase_do_modelo):
-    figura_linha_de_base(linhas, por_cenario, datasets, titulo_do_modelo, atributos,
+    figura_linha_de_base(linhas, por_cenario, objetivos, datasets, titulo_do_modelo, atributos,
                          frase_do_modelo, pasta)
     figura_conhecido_e_nao_conhecido(linhas, por_cenario, sem_modelo, datasets, pasta)
     figura_recalls(linhas, por_cenario, datasets, pasta)
@@ -917,8 +964,8 @@ def redesenhar(caminho_config=None, pasta=PASTA, nome_do_modelo=None):
     salvar_json(resultados / 'p05_resumo.json', resumo)
     gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
-    gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   resumo['titulo_do_modelo'], resumo['atributos'],
+    gravar_figuras(figuras, linhas, por_cenario, objetivos, sem_modelo, tipos, datasets,
+                   minimo, resumo['titulo_do_modelo'], resumo['atributos'],
                    modelos.frase_dos_parametros(nome_do_modelo, resumo['seed']))
     mostrar(objetivos, sem_modelo, linhas, datasets)
     print(f'\nResumo em {resultados}\nFiguras em {figuras}')
@@ -992,8 +1039,8 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, resumo_do_pa
     salvar_json(resultados / 'p05_verificacoes.json', verificacoes)
     gravar_tabelas(pasta, nome_do_modelo, resumo, linhas, linhas_de_referencia, datasets)
     figuras = pasta / 'figuras' / nome_do_modelo
-    gravar_figuras(figuras, linhas, por_cenario, sem_modelo, tipos, datasets, minimo,
-                   titulo_do_modelo, len(atributos),
+    gravar_figuras(figuras, linhas, por_cenario, objetivos, sem_modelo, tipos, datasets,
+                   minimo, titulo_do_modelo, len(atributos),
                    modelos.frase_dos_parametros(nome_do_modelo, config['seed']))
     mostrar(objetivos, sem_modelo, linhas, datasets)
     print('\nVerificações:')
