@@ -1,7 +1,8 @@
 Materiais de estudo da dissertação: arquivos de construção (estado em 08/12/2026)
 
-Este pacote guarda o que constrói o Estúdio e os flashcards. Ele é particular: não publicar em
-repositório público.
+Este branch guarda o que constrói o Estúdio e os flashcards. Ele é separado do `main` e do
+`recomeco-2026-12` e não faz parte do código da dissertação. O Wadson decidiu, em 08/12/2026,
+guardá-lo neste repositório, que é público.
 
 Conteúdo
   estudo.html          fonte do Estúdio (257 cartões)
@@ -25,5 +26,5 @@ Estado
   e mostram gráficos antigos. Só atualizar depois que o Wadson validar o Passo 5.
 
 Como usar em um chat novo
-  Anexar este arquivo e pedir: "Use os arquivos de construção deste pacote para atualizar o
-  Estúdio e os flashcards."
+  Baixar este branch em uma pasta à parte:
+    git clone --branch materiais-de-estudo --single-branch https://github.com/Wadsonsp/multiobjective-ids-generalization materiais
