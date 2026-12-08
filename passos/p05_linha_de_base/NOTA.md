@@ -110,7 +110,7 @@ e as duas linhas de base saem comparáveis.
 | Quatro cenários; na generalização, o dataset medido não tem nenhum registro no treino | É o que separa domínio conhecido de domínio não conhecido | Minha, a confirmar |
 | Só treino e validação | O teste é lido uma única vez, no fim | Protocolo do projeto |
 | Métrica por dataset e depois a média | A validação do CIC é 37 vezes maior que a do UNSW; juntando tudo, o CIC decidiria a nota | Minha, a confirmar |
-| Acurácia, acurácia balanceada e F1-macro lado a lado, cada uma com o seu piso sem modelo | A acurácia balanceada ainda não foi tratada com os orientadores. Nenhuma métrica é eleita como o erro antes da decisão deles | A decidir com os orientadores |
+| Acurácia, acurácia balanceada e F1-macro lado a lado nas tabelas, cada uma com a melhor resposta fixa, sem modelo. Nos gráficos, só a acurácia e o F1-macro | A acurácia balanceada ainda não foi tratada com os orientadores. Nenhuma métrica é eleita como o erro antes da decisão deles | A decidir com os orientadores |
 | Árvore com a configuração padrão, sem limite de profundidade | Não cria um parâmetro a justificar. A profundidade fica registrada | Minha, a confirmar |
 | Mínimo de 30 registros para um tipo entrar no gráfico por tipo | Com poucos registros, o recall de um tipo não tem significado | Minha, a confirmar |
 | Custo medido pelo tempo de inferência | É o custo de um IDS em operação | Minha, a confirmar |
@@ -152,9 +152,10 @@ de `resultados/arvore/p05_resumo.json` e `resultados/arvore/p05_metricas.csv`.
 trocados por "dataset conhecido" e "dataset não conhecido", porque "fora do treino" podia ser lido
 como "na validação". Depois, "dataset não visto" passou a "dataset não conhecido", que
 é o oposto direto de "dataset conhecido"; na literatura em inglês, o termo é "unseen". A acurácia balanceada ainda não foi tratada com
-os orientadores. Por isso ela deixou de ser o número de destaque: a nota e o gráfico principal
-mostram agora a acurácia, a acurácia balanceada e o F1-macro lado a lado, cada uma com o seu
-piso sem modelo. Nenhum número medido mudou: o resumo e as figuras foram refeitos a partir dos
+os orientadores. Por isso ela deixou de ser o número de destaque: as tabelas desta nota mostram
+a acurácia, a acurácia balanceada e o F1-macro lado a lado, cada uma com a melhor resposta
+fixa, sem modelo. Na noite do mesmo dia, a acurácia balanceada saiu de todos os gráficos e
+ficou só nas tabelas. Nenhum número medido mudou: o resumo e as figuras foram refeitos a partir dos
 resultados gravados, com `python passos/p05_linha_de_base/executar.py --redesenhar`. A figura
 das duas métricas foi incorporada à figura b, e a do custo passou a se chamar `p05_e_custo`.
 
@@ -388,16 +389,19 @@ Os sete gráficos seguem um padrão só, que é o dos dois primeiros:
   um gráfico; nos gráficos b, c e f, são painéis do mesmo gráfico, o de desempenho à esquerda.
 - **Legenda embaixo, centralizada.** O rodapé, quando há, vem sob ela.
 - **Eixos com duas casas; valores com três.**
+- **A acurácia balanceada não aparece nos gráficos.** Ela fica só nas tabelas desta nota,
+  porque ainda não foi tratada com os orientadores e não entra em nenhum objetivo. A decisão
+  é de 07/12/2026.
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p05_a1_linha_de_base_desempenho.png` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com as seis métricas. O último grupo, depois da linha tracejada e com os números em negrito, é a média dos três datasets: é o valor do objetivo, o mesmo das tabelas desta nota. Cada barra da média é a média simples das três barras da mesma cor | Qual é o resultado da linha de base em desempenho? |
+| `p05_a1_linha_de_base_desempenho.png` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com cinco métricas: recall de ataque, recall de benigno, precisão, acurácia e F1-macro. O último grupo, depois da linha tracejada e com os números em negrito, é a média dos três datasets: é o valor do objetivo, o mesmo das tabelas desta nota. Cada barra da média é a média simples das três barras da mesma cor | Qual é o resultado da linha de base em desempenho? |
 | `p05_a2_linha_de_base_generalizacao.png` | Generalização: os cenários B, C e D, cada um na validação do dataset que não entrou no treino (dataset não conhecido), com as mesmas métricas, a mesma escala nos dois eixos e o mesmo grupo de média. Aqui cada valor da média vem de um cenário diferente (B, C e D): ela não é a medida de um modelo só. O custo fica no gráfico e | Qual é o resultado da linha de base em generalização? |
-| `p05_b_conhecido_e_nao_conhecido.png` | As três métricas candidatas a erro (acurácia, acurácia balanceada e F1-macro) em três painéis: dataset conhecido, controle com dois datasets no treino e dataset não conhecido. Cada barra traz a linha da melhor resposta fixa | Quanto se perde em um domínio não conhecido? E o que cada métrica mostra? |
+| `p05_b_conhecido_e_nao_conhecido.png` | A acurácia e o F1-macro em três painéis: dataset conhecido, controle com dois datasets no treino e dataset não conhecido. Cada barra traz a linha da melhor resposta fixa | Quanto se perde em um domínio não conhecido? E o que cada métrica mostra? |
 | `p05_c_recall_de_ataque_e_de_benigno.png` | Os dois recalls, com o dataset conhecido e com o dataset não conhecido | O erro vem de deixar passar ataque ou de alarme falso? |
 | `p05_d_recall_por_tipo_de_ataque.png` | O recall de cada tipo de ataque, nos dois casos | O tipo dominante esconde os outros? |
 | `p05_e_custo.png` | O tempo de inferência de cada cenário: mediana, mínimo e máximo. O tamanho da árvore saiu do gráfico por enquanto e continua na tabela de custo | Qual é o custo de partida? |
-| `p05_f_matrizes_de_confusao.png` | A matriz de confusão de cada um dos seis grupos de dataset dos dois primeiros gráficos, com as contagens, a parte de cada linha e as seis métricas que saem dela | De onde vem cada barra dos dois primeiros gráficos? |
+| `p05_f_matrizes_de_confusao.png` | A matriz de confusão de cada um dos seis grupos de dataset dos dois primeiros gráficos, com as contagens, a parte de cada linha e as cinco métricas dos gráficos, que saem dela | De onde vem cada barra dos dois primeiros gráficos? |
 
 ## Verificações
 

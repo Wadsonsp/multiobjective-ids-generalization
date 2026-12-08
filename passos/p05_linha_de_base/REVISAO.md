@@ -104,3 +104,32 @@ muda o resumo, as tabelas nem a nota, e os gráficos b, c, d e e saem idênticos
   pega a troca.
 
 **O que o revisor não verificou.** O mesmo da primeira revisão: tudo o que exige os datasets.
+
+## Terceira revisão: gráficos sem a acurácia balanceada e mensagens (07/12/2026, à noite)
+
+**O que mudou e foi revisado.** A acurácia balanceada saiu de todos os gráficos e ficou só nas
+tabelas da nota. Os gráficos a1, a2 e f passaram a ter cinco métricas, e o b, duas. O revisor
+conferiu também o rascunho das mensagens aos orientadores: cada número contra os arquivos de
+resultado e contra o gráfico que a mensagem manda anexar.
+
+**O que ele confirmou.** Nenhum número dos quatro gráficos nem das mensagens diverge dos
+arquivos. Nenhum gráfico menciona a acurácia balanceada, e ela continua nas tabelas. O
+`--redesenhar` não muda o resumo, as tabelas, a nota nem os sete gráficos.
+
+| # | Tipo | Achado | O que foi feito |
+|---|---|---|---|
+| 29 | Erro | Um parágrafo da nota ainda dizia que "o gráfico principal" mostra a acurácia balanceada | Reescrito |
+| 30 | Risco | A nota e o script ainda chamavam a melhor resposta fixa de "piso sem modelo" em três lugares | Corrigidos na nota e no script. O `ORIENTACOES.md` ficou como estava: a linha é sobre a métrica do erro, que será tratada depois |
+| 31 | Risco | Mensagem: "por causa dos alarmes falsos" atribuía causa não testada à precisão do CIC | A mensagem passou a dar só as contagens |
+| 32 | Risco | Mensagem: "treino balanceado único: 155.928 registros" podia ser lida como o treino dos quatro cenários | A mensagem diz o tamanho do treino do cenário A e o dos cenários B, C e D |
+| 33 | Risco | Mensagem: "a medida é ruidosa" só se sustenta no cenário A | A mensagem diz que os valores são medianas e relata a faixa do cenário A |
+| 34 | Risco | Mensagem: "deixa passar a maior parte dos ataques" omitia que o recall de benigno também cai | A mensagem dá os dois recalls médios e diz que a soma dos dois fica abaixo de 1 nos três datasets |
+| 35 | Risco | A versão curta das mensagens dava o custo sem dizer que é mediana e falava em "dois primeiros gráficos" | Corrigido |
+
+**O que ficou como estava.**
+
+- A mensagem dá como próximo passo a 1ª aplicação do NSGA-II e, ao mesmo tempo, diz que o
+  erro de pipeline não foi descartado. A ordem das duas coisas é decisão do Wadson.
+- No gráfico b, em cinco barras o número fica acima da linha pontilhada e pode ser lido como
+  o valor da linha. O gráfico b não vai anexado em nenhuma mensagem.
+- No gráfico f há uma faixa vazia entre as métricas e a legenda.

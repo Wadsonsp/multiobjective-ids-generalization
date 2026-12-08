@@ -28,8 +28,10 @@ Os três objetivos da linha de base:
 
 O erro é calculado de três formas, lado a lado: 1 - acurácia, 1 - acurácia balanceada e
 1 - F1-macro. Nenhuma delas foi escolhida como o erro do projeto: a escolha é dos orientadores.
-Cada métrica vem com o seu piso sem modelo, que é a melhor resposta fixa: o maior valor entre
-responder sempre benigno e responder sempre ataque, sem olhar nenhum atributo.
+Cada métrica vem com a melhor resposta fixa, sem modelo: o maior valor entre responder sempre
+benigno e responder sempre ataque, sem olhar nenhum atributo. Ela é uma referência, e não um
+piso para toda métrica. Nos gráficos entram a acurácia e o F1-macro; a acurácia balanceada fica
+só nas tabelas da nota.
 
 O que este script lê: o treino balanceado (Passo 4) e a validação de cada dataset (Passo 3).
 O teste não é lido: ele fica guardado para o fim do projeto.
@@ -93,6 +95,9 @@ CORES_DAS_METRICAS = {'recall_ataque': ATAQUE, 'recall_benigno': BENIGNO, 'preci
                       'f1_macro': '#CC79A7'}
 # As três métricas candidatas a virar o erro do NSGA-II. Nenhuma foi escolhida ainda.
 METRICAS_DO_ERRO = ('acuracia', 'acuracia_balanceada', 'f1_macro')
+# As métricas que aparecem nos gráficos. A acurácia balanceada fica só nas tabelas da nota:
+# ela ainda não foi tratada com os orientadores e não entra em nenhum objetivo.
+METRICAS_DOS_GRAFICOS = ('recall_ataque', 'recall_benigno', 'precisao', 'acuracia', 'f1_macro')
 DISTANCIA_DA_MEDIA = .25  # espaço a mais entre os datasets e o grupo da média, nos gráficos
 RODAPE_DA_MEDIA = ('Média dos datasets: média simples dos valores de cada métrica, com o mesmo '
                    'peso para cada dataset. Não é a métrica calculada com os registros dos '
@@ -267,7 +272,8 @@ def resumir_objetivos(linhas, por_cenario, datasets):
 
 
 def melhor_resposta_fixa(linhas_de_referencia, datasets):
-    """O piso de cada métrica: o maior valor entre responder sempre benigno e sempre ataque."""
+    """A melhor resposta fixa de cada métrica: o maior valor entre responder sempre benigno e
+    responder sempre ataque. É uma referência, e não um piso para toda métrica."""
     por_dataset = {}
     for apelido in datasets:
         do_dataset = [r for r in linhas_de_referencia if r['dataset'] == apelido]
@@ -478,7 +484,7 @@ def figura_linha_de_base(linhas, por_cenario, objetivos, datasets, titulo_do_mod
     O último grupo de cada figura é a média dos datasets, que é o valor do objetivo: vem de
     `objetivos`, o mesmo dicionário que alimenta o resumo e as tabelas da nota.
     """
-    nomes = list(CORES_DAS_METRICAS)
+    nomes = list(METRICAS_DOS_GRAFICOS)
     arquivos = []
     for painel in paineis_da_linha_de_base(por_cenario, objetivos, datasets):
         fig, ax = plt.subplots(figsize=(2.75 * (len(datasets) + 1) + 1.9, 4.9))
@@ -501,7 +507,8 @@ def figura_linha_de_base(linhas, por_cenario, objetivos, datasets, titulo_do_mod
 
 
 def figura_conhecido_e_nao_conhecido(linhas, por_cenario, sem_modelo, datasets, pasta):
-    """As três métricas candidatas a erro, com a melhor resposta fixa de cada uma."""
+    """A acurácia e o F1-macro, com a melhor resposta fixa de cada uma."""
+    metricas = [m for m in METRICAS_DO_ERRO if m in METRICAS_DOS_GRAFICOS]
     de_fora = {c['fica_de_fora']: c['cenario'] for c in por_cenario if c['fica_de_fora']}
     conhecido, nao_conhecido = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
 
@@ -520,15 +527,15 @@ def figura_conhecido_e_nao_conhecido(linhas, por_cenario, sem_modelo, datasets, 
     for ax, (titulo, cenario_de, rotulos, fundo) in zip(eixos, paineis):
         valor = com_dois if cenario_de is None else (
             lambda d, m, c=cenario_de: _linha(linhas, c[d], d)[m])
-        _barras_de_metricas(ax, valor, datasets, METRICAS_DO_ERRO, rotulos, fundo,
+        _barras_de_metricas(ax, valor, datasets, metricas, rotulos, fundo,
                             referencia=lambda d, m: sem_modelo['por_dataset'][d][m]['valor'])
         ax.set_title(titulo, loc='left', fontsize=9.5)
         _eixo_de_0_a_1(ax, 'Valor na validação' if ax is eixos[0] else '')
         ax.set_ylim(0, 1.28)
-    fig.suptitle('As três métricas candidatas a erro, com a melhor resposta fixa de cada uma',
-                 x=.01, ha='left')
+    fig.suptitle(f'{enumerar([NOMES_DAS_METRICAS[m] for m in metricas])}, com a melhor '
+                 'resposta fixa de cada uma', x=.01, ha='left')
     _legenda_e_rodape(
-        fig, eixos[0].get_legend_handles_labels(), 4,
+        fig, eixos[0].get_legend_handles_labels(), len(metricas) + 1,
         'Linha pontilhada: a melhor resposta fixa, que é o maior valor entre responder sempre '
         'benigno e responder sempre ataque. Ela é escolhida conhecendo a proporção do dataset.')
     return salvar(fig, pasta, 'p05_b_conhecido_e_nao_conhecido')
@@ -602,9 +609,9 @@ def figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta):
 
     Uma matriz para cada grupo de dataset do p05_a1 e do p05_a2, na mesma ordem: à esquerda os
     três datasets conhecidos (cenário A); à direita, com o fundo colorido, os três não
-    conhecidos. Sob cada matriz vão as seis métricas que saem dela, com as mesmas cores.
+    conhecidos. Sob cada matriz vão as métricas dos gráficos, que saem dela, com as mesmas cores.
     """
-    metricas_do_grafico = list(CORES_DAS_METRICAS)
+    metricas_do_grafico = list(METRICAS_DOS_GRAFICOS)
     paineis = _paineis_conhecido_e_nao_conhecido(por_cenario, datasets)
     n = len(datasets)
     fig, eixos = plt.subplots(1, 2 * n, figsize=(2.45 * 2 * n + .8, 5.0))
@@ -635,7 +642,7 @@ def figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta):
             for lado in ax.spines.values():
                 lado.set_visible(False)
             ax.set_title(rotulos[j], fontsize=8, fontweight='normal')
-            # As seis métricas que saem desta matriz, com as cores do gráfico da linha de base.
+            # As métricas que saem desta matriz, com as cores dos gráficos da linha de base.
             for k, metrica in enumerate(metricas_do_grafico):
                 x, y = (k % 3) / 3 + .06, -.20 - .10 * (k // 3)
                 ax.text(x, y, '\u25a0', color=CORES_DAS_METRICAS[metrica], transform=ax.transAxes,
@@ -647,12 +654,12 @@ def figura_matrizes_de_confusao(linhas, por_cenario, datasets, pasta):
     _legenda_e_rodape(
         fig, ([Patch(color=CORES_DAS_METRICAS[m]) for m in metricas_do_grafico],
               [NOMES_DAS_METRICAS[m] for m in metricas_do_grafico]), len(metricas_do_grafico),
-        'Em cada célula: a contagem e a parte da linha. Sob cada matriz: as seis métricas que '
-        'saem dela, as mesmas dos gráficos da linha de base.\n'
+        'Em cada célula: a contagem e a parte da linha. Sob cada matriz: as métricas que saem '
+        'dela, as mesmas dos gráficos da linha de base.\n'
         'Recall de ataque = detectados / ataques. Recall de benigno = acertados / benignos. '
-        'Precisão = detectados / (detectados + alarmes falsos). Acurácia = acertos / total.\n'
-        'Acurácia balanceada = média dos dois recalls. F1-macro = média do F1 de ataque e do '
-        'F1 de benigno.', topo=.9)
+        'Precisão = detectados / (detectados + alarmes falsos).\n'
+        'Acurácia = acertos / total. F1-macro = média do F1 de ataque e do F1 de benigno.',
+        topo=.9)
     # Cabeçalho de cada metade e fundo colorido na metade do dataset não conhecido. As
     # medidas são em frações da altura de uma matriz, para acompanhar o tamanho da figura.
     caixa = eixos[0].get_position()

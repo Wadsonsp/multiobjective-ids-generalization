@@ -210,7 +210,7 @@ def test_o_grupo_da_media_do_grafico_vem_dos_objetivos(resultado):
     passo5 = carregar_passo('p05_linha_de_base')
     resumo, linhas = resultado[0], resultado[1]
     datasets = sorted({l['dataset'] for l in linhas})
-    metricas = list(passo5.CORES_DAS_METRICAS)
+    metricas = list(passo5.METRICAS_DOS_GRAFICOS)
     for nome in ('desempenho', 'generalizacao'):
         fig, ax = plt.subplots()
         passo5._barras_de_metricas(ax, lambda d, m: .5, datasets, metricas,
@@ -253,7 +253,7 @@ def test_as_duas_figuras_da_linha_de_base_mostram_o_que_o_nome_diz(resultado):
     # A média de cada figura é a média das barras dos datasets que ela mostra.
     validacao = {(l['cenario'], l['dataset']): l for l in linhas if l['parte'] == 'validacao'}
     for painel in (desempenho, generalizacao):
-        for metrica in passo5.CORES_DAS_METRICAS:
+        for metrica in passo5.METRICAS_DOS_GRAFICOS:
             barras = [validacao[painel['cenario_de'][d], d][metrica] for d in datasets]
             assert painel['media'][metrica] == pytest.approx(np.mean(barras))
 
@@ -266,7 +266,7 @@ def test_as_duas_figuras_desenhadas_batem_com_as_medidas(resultado, monkeypatch,
     resumo, linhas = resultado[0], resultado[1]
     datasets = sorted({l['dataset'] for l in linhas})
     por_cenario, objetivos = resumo['cenarios'], resumo['objetivos']
-    metricas = list(passo5.CORES_DAS_METRICAS)
+    metricas = list(passo5.METRICAS_DOS_GRAFICOS)
     desenhadas = []
     monkeypatch.setattr(passo5, 'salvar',
                         lambda fig, pasta, nome: desenhadas.append((nome, fig)) or nome)
@@ -274,6 +274,9 @@ def test_as_duas_figuras_desenhadas_batem_com_as_medidas(resultado, monkeypatch,
                                 resumo['atributos'], 'frase do modelo', tmp_path)
     assert [nome for nome, _ in desenhadas] == ['p05_a1_linha_de_base_desempenho',
                                                 'p05_a2_linha_de_base_generalizacao']
+    # A acurácia balanceada fica só nas tabelas da nota: não aparece nos gráficos.
+    assert 'acuracia_balanceada' not in metricas and 'acuracia_balanceada' in passo5.METRICAS_DO_ERRO
+    assert metricas == ['recall_ataque', 'recall_benigno', 'precisao', 'acuracia', 'f1_macro']
 
     # O que cada figura deve mostrar, tirado direto das medidas, sem passar pelo código do passo.
     validacao = [l for l in linhas if l['parte'] == 'validacao']
