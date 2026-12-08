@@ -133,3 +133,25 @@ arquivos. Nenhum gráfico menciona a acurácia balanceada, e ela continua nas ta
 - No gráfico b, em cinco barras o número fica acima da linha pontilhada e pode ser lido como
   o valor da linha. O gráfico b não vai anexado em nenhuma mensagem.
 - No gráfico f há uma faixa vazia entre as métricas e a legenda.
+
+## Quarta revisão: mensagem sobre os níveis intra- e cross-dataset (07/12/2026, à noite)
+
+**O que foi revisado.** O rascunho de uma mensagem aos orientadores que justifica a ausência do
+F1 intra-dataset estrito (treinar em um dataset só e medir nele mesmo) e liga os dois gráficos
+da linha de base aos níveis intra- e cross-dataset do objetivo geral da dissertação.
+
+**O que ele confirmou.** Os oito valores de F1-macro citados conferem com os arquivos e estão
+nos dois gráficos. A orientação de formar um dataset único a partir dos três está registrada.
+
+| # | Tipo | Achado | O que foi feito |
+|---|---|---|---|
+| 36 | Erro | O rascunho dizia que o desempenho é medido "no mesmo modelo que o NSGA-II vai avaliar: um só". Os Passos 6 e 7 não existem, o uso do cenário A é decisão a confirmar, e cada seleção será avaliada em quatro modelos | Frase retirada. A mensagem diz que definir o desempenho sobre o treino com os três datasets é decisão a confirmar |
+| 37 | Erro | Um dos três motivos (a figura mantém a leitura por dataset) não era motivo para deixar o intra-dataset estrito de fora | Retirado da lista |
+| 38 | Risco | Chamar o primeiro gráfico de "nível intra-dataset" redefinia o termo, e a ressalva vinha depois do rótulo | A mensagem usa os títulos dos gráficos e diz que nenhum dos dois é o sentido estrito |
+| 39 | Risco | O rascunho não reconhecia o que fica sem resposta sem o intra-dataset estrito | A mensagem diz: quanto o treino conjunto muda o resultado de cada dataset |
+| 40 | Risco | "O dataset medido está no treino" podia ser lido como vazamento | Reescrito: o treino tem registros do dataset, e a medida é na validação |
+
+**O que eu corrigi na sugestão do revisor.** Ele propôs escrever que, no estudo anterior, o
+treino era sempre com um dataset só. Isso não vale para o experimento com a MLP, que já
+treinava com os três datasets juntos. A mensagem define os sentidos estritos sem citar o
+estudo anterior.
