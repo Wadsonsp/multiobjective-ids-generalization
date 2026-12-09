@@ -37,3 +37,7 @@ Resultados/mlp_conjunto*/execucao.lock
 Resultados/mlp_conjunto*/geracoes/
 Resultados/mlp_conjunto*/progresso.json
 Resultados/mlp_conjunto*/logs/
+
+.olauth
+.olcli.json
+.olignore.local
