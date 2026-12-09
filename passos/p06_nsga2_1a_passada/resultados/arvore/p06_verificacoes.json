@@ -1,0 +1,67 @@
+[
+  {
+    "verificacao": "O treino é o do Passo 4",
+    "situacao": "ok",
+    "detalhe": "155928 registros e 77964 ataques"
+  },
+  {
+    "verificacao": "UNSW: a validação é a do Passo 3",
+    "situacao": "ok",
+    "detalhe": "35537 registros e 5569 ataques"
+  },
+  {
+    "verificacao": "ToN: a validação é a do Passo 3",
+    "situacao": "ok",
+    "detalhe": "370722 registros e 279564 ataques"
+  },
+  {
+    "verificacao": "CIC: a validação é a do Passo 3",
+    "situacao": "ok",
+    "detalhe": "1327236 registros e 81459 ataques"
+  },
+  {
+    "verificacao": "Com todos os atributos, o erro é o da linha de base (Passo 5)",
+    "situacao": "ok",
+    "detalhe": "0,146889 aqui e 0,146889 no Passo 5"
+  },
+  {
+    "verificacao": "Toda seleção avaliada tem pelo menos um atributo, e a contagem bate com a máscara",
+    "situacao": "ok",
+    "detalhe": "2126 seleções"
+  },
+  {
+    "verificacao": "A busca avaliou no máximo população x gerações seleções",
+    "situacao": "ok",
+    "detalhe": "2126 seleções em 100 gerações; 13 propostas sem atributo, descartadas"
+  },
+  {
+    "verificacao": "O erro de cada seleção é 1 menos a média do F1-macro dos datasets, e o F1-macro de cada dataset sai da matriz de confusão gravada",
+    "situacao": "ok",
+    "detalhe": "2126 seleções"
+  },
+  {
+    "verificacao": "Em toda medida, a matriz de confusão soma o total de registros da validação",
+    "situacao": "ok",
+    "detalhe": "6378 medidas"
+  },
+  {
+    "verificacao": "A fronteira tem todas as soluções não dominadas, e só elas",
+    "situacao": "ok",
+    "detalhe": "13 soluções"
+  },
+  {
+    "verificacao": "Toda solução da resposta do NSGA-II está na fronteira",
+    "situacao": "ok",
+    "detalhe": "13 soluções na resposta do NSGA-II; 0 delas são superadas por uma solução avaliada antes"
+  },
+  {
+    "verificacao": "A solução escolhida é a mais próxima do ponto ideal; no empate, a de menor erro",
+    "situacao": "ok",
+    "detalhe": "3 atributos, erro 0,082, distância 0,115"
+  },
+  {
+    "verificacao": "Na fronteira, o erro de generalização é 1 menos a média do F1-macro com o dataset não conhecido, e cada matriz de confusão soma a validação do dataset",
+    "situacao": "ok",
+    "detalhe": "13 soluções"
+  }
+]
