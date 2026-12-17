@@ -21,3 +21,12 @@ dados/
 /src/
 /docs/
 /deploy/
+
+# Vínculo da pasta dissertacao com o Overleaf: arquivos locais, um deles com o acesso à conta
+.olauth
+.olcli.json
+.olignore.local
+
+# Sobras de execução na máquina virtual: o registro da tela e os resultados do teste rápido
+/p06_execucao.log
+passos/*/resultados/*_teste_rapido/
