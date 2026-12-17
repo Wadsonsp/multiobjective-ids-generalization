@@ -1,0 +1,31 @@
+% Gerada pelo script do passo. Não editar à mão: os números vêm dos resultados.
+% No preâmbulo: \usepackage{booktabs} e \usepackage{array}
+\begin{table}[htb]
+  \centering
+  \caption{Soluções da fronteira da 1ª passada do NSGA-II (árvore de decisão, 37 atributos disponíveis). Erro: 1 $-$ F1-macro com o dataset conhecido. Distância: ao ponto ideal, com os dois eixos de 0 a 1. O erro de generalização (dataset não conhecido) é só relatório.}
+  \label{tab:p06-fronteira}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{rrrrr>{\raggedright\arraybackslash}p{6.6cm}}
+    \toprule
+    Atributos & Erro & Distância & \begin{tabular}[b]{@{}r@{}}Erro de\\generalização\end{tabular} & \begin{tabular}[b]{@{}r@{}}Tempo de\\inferência (µs)\end{tabular} & Seleção \\
+    \midrule
+    1 & 0,208 & 0,210 & 0,620 & 0,088 & TCP\_WIN\_MAX\_IN \\
+    2 & 0,118 & 0,129 & 0,542 & 0,140 & OUT\_BYTES, TCP\_WIN\_MAX\_OUT \\
+    3 & 0,082 & 0,115 & 0,620 & 0,165 & IN\_BYTES, LONGEST\_FLOW\_PKT, TCP\_WIN\_MAX\_IN \\
+    3 & 0,082 & 0,115 & 0,620 & 0,170 & IN\_BYTES, MAX\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN \\
+    4 & 0,071 & 0,129 & 0,630 & 0,168 & IN\_PKTS, MIN\_IP\_PKT\_LEN, MAX\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN \\
+    4 & 0,071 & 0,129 & 0,630 & 0,159 & IN\_PKTS, LONGEST\_FLOW\_PKT, MIN\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN \\
+    5 & 0,067 & 0,151 & 0,605 & 0,166 & L7\_PROTO, IN\_PKTS, MIN\_IP\_PKT\_LEN, MAX\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN \\
+    5 & 0,067 & 0,151 & 0,605 & 0,167 & L7\_PROTO, IN\_PKTS, LONGEST\_FLOW\_PKT, MIN\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN \\
+    6 & 0,066 & 0,175 & 0,606 & 0,168 & L7\_PROTO, IN\_PKTS, MIN\_IP\_PKT\_LEN, MAX\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN, DNS\_QUERY\_TYPE \\
+    6 & 0,066 & 0,175 & 0,606 & 0,164 & L7\_PROTO, IN\_PKTS, LONGEST\_FLOW\_PKT, MIN\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN, DNS\_QUERY\_TYPE \\
+    7 & 0,066 & 0,200 & 0,612 & 0,168 & L7\_PROTO, IN\_PKTS, LONGEST\_FLOW\_PKT, SHORTEST\_FLOW\_PKT, MIN\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN, DNS\_QUERY\_TYPE \\
+    8 & 0,066 & 0,226 & 0,595 & 0,160 & PROTOCOL, L7\_PROTO, IN\_PKTS, SHORTEST\_FLOW\_PKT, MIN\_IP\_PKT\_LEN, MAX\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN, DNS\_QUERY\_TYPE \\
+    9 & 0,065 & 0,252 & 0,598 & 0,174 & PROTOCOL, L7\_PROTO, IN\_PKTS, LONGEST\_FLOW\_PKT, SHORTEST\_FLOW\_PKT, MIN\_IP\_PKT\_LEN, MAX\_IP\_PKT\_LEN, TCP\_WIN\_MAX\_IN, DNS\_QUERY\_TYPE \\
+    \bottomrule
+  \end{tabular}
+
+  \smallskip
+  {\footnotesize Fonte: autoria própria.}
+\end{table}

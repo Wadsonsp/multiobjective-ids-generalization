@@ -37,11 +37,16 @@ Como rodar, a partir da raiz do projeto:
 
 Se a execução for interrompida, é só rodar de novo o mesmo comando: as seleções já medidas
 ficam guardadas a cada geração e não são treinadas de novo.
+
+Para refazer só as figuras, as tabelas e as legendas, com os resultados já gravados (não lê os
+datasets e não treina nada):
+    python passos/p06_nsga2_1a_passada/executar.py --redesenhar
 """
 import argparse
 import hashlib
 import sys
 import time
+from math import comb
 from pathlib import Path
 
 import numpy as np
@@ -53,10 +58,14 @@ RAIZ = Path(__file__).resolve().parents[2]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from ids import configuracao, dados, metricas, modelos, selecao  # noqa: E402
+from ids import academico, configuracao, dados, metricas, modelos, selecao  # noqa: E402
 from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
 from ids.cenarios import amostra_do_custo, ler  # noqa: E402
-from ids.texto import br, milhar  # noqa: E402
+from ids.graficos import plt  # noqa: E402
+from ids.texto import br, milhar, pct  # noqa: E402
+from matplotlib.colors import ListedColormap  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
 
 PASTA = Path(__file__).resolve().parent
 TREINO = 'p04_treino_balanceado'
@@ -69,6 +78,7 @@ MODELO_PADRAO = 'arvore'
 POPULACAO = 24
 GERACOES = 100
 CUSTO_PADRAO = {'registros': 65536, 'lote': 4096, 'aquecimentos': 2, 'repeticoes': 7}
+SEM_MEDIDA = '—'
 TESTE_RAPIDO = {'populacao': 8, 'geracoes': 3, 'rotulo': '_teste_rapido'}
 # Diferença aceita entre o erro com todos os atributos e o da linha de base. A conta é a
 # mesma, com os mesmos dados e a mesma seed; a folga é só para o arredondamento do arquivo.
@@ -318,7 +328,728 @@ def _erro_refeito(linha, datasets, sufixo=''):
 
 
 # --------------------------------------------------------------------------------------
-# 4. Execução
+# 4. Figuras, tabelas e legendas, a partir dos arquivos gravados
+# --------------------------------------------------------------------------------------
+# Nada aqui treina ou lê os datasets: tudo sai de p06_resumo.json e dos CSV do passo. O estilo
+# das figuras é o padrão acadêmico de ids/academico.py.
+FIGURAS = {'fronteira': 'p06_a_fronteira',
+           'generalizacao': 'p06_b_fronteira_e_generalizacao',
+           'atributos': 'p06_c_atributos_da_fronteira',
+           'andamento': 'p06_d_andamento_da_busca'}
+GERACOES_DA_TABELA = (1, 10, 25, 50, 75, 100)
+ATRIBUTOS_NA_TABELA = 5            # de cada ponta: onde o erro mais sobe e onde mais cai
+MINIMO_DE_PARES = 10               # para um atributo entrar na comparação em pares
+QUANTIDADES_PEQUENAS = (1, 2, 3, 4)
+CRESCEU = 1e-12                    # aumento mínimo do HV (hipervolume) para contar como avanço
+FAIXAS_DE_TAMANHO = ((1, 5), (6, 10), (11, None))   # None: sem limite de cima
+PARTE_NA_JANELA = .995             # o gráfico da fronteira mostra pelo menos esta parte das seleções
+
+
+def ler_resultados(resultados):
+    """O que o passo gravou: resumo, seleções avaliadas, fronteira, gerações e verificações."""
+    def tabela(nome):
+        return pd.read_csv(resultados / nome, dtype={'mascara': str, 'selecao': str},
+                           keep_default_na=False, float_precision='round_trip')
+
+    return (ler_json(resultados / 'p06_resumo.json'), tabela('p06_avaliacoes.csv'),
+            tabela('p06_fronteira.csv'), tabela('p06_geracoes.csv'),
+            ler_json(resultados / 'p06_verificacoes.json'))
+
+
+def pontos_da_fronteira(fronteira):
+    """Um ponto por quantidade de atributos.
+
+    Duas seleções diferentes podem estar na fronteira com a mesma quantidade e o mesmo erro.
+    No gráfico elas são um ponto só. Fica a que a busca avaliou primeiro, que é também a que
+    a regra de escolha prefere.
+    """
+    return (fronteira.sort_values(['atributos', 'ordem']).drop_duplicates('atributos')
+            .reset_index(drop=True))
+
+
+def tabela_dos_atributos(avaliacoes, fronteira, nomes, datasets):
+    """O que acontece com o erro quando um atributo entra em uma seleção.
+
+    Duas contas para cada atributo, as duas só com o que a busca avaliou:
+
+    medianas  o erro mediano das seleções com o atributo e das seleções sem ele. As duas
+              turmas diferem também nos outros atributos, então esta conta diz pouco.
+    pares     só os pares de seleções avaliadas que são iguais em tudo, menos no atributo:
+              uma tem o atributo e a outra não. A diferença de erro de cada par vem da
+              presença do atributo: o treino é o mesmo, com a mesma seed. É a comparação
+              mais limpa que os arquivos permitem,
+              mas os pares não foram sorteados: são os que a busca encontrou.
+    """
+    marcas = np.array([[c == '1' for c in m] for m in avaliacoes['mascara']])
+    da_fronteira = np.array([[c == '1' for c in m] for m in fronteira['mascara']])
+    por_mascara = avaliacoes.set_index('mascara')
+    linhas = []
+    for j, nome in enumerate(nomes):
+        com, sem = avaliacoes[marcas[:, j]], avaliacoes[~marcas[:, j]]
+        com_ele = [m for m in com['mascara'] if m[:j] + '0' + m[j + 1:] in por_mascara.index]
+        sem_ele = [m[:j] + '0' + m[j + 1:] for m in com_ele]
+        do_par_com, do_par_sem = por_mascara.loc[com_ele], por_mascara.loc[sem_ele]
+        diferenca = do_par_com['erro'].to_numpy() - do_par_sem['erro'].to_numpy()
+        linha = {'atributo': nome, 'selecoes_com': len(com), 'selecoes_sem': len(sem),
+                 'erro_mediano_com': com['erro'].median(), 'erro_mediano_sem': sem['erro'].median(),
+                 'pares': len(com_ele), 'pares_com_erro_maior_com': int((diferenca > 0).sum()),
+                 'diferenca_mediana_do_erro_nos_pares': float(np.median(diferenca))
+                 if len(diferenca) else float('nan')}
+        for d in datasets:
+            linha[f'f1_macro_mediano_{d}_com'] = com[f'f1_macro_{d}'].median()
+            linha[f'f1_macro_mediano_{d}_sem'] = sem[f'f1_macro_{d}'].median()
+            if len(com_ele):
+                linha[f'diferenca_mediana_do_f1_macro_{d}_nos_pares'] = float(np.median(
+                    do_par_com[f'f1_macro_{d}'].to_numpy() - do_par_sem[f'f1_macro_{d}'].to_numpy()))
+                linha[f'fp_mediano_{d}_nos_pares_com'] = float(do_par_com[f'fp_{d}'].median())
+                linha[f'fp_mediano_{d}_nos_pares_sem'] = float(do_par_sem[f'fp_{d}'].median())
+            else:
+                linha.update({f'diferenca_mediana_do_f1_macro_{d}_nos_pares': float('nan'),
+                              f'fp_mediano_{d}_nos_pares_com': float('nan'),
+                              f'fp_mediano_{d}_nos_pares_sem': float('nan')})
+        linha['solucoes_da_fronteira_com'] = int(da_fronteira[:, j].sum())
+        linhas.append(linha)
+    return (pd.DataFrame(linhas)
+            .sort_values('diferenca_mediana_do_erro_nos_pares', ascending=False, kind='stable',
+                         na_position='last').reset_index(drop=True))
+
+
+def trocas_entre_empatadas(avaliacoes, fronteira, nomes):
+    """Soluções da fronteira com a mesma quantidade e o mesmo erro, que diferem em dois atributos.
+
+    Para cada dupla de atributos trocados (um no lugar do outro), conta em quantas seleções
+    avaliadas a troca foi medida nas duas formas e em quantas o erro saiu idêntico.
+    """
+    duplas = set()
+    for _, grupo in fronteira.groupby(['atributos', 'erro']):
+        mascaras = list(grupo['mascara'])
+        for a in range(len(mascaras)):
+            for b in range(a + 1, len(mascaras)):
+                diferentes = [j for j in range(len(nomes)) if mascaras[a][j] != mascaras[b][j]]
+                if len(diferentes) == 2:
+                    duplas.add(tuple(diferentes))
+    por_mascara = avaliacoes.set_index('mascara')['erro']
+    linhas = []
+    for i, j in sorted(duplas):
+        diferencas = []
+        for m in avaliacoes['mascara']:
+            if m[i] == '1' and m[j] == '0':
+                trocada = list(m)
+                trocada[i], trocada[j] = '0', '1'
+                trocada = ''.join(trocada)
+                if trocada in por_mascara.index:
+                    diferencas.append(abs(por_mascara[m] - por_mascara[trocada]))
+        linhas.append({'atributos': f'{nomes[i]} e {nomes[j]}', 'trocas': len(diferencas),
+                       'com_erro_identico': sum(d == 0 for d in diferencas),
+                       'maior_diferenca': max(diferencas, default=0.0)})
+    return linhas
+
+
+def escolha_com_outra_escala(fronteira, do_erro, dos_atributos):
+    """A quantidade que a regra escolheria com os eixos em outra escala, com os mesmos desempates."""
+    ordem = np.lexsort((fronteira['ordem'].to_numpy(), fronteira['erro'].to_numpy(),
+                        np.hypot(do_erro, dos_atributos)))
+    return int(fronteira['atributos'].to_numpy()[ordem[0]])
+
+
+def janela_do_grafico(avaliacoes):
+    """Até onde vai o gráfico da fronteira: (atributos, erro).
+
+    No eixo dos atributos, até a maior quantidade avaliada. No eixo do erro, o menor múltiplo
+    de 0,05 que deixa dentro do gráfico pelo menos PARTE_NA_JANELA das seleções avaliadas: as
+    poucas seleções de erro muito alto achatariam a região da fronteira.
+    """
+    erros = avaliacoes['erro'].to_numpy()
+    ate_erro = next(limite for limite in np.arange(1, 21) / 20
+                    if (erros <= limite).mean() >= PARTE_NA_JANELA)
+    return int(avaliacoes['atributos'].max()) + 1, float(ate_erro)
+
+
+def marcos_da_busca(geracoes):
+    """(última geração em que a quantidade escolhida mudou, última em que o HV cresceu)."""
+    numero = geracoes['geracao'].to_numpy()
+    mudou = np.flatnonzero(np.diff(geracoes['atributos_da_mais_proxima_do_ideal'].to_numpy()) != 0)
+    cresceu = np.flatnonzero(np.diff(geracoes['hipervolume'].to_numpy()) > CRESCEU)
+    return (int(numero[mudou[-1] + 1]) if len(mudou) else int(numero[0]),
+            int(numero[cresceu[-1] + 1]) if len(cresceu) else int(numero[0]))
+
+
+def fatos(resumo, avaliacoes, fronteira, geracoes, atributos=None):
+    """Os números derivados que as tabelas e as legendas usam, calculados em um lugar só."""
+    base = resumo['linha_de_base']
+    parou, avancou = marcos_da_busca(geracoes)
+    ate_atributos, ate_erro = janela_do_grafico(avaliacoes)
+    saida = {
+        'melhores_que_a_linha_de_base': None if base['erro'] is None
+        else int((avaliacoes['erro'] < base['erro']).sum()),
+        'menor_quantidade_visitada': int(avaliacoes['atributos'].min()),
+        'maior_quantidade_visitada': int(avaliacoes['atributos'].max()),
+        'quantidades_na_fronteira': int(fronteira['atributos'].nunique()),
+        'ultima_geracao_em_que_o_hv_cresceu': avancou,
+        'ultima_geracao_em_que_a_quantidade_mudou': parou,
+        # Correlação de postos (Spearman): 1 quando as duas medidas sobem sempre juntas.
+        'tempo_e_atributos': float(avaliacoes['inferencia_mediana_us'].corr(
+            avaliacoes['atributos'], method='spearman')),
+        'tempo_e_folhas': float(avaliacoes['inferencia_mediana_us'].corr(
+            avaliacoes['folhas'], method='spearman')),
+        'janela': (ate_atributos, ate_erro),
+        'fora_da_janela': int(((avaliacoes['atributos'] > ate_atributos)
+                               | (avaliacoes['erro'] > ate_erro)).sum()),
+    }
+    # O atributo cuja presença mais aumenta o erro, na comparação em pares.
+    if atributos is not None:
+        candidatos = atributos[atributos['pares'] >= MINIMO_DE_PARES]
+        if len(candidatos) and base['erro'] is not None:
+            pior = candidatos.iloc[0]
+            com = avaliacoes['mascara'].str[resumo['nomes_dos_atributos'].index(pior['atributo'])] == '1'
+            saida['pior_atributo'] = {
+                'nome': pior['atributo'],
+                'com': int(com.sum()), 'sem': int((~com).sum()),
+                'melhores_com': int((avaliacoes.loc[com, 'erro'] < base['erro']).sum()),
+                'melhores_sem': int((avaliacoes.loc[~com, 'erro'] < base['erro']).sum())}
+    return saida
+
+
+# ---- figuras -------------------------------------------------------------------------
+def _eixos_limpos(ax):
+    ax.grid(axis='y')
+    ax.set_axisbelow(True)
+    for lado in ('top', 'right'):
+        ax.spines[lado].set_visible(False)
+
+
+def _virgula(casas):
+    return FuncFormatter(lambda valor, _: br(valor, casas))
+
+
+@academico.com_estilo
+def figura_fronteira(avaliacoes, fronteira, resumo, pasta):
+    """Um painel só: as seleções avaliadas, a fronteira, a escolhida e a regra de escolha.
+
+    A linha de base tem todos os atributos e ficaria longe, à direita; entra como uma linha
+    horizontal na altura do erro dela.
+    """
+    total, base, escolhida = resumo['atributos'], resumo['linha_de_base'], resumo['escolhida']
+    pontos = pontos_da_fronteira(fronteira)
+    ate_atributos, ate_erro = janela_do_grafico(avaliacoes)
+    fig, ax = plt.subplots(figsize=(academico.LARGURA_DA_PAGINA, 10.4 * academico.CM))
+    # Só as seleções que cabem no eixo do erro: uma seleção logo acima do limite apareceria
+    # como um pedaço de ponto na borda. A legenda da figura diz quantas ficam de fora.
+    dentro = avaliacoes[avaliacoes['erro'] <= ate_erro]
+    ax.scatter(dentro['atributos'], dentro['erro'], s=7, color=academico.CINZA,
+               linewidths=0, zorder=2, label='Seleção avaliada')
+    ax.plot(pontos['atributos'], pontos['erro'], color=academico.AZUL_ESCURO, marker='o',
+            markersize=4, linewidth=1, zorder=3, label='Fronteira')
+    ax.scatter([escolhida['atributos']], [escolhida['erro']], marker='D', s=36,
+               color=academico.DESTAQUE, edgecolor=academico.BORDA, linewidths=.6, zorder=5,
+               label=f"Escolhida ({escolhida['atributos']} atributos)")
+    if base['erro'] is not None:
+        ax.axhline(base['erro'], color=academico.BORDA, linestyle='--', linewidth=.8, zorder=1,
+                   label=f"Linha de base ({base['atributos']} atributos): erro de "
+                         f"{br(base['erro'])}")
+    # A regra de escolha, desenhada: todos os pontos desta curva estão à mesma distância do
+    # ponto ideal que a solução escolhida. Nenhuma solução da fronteira fica do lado de dentro.
+    distancia = escolhida['distancia_ao_ideal']
+    erros = np.linspace(0, distancia, 300)
+    ax.plot(total * np.sqrt(distancia ** 2 - erros ** 2), erros, color=academico.SEPARADOR,
+            linestyle=':', linewidth=1, zorder=1, label='Mesma distância do ponto ideal')
+    ax.set_title(f"Busca da quantidade de atributos: {milhar(len(avaliacoes))} seleções "
+                 'avaliadas pelo NSGA-II', pad=8)
+    ax.set_xlim(0, ate_atributos + .5)
+    ax.set_ylim(0, ate_erro)
+    ax.set_xlabel('Número de atributos')
+    ax.set_ylabel('Erro (1 − F1-macro)')
+    _eixos_limpos(ax)
+    # Os dois valores da solução escolhida entram nos eixos, em negrito e na cor dela, com uma
+    # linha fina do ponto até cada eixo. No eixo do erro, o valor dela vai com três casas.
+    k, erro = escolhida['atributos'], escolhida['erro']
+    ax.plot([k, k, 0], [0, erro, erro], color=academico.DESTAQUE, linewidth=.6, zorder=1.5)
+    ax.set_xticks(sorted({*range(0, ate_atributos + 1, 5), k}))
+    ax.set_xticks(range(0, ate_atributos + 1), minor=True)
+    ax.set_yticks(sorted({*(round(v, 2) for v in np.arange(0, ate_erro + .001, .05)), erro}))
+    ax.yaxis.set_major_formatter(FuncFormatter(
+        lambda valor, _: br(valor, 3) if valor == erro else br(valor, 2)))
+    for eixo, valor in ((ax.xaxis, k), (ax.yaxis, erro)):
+        # A posição de cada marca só é gravada nela quando a figura é desenhada; por isso as
+        # posições vêm do eixo, na mesma ordem das marcas.
+        for posicao, marca in zip(eixo.get_majorticklocs(), eixo.get_major_ticks()):
+            if posicao == valor:
+                marca.label1.set_fontweight('bold')
+                marca.label1.set_color(academico.DESTAQUE)
+                # A linha de grade deste valor sairia fora do passo das outras.
+                marca.gridline.set_visible(valor in range(0, ate_atributos + 1, 5))
+    ax.legend(loc='upper right', frameon=False, handletextpad=.5, borderaxespad=.2)
+    return academico.salvar(fig, pasta, FIGURAS['fronteira'])
+
+
+@academico.com_estilo
+def figura_fronteira_e_generalizacao(fronteira, resumo, pasta):
+    """Os dois erros de cada quantidade da fronteira: o da busca e o do relatório."""
+    base, escolhida = resumo['linha_de_base'], resumo['escolhida']
+    pontos = pontos_da_fronteira(fronteira)
+    fig, ax = plt.subplots(figsize=(academico.LARGURA_DA_PAGINA, 7.2 * academico.CM))
+    series = (('erro', 'erro', academico.AZUL_ESCURO, 'o', 'Erro de desempenho (usado na busca)'),
+              ('erro_nao_conhecido', 'erro_de_generalizacao', academico.AZUL_MEDIO, 's',
+               'Erro de generalização (só relatório)'))
+    for coluna, da_base, cor, marcador, rotulo in series:
+        ax.plot(pontos['atributos'], pontos[coluna], color=cor, marker=marcador, markersize=4,
+                linewidth=1, zorder=3, label=rotulo)
+        if base[da_base] is not None:
+            ax.axhline(base[da_base], color=cor, linestyle='--', linewidth=.8, zorder=2,
+                       label='Linha de base: ' + ('desempenho' if coluna == 'erro'
+                                                  else 'generalização'))
+        ax.scatter([escolhida['atributos']], [escolhida[coluna]], marker='D', s=34,
+                   color=academico.DESTAQUE, edgecolor=academico.BORDA, linewidths=.6, zorder=5,
+                   label='Quantidade escolhida' if coluna == 'erro' else None)
+    ax.set_xlabel('Número de atributos da solução da fronteira')
+    ax.set_ylabel('Erro (1 − F1-macro)')
+    ax.set_xticks(pontos['atributos'])
+    ax.set_xlim(pontos['atributos'].min() - .5, pontos['atributos'].max() + .5)
+    ax.set_ylim(0, np.ceil(max(pontos['erro_nao_conhecido'].max(),
+                               base['erro_de_generalizacao'] or 0) * 10 + .5) / 10)
+    ax.yaxis.set_major_formatter(_virgula(1))
+    _eixos_limpos(ax)
+    # Legenda: cada série ao lado da sua linha de base, que tem a mesma cor e é tracejada.
+    entradas, rotulos = ax.get_legend_handles_labels()
+    ordem = [i for i in (0, 1, 3, 4, 2) if i < len(entradas)]
+    fig.legend([entradas[i] for i in ordem], [rotulos[i] for i in ordem],
+               loc='outside upper center', ncol=3, frameon=False, columnspacing=1.6,
+               handletextpad=.5)
+    return academico.salvar(fig, pasta, FIGURAS['generalizacao'])
+
+
+@academico.com_estilo
+def figura_atributos_da_fronteira(fronteira, resumo, pasta):
+    """Quais atributos cada solução da fronteira usa. A coluna em vermelho é a escolhida."""
+    nomes = resumo['nomes_dos_atributos']
+    marcas = np.array([[c == '1' for c in m] for m in fronteira['mascara']])
+    # Só os atributos que aparecem na fronteira, dos mais usados para os menos usados.
+    usados = sorted(np.flatnonzero(marcas.any(axis=0)), key=lambda j: (-marcas[:, j].sum(), j))
+    matriz = marcas[:, usados].T.astype(int)
+    matriz[:, (fronteira['mascara'] == resumo['escolhida']['mascara']).to_numpy()] *= 2
+    fig, ax = plt.subplots(figsize=(academico.LARGURA_DA_PAGINA,
+                                    (2.2 + .52 * len(usados)) * academico.CM))
+    ax.imshow(matriz, cmap=ListedColormap(['white', academico.AZUL_MEDIO, academico.DESTAQUE]),
+              vmin=0, vmax=2, aspect='auto')
+    ax.set_xticks(range(len(fronteira)))
+    ax.set_xticklabels(fronteira['atributos'])
+    ax.set_yticks(range(len(usados)))
+    ax.set_yticklabels([nomes[j] for j in usados])
+    ax.set_xlabel('Soluções da fronteira, pelo número de atributos')
+    # Linhas finas entre as células.
+    ax.set_xticks(np.arange(-.5, len(fronteira)), minor=True)
+    ax.set_yticks(np.arange(-.5, len(usados)), minor=True)
+    ax.grid(which='minor', color=academico.GRADE, linestyle='-', linewidth=.5)
+    ax.tick_params(which='both', length=0)
+    fig.legend([Patch(facecolor=academico.AZUL_MEDIO, edgecolor=academico.BORDA, linewidth=.6),
+                Patch(facecolor=academico.DESTAQUE, edgecolor=academico.BORDA, linewidth=.6)],
+               ['Atributo usado pela solução', 'Atributo usado pela solução escolhida'],
+               loc='outside upper center', ncol=2, frameon=False)
+    return academico.salvar(fig, pasta, FIGURAS['atributos'])
+
+
+@academico.com_estilo
+def figura_andamento(geracoes, pasta):
+    """Um painel só: o HV (hipervolume) da fronteira e a quantidade escolhida, pelas gerações.
+
+    As duas curvas olham a mesma fronteira: o HV mede a fronteira inteira (eixo da esquerda)
+    e a quantidade é a da solução mais próxima do ponto ideal (eixo da direita). Juntas, com
+    o mesmo eixo das gerações, mostram quando cada uma parou de mudar.
+    """
+    parou, avancou = marcos_da_busca(geracoes)
+    ultima = int(geracoes['geracao'].max())
+    hv, da_regra = geracoes['hipervolume'], geracoes['atributos_da_mais_proxima_do_ideal']
+    azul, vermelho = academico.AZUL_ESCURO, academico.DESTAQUE
+    fig, ax = plt.subplots(figsize=(academico.LARGURA_DA_PAGINA, 8.6 * academico.CM))
+    direita = ax.twinx()
+    ax.plot(geracoes['geracao'], hv, color=azul, linewidth=1.3, zorder=3)
+    direita.step(geracoes['geracao'], da_regra, where='post', color=vermelho, linewidth=1.3,
+                 zorder=3)
+    ax.set_title(f'Andamento da busca do NSGA-II em {ultima} gerações', pad=8)
+    ax.set_xlabel('Geração')
+    ax.set_ylabel('HV (hipervolume) da fronteira', color=azul)
+    direita.set_ylabel('Quantidade de atributos da solução escolhida', color=vermelho)
+    ax.set_xlim(0, ultima * 1.02)
+
+    # Os dois eixos verticais têm o mesmo número de marcas, na mesma altura: assim as linhas
+    # da grade valem para os dois.
+    partes = 5
+    piso = np.floor(hv.min() * 10) / 10
+    comuns_do_hv = np.linspace(piso, 1, partes + 1)
+    passo = int(np.ceil((da_regra.max() + 1) / partes))
+    ax.set_ylim(piso, 1)
+    direita.set_ylim(0, passo * partes)
+    direita.set_yticks(range(0, passo * partes + 1, passo))
+    ax.grid(axis='y')
+    ax.set_axisbelow(True)
+    direita.grid(False)
+    ax.spines['top'].set_visible(False)
+    direita.spines['top'].set_visible(False)
+    ax.tick_params(axis='y', colors=azul)
+    direita.tick_params(axis='y', colors=vermelho)
+
+    # Os valores fundamentais entram nos eixos, em negrito: as duas gerações, o HV final e a
+    # quantidade final. Uma marca comum colada em um deles perde o número (o traço fica).
+    marcos = sorted({parou, avancou})
+    comuns = [g for g in np.arange(0, ultima + 1, max(ultima // 4, 1))
+              if all(abs(g - m) > .05 * ultima for m in marcos)]
+    ax.set_xticks(sorted({*map(int, comuns), *marcos}))
+    hv_final, quantidade_final = float(hv.iloc[-1]), int(da_regra.iloc[-1])
+    ax.set_yticks(sorted({*comuns_do_hv, hv_final}))
+    colado = (1 - piso) * .06
+    ax.yaxis.set_major_formatter(FuncFormatter(
+        lambda valor, _: br(valor, 3) if valor == hv_final
+        else '' if abs(valor - hv_final) < colado else br(valor, 1)))
+    if quantidade_final not in direita.get_yticks():
+        direita.set_yticks(sorted({*direita.get_yticks(), quantidade_final}))
+    for eixo, valores in ((ax.xaxis, marcos), (ax.yaxis, [hv_final]),
+                          (direita.yaxis, [quantidade_final])):
+        for posicao, marca in zip(eixo.get_majorticklocs(), eixo.get_major_ticks()):
+            if posicao in valores:
+                for rotulo in (marca.label1, marca.label2):
+                    rotulo.set_fontweight('bold')
+                if eixo is ax.yaxis:
+                    marca.gridline.set_visible(False)
+    # As duas gerações atravessam o gráfico. O texto de cada uma fica entre as duas curvas, à
+    # esquerda da linha, sem encostar nela.
+    meio = piso + (1 - piso) * .5
+    for geracao, texto in ((parou, 'última mudança\nda quantidade'),
+                           (avancou, 'último avanço do\nHV (hipervolume)')):
+        ax.axvline(geracao, color=academico.SEPARADOR, linestyle=':', linewidth=.9, zorder=1)
+        ax.annotate(texto, (geracao, meio), xytext=(-5, 0), textcoords='offset points',
+                    ha='right', va='center', fontsize=8, color=academico.TEXTO_SECUNDARIO)
+    return academico.salvar(fig, pasta, FIGURAS['andamento'])
+
+
+# ---- tabelas -------------------------------------------------------------------------
+def inteiro(valor):
+    """Arredonda para o inteiro mais próximo; o meio (,5) vai sempre para cima."""
+    return int(np.floor(valor + .5))
+
+
+def _cenario_com_todos(passo5):
+    return next(c for c in passo5['cenarios'] if not c['fica_de_fora'])
+
+
+def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atributos,
+                    passo5=None, metricas_do_passo5=None):
+    """As tabelas da nota, em Markdown, na ordem em que aparecem. Devolve {título: tabela}."""
+    md = academico.tabela_simples_markdown
+    base, escolhida, busca = resumo['linha_de_base'], resumo['escolhida'], resumo['busca']
+    datasets = [c[len('f1_macro_'):] for c in avaliacoes.columns
+                if c.startswith('f1_macro_') and 'nao_conhecido' not in c]
+    f = fatos(resumo, avaliacoes, fronteira, geracoes, atributos)
+    total = len(avaliacoes)
+    n = resumo['atributos']
+    tabelas = {}
+
+    linhas = [['Seleções avaliadas', milhar(total)],
+              ['Propostas sem nenhum atributo, descartadas',
+               milhar(busca['selecoes_sem_atributo_descartadas'])],
+              ['Menor quantidade de atributos avaliada', f['menor_quantidade_visitada']],
+              ['Maior quantidade de atributos avaliada', f['maior_quantidade_visitada']]]
+    if f['melhores_que_a_linha_de_base'] is not None:
+        linhas.append([f"Seleções com erro menor que o da linha de base ({br(base['erro'])})",
+                       f"{milhar(f['melhores_que_a_linha_de_base'])} "
+                       f"({pct(f['melhores_que_a_linha_de_base'], total)})"])
+    if 'pior_atributo' in f:
+        pior = f['pior_atributo']
+        linhas += [[f"Seleções com {pior['nome']} e erro menor que o da linha de base",
+                    f"{milhar(pior['melhores_com'])} de {milhar(pior['com'])} "
+                    f"({pct(pior['melhores_com'], pior['com'])})"],
+                   [f"Seleções sem {pior['nome']} e erro menor que o da linha de base",
+                    f"{milhar(pior['melhores_sem'])} de {milhar(pior['sem'])} "
+                    f"({pct(pior['melhores_sem'], pior['sem'])})"]]
+    linhas += [['Soluções na fronteira', len(fronteira)],
+               ['Quantidades de atributos diferentes na fronteira', f['quantidades_na_fronteira']],
+               ['Soluções na resposta do NSGA-II', busca['solucoes_na_resposta_do_nsga2']],
+               ['Última geração em que a quantidade escolhida pela regra mudou',
+                f['ultima_geracao_em_que_a_quantidade_mudou']],
+               ['Última geração em que o HV (hipervolume) cresceu',
+                f['ultima_geracao_em_que_o_hv_cresceu']],
+               ['Tempo da execução', f"{br(busca['segundos'] / 60, 1)} min"],
+               ['Versões', f"scikit-learn {resumo['versao_do_scikit_learn']} e pymoo "
+                           f"{resumo['versao_do_pymoo']}"]]
+    tabelas['A busca'] = md(['Item', 'Valor'], linhas, 'lr')
+
+    tabelas['A fronteira'] = md(
+        ['Atributos', 'Erro', 'Distância ao ponto ideal', 'Escolhida',
+         'Erro de generalização (relatório)', 'Tempo de inferência (µs)', 'Folhas', 'Seleção'],
+        [[l['atributos'], br(l['erro']), br(l['distancia_ao_ideal']),
+          'sim' if l['escolhida'] else '', br(l['erro_nao_conhecido']),
+          br(l['inferencia_mediana_us']), milhar(l['folhas']), l['selecao'].replace(' ', ', ')]
+         for _, l in fronteira.iterrows()], 'rrrlrrrl')
+
+    da_escolhida = fronteira[fronteira['escolhida']].iloc[0]
+    linhas = [['Atributos', base['atributos'], escolhida['atributos']],
+              ['Erro (1 − F1-macro com o dataset conhecido)', br(base['erro']),
+               br(escolhida['erro'])]]
+    if metricas_do_passo5 is not None:
+        do_a = metricas_do_passo5[(metricas_do_passo5['parte'] == 'validacao')
+                                  & (metricas_do_passo5['cenario'] == 'A')].set_index('dataset')
+        linhas += [[f'F1-macro no {d}', br(do_a.loc[d, 'f1_macro']),
+                    br(da_escolhida[f'f1_macro_{d}'])] for d in datasets]
+    linhas += [['Erro de generalização (relatório)', br(base['erro_de_generalizacao']),
+                br(escolhida['erro_nao_conhecido'])],
+               ['Tempo de inferência (µs por registro), medido neste passo',
+                br(base['inferencia_mediana_us_aqui']), br(escolhida['inferencia_mediana_us'])]]
+    if passo5 is not None:
+        linhas.append(['Folhas da árvore', milhar(_cenario_com_todos(passo5)['folhas']),
+                       milhar(da_escolhida['folhas'])])
+    tabelas['A solução escolhida e a linha de base'] = md(
+        ['Medida', 'Linha de base', 'Escolhida'], linhas, 'lrr')
+
+    # Com o dataset não conhecido: os dois recalls (média dos datasets) e, por dataset, a soma
+    # dos dois. Uma resposta que não olha o registro tem soma 1; abaixo disso, o modelo separa
+    # as classes pior do que ela.
+    def soma_dos_recalls(l, d):
+        vp, fn, vn, fp = (l[f'{c}_nao_conhecido_{d}'] for c in selecao.CONTAGENS)
+        return vp / (vp + fn) + vn / (vn + fp)
+
+    somas = [[soma_dos_recalls(l, d) for d in datasets] for _, l in fronteira.iterrows()]
+    abaixo = sum(valor < 1 for linha in somas for valor in linha)
+    linhas = []
+    if passo5 is not None and metricas_do_passo5 is not None:
+        fora = metricas_do_passo5[(metricas_do_passo5['parte'] == 'validacao')
+                                  & ~metricas_do_passo5['no_treino'].astype(bool)].set_index(
+            'dataset')
+        da_base = passo5['objetivos']['generalizacao']
+        linhas.append([f"Linha de base ({passo5['atributos']})", '',
+                       br(da_base['erro_pelo_f1_macro']), br(da_base['recall_ataque']),
+                       br(da_base['recall_benigno']),
+                       *(br(fora.loc[d, 'recall_ataque'] + fora.loc[d, 'recall_benigno'])
+                         for d in datasets)])
+    linhas += [[l['atributos'], 'sim' if l['escolhida'] else '', br(l['erro_nao_conhecido']),
+                br(l['recall_ataque_nao_conhecido']), br(l['recall_benigno_nao_conhecido']),
+                *(br(valor) for valor in linha)]
+               for (_, l), linha in zip(fronteira.iterrows(), somas)]
+    linhas.append([f'Soluções da fronteira com soma abaixo de 1: {abaixo} de '
+                   f'{len(somas) * len(datasets)} medidas', '', '', '', '',
+                   *(str(sum(linha[j] < 1 for linha in somas)) for j in range(len(datasets)))])
+    tabelas['O relatório de generalização, por dataset'] = md(
+        ['Atributos', 'Escolhida', 'Erro de generalização', 'Recall de ataque (média)',
+         'Recall de benigno (média)',
+         *(f'Recall de ataque + recall de benigno no {d}' for d in datasets)],
+        linhas, 'rlrrr' + 'r' * len(datasets))
+
+    # Quanto das seleções pequenas a busca visitou, e que erro mudaria a quantidade escolhida.
+    distancia = escolhida['distancia_ao_ideal']
+    linhas = []
+    for k in QUANTIDADES_PEQUENAS:
+        if k > n:
+            continue
+        com_k = avaliacoes[avaliacoes['atributos'] == k]
+        folga = distancia ** 2 - (k / n) ** 2
+        linhas.append([k, milhar(comb(n, k)), milhar(len(com_k)),
+                       br(com_k['erro'].min()) if len(com_k) else SEM_MEDIDA,
+                       'é a quantidade escolhida' if k == escolhida['atributos']
+                       else (br(float(np.sqrt(folga))) if folga > 0 else 'nenhum erro bastaria')])
+    tabelas['O que a busca visitou das seleções pequenas'] = md(
+        ['Atributos', 'Seleções possíveis', 'Seleções avaliadas', 'Menor erro encontrado',
+         'Erro abaixo do qual a quantidade escolhida mudaria'], linhas, 'rrrrr')
+
+    por_quantidade = avaliacoes.groupby('atributos')['erro'].agg(['size', 'min'])
+    tabelas['O menor erro de cada quantidade de atributos'] = md(
+        ['Atributos', 'Seleções avaliadas', 'Menor erro'],
+        [[k, int(l['size']), br(l['min'])] for k, l in por_quantidade.iterrows()], 'rrr')
+
+    # A mesma regra com os eixos em outras escalas, só para mostrar o quanto ela depende disso.
+    erro, quantos = fronteira['erro'].to_numpy(), fronteira['atributos'].to_numpy()
+    linhas = [[f'Atributos divididos por {n}, o total (é a regra declarada)',
+               escolha_com_outra_escala(fronteira, erro, quantos / n)],
+              [f"Atributos divididos por {f['maior_quantidade_visitada']}, a maior quantidade "
+               'avaliada', escolha_com_outra_escala(
+                   fronteira, erro, quantos / f['maior_quantidade_visitada'])]]
+    if len(set(erro)) > 1 and len(set(quantos)) > 1:
+        linhas.append(['Os dois eixos entre o menor e o maior valor da fronteira',
+                       escolha_com_outra_escala(
+                           fronteira, (erro - erro.min()) / (erro.max() - erro.min()),
+                           (quantos - quantos.min()) / (quantos.max() - quantos.min()))])
+    if base['erro']:
+        linhas.append([f'Erro dividido pelo erro da linha de base; atributos divididos por {n}',
+                       escolha_com_outra_escala(fronteira, erro / base['erro'], quantos / n)])
+    tabelas['A regra com os eixos em outras escalas'] = md(
+        ['Escala dos eixos', 'Quantidade que a regra escolheria'], linhas, 'lr')
+
+    marcos = geracoes[geracoes['geracao'].isin(GERACOES_DA_TABELA)]
+    tabelas['O andamento da busca'] = md(
+        ['Geração', 'Seleções avaliadas', 'Soluções na fronteira', 'HV (hipervolume)',
+         'Quantidade que a regra escolheria', 'Erro dessa solução'],
+        [[int(l['geracao']), milhar(l['selecoes_avaliadas']), int(l['solucoes_na_fronteira']),
+          br(l['hipervolume'], 4), int(l['atributos_da_mais_proxima_do_ideal']),
+          br(l['erro_da_mais_proxima_do_ideal'])] for _, l in marcos.iterrows()], 'rrrrrr')
+
+    tabelas['O tempo de inferência'] = md(
+        ['Relação, entre todas as seleções avaliadas', 'Correlação de postos (Spearman)'],
+        [['Tempo de inferência e número de atributos', br(f['tempo_e_atributos'])],
+         ['Tempo de inferência e número de folhas da árvore', br(f['tempo_e_folhas'])]], 'lr')
+
+    # A comparação em pares: os atributos em que o erro mais sobe e os em que mais cai.
+    com_pares = atributos[atributos['pares'] >= MINIMO_DE_PARES]
+    if len(com_pares):
+        primeiro = com_pares.iloc[0]
+        d = min(datasets, key=lambda d: primeiro[f'diferenca_mediana_do_f1_macro_{d}_nos_pares'])
+        pontas = pd.concat([com_pares.head(ATRIBUTOS_NA_TABELA),
+                            com_pares.tail(ATRIBUTOS_NA_TABELA)]).drop_duplicates('atributo')
+
+        def com_sinal(valor):
+            return ('+' if valor > 0 else '−' if valor < 0 else '') + br(abs(valor))
+
+        tabelas['O efeito de cada atributo, em pares de seleções'] = md(
+            ['Atributo', 'Pares', 'Pares em que o erro é maior com ele',
+             'Diferença mediana do erro (com ele menos sem ele)',
+             f'Diferença mediana do F1-macro no {d}',
+             f'Alarmes falsos no {d}, mediana sem ele', f'Alarmes falsos no {d}, mediana com ele',
+             'Soluções da fronteira que o usam'],
+            [[l['atributo'], l['pares'], l['pares_com_erro_maior_com'],
+              com_sinal(l['diferenca_mediana_do_erro_nos_pares']),
+              com_sinal(l[f'diferenca_mediana_do_f1_macro_{d}_nos_pares']),
+              milhar(inteiro(l[f'fp_mediano_{d}_nos_pares_sem'])),
+              milhar(inteiro(l[f'fp_mediano_{d}_nos_pares_com'])), l['solucoes_da_fronteira_com']]
+             for _, l in pontas.iterrows()], 'lrrrrrrr')
+
+    # O atributo em que o erro mais sobe, olhado por tamanho da seleção: os pares só existem
+    # onde a busca avaliou as duas formas, e esta conta usa todas as seleções.
+    if 'pior_atributo' in f:
+        nome = f['pior_atributo']['nome']
+        tem = avaliacoes['mascara'].str[resumo['nomes_dos_atributos'].index(nome)] == '1'
+        linhas = []
+        for de, ate in FAIXAS_DE_TAMANHO:
+            na_faixa = avaliacoes['atributos'] >= de
+            if ate is not None:
+                na_faixa &= avaliacoes['atributos'] <= ate
+            for rotulo, quais in ((f'sem {nome}', ~tem), (f'com {nome}', tem)):
+                parte = avaliacoes[na_faixa & quais]
+                if len(parte):
+                    melhores = int((parte['erro'] < base['erro']).sum())
+                    linhas.append([f'{de} a {ate}' if ate is not None else f'{de} ou mais',
+                                   rotulo, milhar(len(parte)),
+                                   f'{milhar(melhores)} ({pct(melhores, len(parte))})',
+                                   br(parte['erro'].median()), br(parte['erro'].min())])
+        tabelas[f'Com e sem o {nome}, por tamanho da seleção'] = md(
+            ['Atributos na seleção', 'Seleções', 'Avaliadas',
+             'Com erro menor que o da linha de base', 'Erro mediano', 'Menor erro'],
+            linhas, 'llrrrr')
+
+    trocas = trocas_entre_empatadas(avaliacoes, fronteira, resumo['nomes_dos_atributos'])
+    if trocas:
+        tabelas['Trocas entre atributos das soluções empatadas'] = md(
+            ['Atributos trocados um pelo outro', 'Trocas avaliadas nas duas formas',
+             'Com erro idêntico', 'Maior diferença de erro'],
+            [[l['atributos'], l['trocas'], l['com_erro_identico'], br(l['maior_diferenca'], 6)]
+             for l in trocas], 'lrrr')
+
+    tabelas['Verificações'] = md(
+        ['Verificação', 'Situação', 'Detalhe'],
+        [[v['verificacao'], v['situacao'], v['detalhe']] for v in verificacoes])
+    return tabelas
+
+
+def legendas(resumo, avaliacoes, fronteira, geracoes):
+    """As legendas das quatro figuras e da tabela, com o que não está escrito dentro delas."""
+    base, escolhida, busca = resumo['linha_de_base'], resumo['escolhida'], resumo['busca']
+    modelo = f"{resumo['titulo_do_modelo'].lower()}"
+    comum = (f"NSGA-II com {modelo}, população de {busca['populacao']} e {busca['geracoes']} "
+             f"gerações, seed {resumo['seed']}. Erro: 1 − F1-macro com o dataset conhecido "
+             '(cenário A, média simples da validação dos datasets).')
+    fonte = 'Fonte: autoria própria.'
+    f = fatos(resumo, avaliacoes, fronteira, geracoes)
+    ate_atributos, ate_erro = f['janela']
+    textos = [
+        f"**Figura 1 – Fronteira da 1ª passada do NSGA-II: erro e número de atributos.** "
+        f"{comum} As {milhar(len(avaliacoes))} seleções avaliadas e a fronteira. O eixo do erro "
+        f"vai até {br(ate_erro, 2)}; ficam acima disso {milhar(f['fora_da_janela'])} das "
+        f"seleções avaliadas. A linha tracejada marca o erro da linha de base ({br(base['erro'])}), "
+        f"que tem {base['atributos']} atributos e ficaria à direita do gráfico. Os dois valores da "
+        f"solução escolhida estão destacados nos eixos. Ela "
+        f"é a mais próxima do ponto ideal (erro 0 e nenhum atributo), com os dois eixos de 0 a "
+        f"1: tem {tantos(escolhida['atributos'], 'atributo')} e erro de "
+        f"{br(escolhida['erro'])}. A curva pontilhada reúne os pontos à mesma distância do "
+        f"ponto ideal que ela.\n\n{fonte}\n\nArquivo: `{FIGURAS['fronteira']}`",
+        f"**Figura 2 – Erro de desempenho e erro de generalização das soluções da fronteira.** "
+        f"{comum} O erro de generalização (1 − F1-macro com o dataset não conhecido, cenários "
+        f"B, C e D) foi medido depois da busca, só como relatório: não entrou na busca nem na "
+        f"escolha da quantidade. As linhas tracejadas são os valores da linha de base, com "
+        f"{base['atributos']} atributos.\n\n{fonte}\n\nArquivo: `{FIGURAS['generalizacao']}`",
+        f"**Figura 3 – Atributos usados por cada solução da fronteira.** {comum} Cada coluna é "
+        f"uma solução, identificada pelo número de atributos; só aparecem os atributos usados "
+        f"por pelo menos uma solução. Duas colunas com o mesmo número são seleções diferentes "
+        f"com o mesmo erro.\n\n{fonte}\n\nArquivo: `{FIGURAS['atributos']}`",
+        f"**Figura 4 – Andamento da busca: HV (hipervolume) da fronteira e quantidade de "
+        f"atributos da solução escolhida.** {comum} Em azul, no eixo da esquerda, o HV "
+        f"(hipervolume) da fronteira a cada geração, com os eixos de 0 a 1 e o ponto de "
+        f"referência no pior canto. Em vermelho, no eixo da direita, a quantidade de atributos "
+        f"da solução que seria escolhida se a busca parasse naquela geração. As linhas "
+        f"pontilhadas marcam a geração {f['ultima_geracao_em_que_a_quantidade_mudou']}, a última "
+        f"em que essa quantidade mudou, e a geração {f['ultima_geracao_em_que_o_hv_cresceu']}, a "
+        f"última em que o HV (hipervolume) cresceu. Os valores finais estão destacados nos "
+        f"eixos: HV (hipervolume) de {br(float(geracoes['hipervolume'].iloc[-1]))} e "
+        f"{tantos(escolhida['atributos'], 'atributo')}.\n\n{fonte}\n\n"
+        f"Arquivo: `{FIGURAS['andamento']}`",
+        f"**Tabela 1 – {legenda_da_tabela_academica(resumo)}**\n\n{fonte}\n\n"
+        'Arquivos: `p06_tabela_academica.md` e `p06_tabela_academica.tex`',
+    ]
+    return ('# Legendas das figuras e da tabela do Passo 6\n\n'
+            'Geradas pelo script do passo, a partir dos resultados. A numeração é a desta lista; '
+            'na dissertação, vale a do capítulo.\n\n' + '\n\n'.join(textos) + '\n')
+
+
+def legenda_da_tabela_academica(resumo):
+    return (f"Soluções da fronteira da 1ª passada do NSGA-II ({resumo['titulo_do_modelo'].lower()}"
+            f", {resumo['atributos']} atributos disponíveis). Erro: 1 − F1-macro com o dataset "
+            'conhecido. Distância: ao ponto ideal, com os dois eixos de 0 a 1. O erro de '
+            'generalização (dataset não conhecido) é só relatório.')
+
+
+def gravar_relatorio(pasta, nome_do_modelo, rotulo='', resumo_do_passo5=None):
+    """Figuras, tabelas da nota, tabela acadêmica e legendas, dos arquivos já gravados."""
+    resultados = pasta / 'resultados' / f'{nome_do_modelo}{rotulo}'
+    figuras = pasta / 'figuras' / f'{nome_do_modelo}{rotulo}'
+    resumo, avaliacoes, fronteira, geracoes, verificacoes = ler_resultados(resultados)
+    datasets = [c[len('f1_macro_'):] for c in avaliacoes.columns
+                if c.startswith('f1_macro_') and 'nao_conhecido' not in c]
+    atributos = tabela_dos_atributos(avaliacoes, fronteira, resumo['nomes_dos_atributos'],
+                                     datasets)
+    salvar_csv(resultados / 'p06_atributos.csv', atributos.to_dict('records'))
+
+    figura_fronteira(avaliacoes, fronteira, resumo, figuras)
+    figura_fronteira_e_generalizacao(fronteira, resumo, figuras)
+    figura_atributos_da_fronteira(fronteira, resumo, figuras)
+    figura_andamento(geracoes, figuras)
+
+    caminho_do_passo5 = Path(resumo_do_passo5 or PASTA.parent / LINHA_DE_BASE / 'resultados'
+                             / nome_do_modelo / 'p05_resumo.json')
+    passo5 = ler_json(caminho_do_passo5) if caminho_do_passo5.exists() else None
+    das_metricas = caminho_do_passo5.with_name('p05_metricas.csv')
+    metricas_do_passo5 = pd.read_csv(das_metricas, float_precision='round_trip') \
+        if das_metricas.exists() else None
+    tabelas = tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atributos,
+                              passo5, metricas_do_passo5)
+    (resultados / 'p06_tabelas.md').write_text(
+        '# Passo 6 — tabelas geradas pelo script\n\nNão editar à mão. A nota do passo copia '
+        'estas tabelas, e um teste confere a cópia.\n\n'
+        + '\n\n'.join(f'## {titulo}\n\n{tabela}' for titulo, tabela in tabelas.items()) + '\n',
+        encoding='utf-8')
+
+    cabecalho = ['Atributos', 'Erro', 'Distância', 'Erro de generalização',
+                 'Tempo de inferência (µs)', 'Seleção']
+    linhas = [[l['atributos'], br(l['erro']), br(l['distancia_ao_ideal']),
+               br(l['erro_nao_conhecido']), br(l['inferencia_mediana_us']),
+               l['selecao'].replace(' ', ', ')] for _, l in fronteira.iterrows()]
+    (resultados / 'p06_tabela_academica.md').write_text(
+        academico.tabela_simples_markdown(cabecalho, linhas, 'rrrrrl') + '\n', encoding='utf-8')
+    (resultados / 'p06_tabela_academica.tex').write_text(
+        academico.tabela_simples_latex(cabecalho, linhas, legenda_da_tabela_academica(resumo),
+                                       'tab:p06-fronteira',
+                                       'rrrrr>{\\raggedright\\arraybackslash}p{6.6cm}'),
+        encoding='utf-8')
+    (resultados / 'p06_legendas.md').write_text(
+        legendas(resumo, avaliacoes, fronteira, geracoes), encoding='utf-8')
+    return figuras, tabelas
+
+
+# --------------------------------------------------------------------------------------
+# 5. Execução
 # --------------------------------------------------------------------------------------
 def mostrar(resumo, fronteira):
     escolhida, base = resumo['escolhida'], resumo['linha_de_base']
@@ -490,6 +1221,7 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, populacao=No
     salvar_csv(resultados / 'p06_fronteira.csv', tabela_da_fronteira)
     salvar_csv(resultados / 'p06_geracoes.csv', busca.geracoes)
     salvar_json(resultados / 'p06_verificacoes.json', verificacoes)
+    gravar_relatorio(pasta, nome_do_modelo, rotulo, resumo_do_passo5)
     mostrar(resumo, tabela_da_fronteira)
     print('\nVerificações:')
     for item in verificacoes:
@@ -510,7 +1242,18 @@ def main():
                             help=f"busca pequena (população {TESTE_RAPIDO['populacao']}, "
                                  f"{TESTE_RAPIDO['geracoes']} gerações), só para ver se tudo "
                                  'roda; grava em uma pasta separada')
+    argumentos.add_argument('--redesenhar', action='store_true',
+                            help='refaz só as figuras, as tabelas e as legendas, com os '
+                                 'resultados já gravados; não lê os datasets nem treina')
     opcoes = argumentos.parse_args()
+    if opcoes.redesenhar:
+        config = configuracao.carregar(opcoes.config)
+        nome = opcoes.modelo or config.get('nsga2_1a_passada', {}).get('modelo', MODELO_PADRAO)
+        figuras, _ = gravar_relatorio(
+            PASTA, nome, TESTE_RAPIDO['rotulo'] if opcoes.teste_rapido else '')
+        print(f'Figuras em {figuras}\nTabelas e legendas em '
+              f"{PASTA / 'resultados' / nome}")
+        return
     extras = TESTE_RAPIDO if opcoes.teste_rapido else {}
     *_, falhas = executar(opcoes.config, nome_do_modelo=opcoes.modelo, **extras)
     if falhas:
