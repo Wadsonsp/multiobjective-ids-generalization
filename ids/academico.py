@@ -115,6 +115,10 @@ BARRAS = {
 }
 METRICAS_DAS_BARRAS = ('recall_ataque', 'recall_benigno', 'precisao', 'f1_macro')
 ROTULO_DA_MEDIA = 'Média'
+# As mesmas cores, com nome, para as figuras dos outros passos.
+AZUL_ESCURO, AZUL_MEDIO, AZUL_CLARO = '#08519C', '#4292C6', '#9ECAE1'
+DESTAQUE = '#B2182B'               # o único vermelho: o que a figura quer que se veja primeiro
+CINZA = '#BDBDBD'                  # o que fica de fundo
 DISTANCIA_DA_MEDIA = 0.25          # espaço a mais antes do grupo da média
 EXTENSOES = ('pdf', 'png')
 
@@ -381,7 +385,8 @@ def _latex(texto):
     """Protege os caracteres que o LaTeX trata como comando: 'a_b 5%' -> 'a\\_b 5\\%'."""
     for caractere in '&%$#_':
         texto = texto.replace(caractere, '\\' + caractere)
-    return texto
+    # O sinal de menos tipográfico não existe nas fontes padrão do pdflatex.
+    return texto.replace('−', '$-$')
 
 
 def _cabecalho_em_duas_linhas(nome):
@@ -415,6 +420,35 @@ def tabela_latex(blocos, legenda, rotulo, fonte='autoria própria'):
         partes += ['    ' + ' & '.join(linha) + ' \\\\' for linha in linhas[:-1]]
         partes += ['    \\addlinespace',
                    '    ' + ' & '.join([f'\\textbf{{{linhas[-1][0]}}}'] + linhas[-1][1:]) + ' \\\\']
+    partes += ['    \\bottomrule', '  \\end{tabular}', '', '  \\smallskip',
+               f'  {{\\footnotesize Fonte: {fonte}.}}', '\\end{table}', '']
+    return '\n'.join(partes)
+
+
+def tabela_simples_markdown(cabecalho, linhas, alinhamento=None):
+    """Uma tabela em Markdown. `alinhamento`: uma letra por coluna, 'l' ou 'r' (padrão: 'l')."""
+    alinhamento = alinhamento or 'l' * len(cabecalho)
+    return '\n'.join(['| ' + ' | '.join(cabecalho) + ' |',
+                      '|' + '|'.join('---:' if lado == 'r' else '---' for lado in alinhamento)
+                      + '|',
+                      *('| ' + ' | '.join(str(c) for c in linha) + ' |' for linha in linhas)])
+
+
+def tabela_simples_latex(cabecalho, linhas, legenda, rotulo, alinhamento=None,
+                         fonte='autoria própria'):
+    """A mesma tabela em LaTeX (booktabs). `alinhamento` é o do tabular, por exemplo 'rrrp{6cm}'.
+
+    Os cabeçalhos com " de " saem em duas linhas, para a tabela caber na largura da página.
+    """
+    alinhamento = alinhamento or 'l' * len(cabecalho)
+    partes = ['% Gerada pelo script do passo. Não editar à mão: os números vêm dos resultados.',
+              '% No preâmbulo: \\usepackage{booktabs} e \\usepackage{array}',
+              '\\begin{table}[htb]', '  \\centering', f'  \\caption{{{_latex(legenda)}}}',
+              f'  \\label{{{rotulo}}}', '  \\footnotesize', '  \\setlength{\\tabcolsep}{3pt}',
+              f'  \\begin{{tabular}}{{{alinhamento}}}', '    \\toprule',
+              '    ' + ' & '.join(_cabecalho_em_duas_linhas(_latex(c)) for c in cabecalho)
+              + ' \\\\', '    \\midrule']
+    partes += ['    ' + ' & '.join(_latex(str(c)) for c in linha) + ' \\\\' for linha in linhas]
     partes += ['    \\bottomrule', '  \\end{tabular}', '', '  \\smallskip',
                f'  {{\\footnotesize Fonte: {fonte}.}}', '\\end{table}', '']
     return '\n'.join(partes)
