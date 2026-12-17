@@ -7,6 +7,7 @@ com o pandas e o scikit-learn direto dos arquivos; a fronteira e a escolha, com 
 import importlib.util
 import json
 import re
+import subprocess
 from itertools import combinations
 from math import comb
 from pathlib import Path
@@ -96,6 +97,11 @@ def test_o_complemento_mede_como_a_busca_e_aplica_a_mesma_regra(preparado, peque
     assert all((resultados / nome).read_bytes() == conteudo for nome, conteudo in antes.items())
     assert ler_json(resultados / 'p06_pequenas_resumo.json') == resumo
     assert ler_json(resultados / 'p06_pequenas_verificacoes.json') == verificacoes
+    # As tabelas da nota são gravadas na mesma execução e saem iguais quando refeitas.
+    gravadas = (resultados / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8')
+    assert gravadas.count('\n## ') == 6
+    pequenas.gravar_tabelas(resultados)
+    assert (resultados / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8') == gravadas
 
     # Todas as seleções de 1 e de 2 atributos, cada uma uma vez.
     n = len(ATRIBUTOS)
@@ -310,3 +316,122 @@ def test_os_numeros_da_nota_do_complemento_saem_dos_arquivos_da_busca(pequenas):
     assert (f"(5 dividido por {n}, que dá {br(5 / n)}) já passa da distância da escolhida, "
             f"{br(escolhida['distancia_ao_ideal'])}") in texto
     assert f"depois das {milhar(len(avaliacoes))} da busca" in texto
+
+
+# ---------------------------------------------------------------------------------------
+# A nota do complemento depois da execução: o "Obtido" sai dos arquivos gravados
+# ---------------------------------------------------------------------------------------
+def _resultados_do_complemento():
+    resumo = json.loads((RESULTADOS / 'p06_pequenas_resumo.json').read_text(encoding='utf-8'))
+    medidas = pd.read_csv(RESULTADOS / 'p06_pequenas.csv', dtype={'mascara': str},
+                          float_precision='round_trip')
+    fronteira = pd.read_csv(RESULTADOS / 'p06_pequenas_fronteira.csv', dtype={'mascara': str},
+                            float_precision='round_trip')
+    return resumo, medidas, fronteira
+
+
+def test_as_tabelas_gravadas_do_complemento_saem_iguais_quando_refeitas(pequenas, tmp_path):
+    for arquivo in RESULTADOS.glob('p06_*'):
+        (tmp_path / arquivo.name).write_bytes(arquivo.read_bytes())
+    pequenas.gravar_tabelas(tmp_path)
+    assert (tmp_path / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8') == (
+        RESULTADOS / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8')
+
+
+def test_a_nota_do_complemento_copia_as_tabelas_e_nao_muda_o_que_veio_antes():
+    nota = (PASSO / 'COMPLEMENTO.md').read_text(encoding='utf-8')
+    gerado = (RESULTADOS / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8')
+    tabelas = {m.group(1): m.group(2).strip() for m in re.finditer(
+        r'^## (.+?)\n\n(.+?)(?=\n\n## |\Z)', gerado, flags=re.S | re.M)}
+    assert len(tabelas) == 6
+    for titulo, tabela in tabelas.items():
+        assert tabela in nota, titulo
+    # De "Pergunta" a "Obtido", a nota é a que foi enviada antes da execução (commit 18ce5dd).
+    antes = subprocess.run(
+        ['git', 'show', '18ce5dd:passos/p06_nsga2_1a_passada/COMPLEMENTO.md'],
+        cwd=RAIZ, capture_output=True, text=True)
+    if antes.returncode != 0:
+        pytest.skip('o commit da nota antes da execução não está neste clone')
+
+    def antes_de_rodar(texto):
+        return texto[texto.index('## Pergunta\n'):texto.index('## Obtido\n')]
+
+    assert '## Previsto\n' in antes_de_rodar(antes.stdout)
+    assert antes_de_rodar(nota) == antes_de_rodar(antes.stdout)
+
+
+def test_as_frases_do_obtido_do_complemento_saem_dos_arquivos(pequenas):
+    texto = re.sub(r'\s+', ' ', (PASSO / 'COMPLEMENTO.md').read_text(encoding='utf-8'))
+    resumo, medidas, fronteira = _resultados_do_complemento()
+    da_busca = pd.read_csv(RESULTADOS / 'p06_avaliacoes.csv', dtype={'mascara': str},
+                           float_precision='round_trip')
+    fronteira_da_busca = pd.read_csv(RESULTADOS / 'p06_fronteira.csv', dtype={'mascara': str},
+                                     float_precision='round_trip')
+    n = resumo['atributos']
+
+    def br(valor):
+        return f'{valor:.3f}'.replace('.', ',')
+
+    # A resposta, refeita aqui: a mais próxima do ponto ideal entre a busca e as novas.
+    novas = medidas[~medidas['ja_avaliada_na_busca']]
+    assert len(medidas) == 703 and len(novas) == resumo['novas']
+    assert set(medidas['mascara'][medidas['ja_avaliada_na_busca']]) == (
+        set(medidas['mascara']) & set(da_busca['mascara']))
+    todas = pd.concat([da_busca[['erro', 'atributos', 'mascara']],
+                       novas[['erro', 'atributos', 'mascara']]], ignore_index=True)
+    distancia = np.hypot(todas['erro'], todas['atributos'] / n)
+    melhor = todas.iloc[np.lexsort((todas.index, todas['erro'], distancia))[0]]
+    antes = resumo['escolhida_na_busca']
+    assert melhor['mascara'] == antes['mascara'] == resumo['escolhida_com_o_complemento']['mascara']
+    assert melhor['atributos'] == 3 and not resumo['a_quantidade_escolhida_mudou']
+    assert '**Resultado: a quantidade escolhida continua 3.**' in texto
+    mais_perto = int((np.hypot(medidas['erro'], medidas['atributos'] / n)
+                      < antes['distancia_ao_ideal']).sum())
+    assert mais_perto == 0
+    assert (f"Das {len(medidas)} seleções de 1 e de 2 atributos, nenhuma fica mais perto do "
+            'ponto ideal do que a solução escolhida na busca.') in texto
+
+    # A busca já tinha as melhores: as cinco de menor erro de cada quantidade.
+    for k in (1, 2):
+        cinco = medidas[medidas['atributos'] == k].nsmallest(5, 'erro')
+        assert cinco['ja_avaliada_na_busca'].all()
+    menor = {k: medidas.loc[medidas['atributos'] == k, 'erro'].min() for k in (1, 2)}
+    das_novas = {k: novas.loc[novas['atributos'] == k, 'erro'].min() for k in (1, 2)}
+    assert (f"Entre as {len(novas)} novas, o menor erro foi {br(das_novas[1])} com 1 atributo e "
+            f"{br(das_novas[2])} com 2 atributos. Os menores da busca eram {br(menor[1])} e "
+            f"{br(menor[2])}.") in texto
+    # A posição da melhor seleção nova, na ordem do menor erro para o maior.
+    posicao = {}
+    for k in (1, 2):
+        em_ordem = medidas[medidas['atributos'] == k].sort_values(
+            ['erro', 'mascara']).reset_index(drop=True)
+        posicao[k] = int(em_ordem.index[~em_ordem['ja_avaliada_na_busca']][0]) + 1
+        assert em_ordem['ja_avaliada_na_busca'].iloc[:posicao[k] - 1].all()
+    assert (f"A melhor seleção nova é a {posicao[1]}ª de menor erro entre as {comb(n, 1)} de 1 "
+            f"atributo e a {posicao[2]}ª entre as {comb(n, 2)} de 2 atributos.") in texto
+    assert (f"A melhor seleção nova de 2 atributos tem erro de {br(das_novas[2])}, e a "
+            'fronteira não ganhou nenhuma solução') in texto
+
+    # A fronteira é a mesma da busca.
+    assert set(fronteira['mascara']) == set(fronteira_da_busca['mascara'])
+    assert (fronteira['origem'] == 'busca').all()
+    assert f"Ela tem as mesmas {len(fronteira)} soluções da busca" in texto
+
+    # A melhor de 2 atributos contra a escolhida.
+    limite = pequenas.erro_que_muda_a_quantidade(2, antes['distancia_ao_ideal'], n)
+    assert (f"Ela tem erro de {br(menor[2])} e fica a {br(float(np.hypot(menor[2], 2 / n)))} do "
+            f"ponto ideal; a escolhida fica a {br(antes['distancia_ao_ideal'])}. Para trocar, o "
+            f"erro teria de cair {br(menor[2] - limite)}, para abaixo de {br(limite)}.") in texto
+
+    # A conferência: as repetidas dão a mesma medida da busca, e todas as verificações passaram.
+    repetidas = medidas[medidas['ja_avaliada_na_busca']].set_index('mascara')
+    gravadas = da_busca.set_index('mascara').loc[repetidas.index]
+    comparadas = [c for c in repetidas.columns if c in gravadas.columns and c not in
+                  ('segundos_de_treino', 'inferencia_mediana_us', 'inferencia_minimo_us',
+                   'inferencia_maximo_us', 'selecao')]
+    assert 'erro' in comparadas and 'vp_CIC' in comparadas and 'folhas' in comparadas
+    assert (repetidas[comparadas] == gravadas[comparadas]).all().all()
+    assert f"As {len(repetidas)} seleções que a busca já tinha avaliado foram medidas de novo" in texto
+    verificacoes = json.loads((RESULTADOS / 'p06_pequenas_verificacoes.json').read_text(
+        encoding='utf-8'))
+    assert len(verificacoes) == 9 and all(v['situacao'] == 'ok' for v in verificacoes)

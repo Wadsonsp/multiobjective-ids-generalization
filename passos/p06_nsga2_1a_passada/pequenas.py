@@ -11,11 +11,15 @@ Nada aqui muda os arquivos da busca. O conjunto de teste não é lido.
 Como rodar, na máquina virtual, depois do Passo 6:
     python passos/p06_nsga2_1a_passada/pequenas.py
 
+Para refazer só as tabelas da nota, a partir dos resultados gravados e sem ler os datasets:
+    python passos/p06_nsga2_1a_passada/pequenas.py --tabelas
+
 Arquivos gravados em passos/p06_nsga2_1a_passada/resultados/<modelo>/:
     p06_pequenas.csv               uma linha por seleção medida
     p06_pequenas_fronteira.csv     a fronteira da busca junto com o complemento
     p06_pequenas_resumo.json       a resposta e os números principais
     p06_pequenas_verificacoes.json as conferências do próprio script
+    p06_pequenas_tabelas.md        as tabelas que a nota COMPLEMENTO.md copia
 """
 import argparse
 import importlib.util
@@ -33,13 +37,14 @@ RAIZ = PASTA.parents[1]
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from ids import configuracao, dados, selecao  # noqa: E402
+from ids import academico, configuracao, dados, selecao  # noqa: E402
 from ids.arquivos import ler_json, salvar_csv, salvar_json  # noqa: E402
 from ids.cenarios import amostra_do_custo, ler  # noqa: E402
 from ids.texto import br, milhar  # noqa: E402
 
 ATE = 2            # mede as seleções de 1 até este número de atributos
 AVISO_A_CADA = 50  # de quantas em quantas seleções o andamento é mostrado
+MENORES_NA_TABELA = 5   # quantas seleções de menor erro a nota mostra, de cada quantidade
 # O que identifica uma medida, fora o tempo (que muda de uma execução para outra).
 SEM_COMPARAR = ('segundos_de_treino', 'inferencia_mediana_us', 'inferencia_minimo_us',
                 'inferencia_maximo_us', 'ordem', 'geracao', 'selecao')
@@ -261,6 +266,7 @@ def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=None, rotulo='', a
     salvar_csv(resultados / 'p06_pequenas_fronteira.csv', tabela_da_fronteira, colunas)
     salvar_json(resultados / 'p06_pequenas_resumo.json', resumo)
     salvar_json(resultados / 'p06_pequenas_verificacoes.json', verificacoes)
+    gravar_tabelas(resultados)
     mostrar(resumo)
     print('\nVerificações:')
     for item in verificacoes:
@@ -343,6 +349,95 @@ def verificar(passo6, medidas, da_busca, juntas, fronteira, escolhida, validacoe
     return itens
 
 
+# ---------------------------------------------------------------------------------------
+# As tabelas da nota: saem dos arquivos gravados, sem ler os datasets
+# ---------------------------------------------------------------------------------------
+def tabelas_da_nota(resumo, medidas, fronteira, verificacoes, da_busca):
+    """As tabelas que a nota COMPLEMENTO.md copia, em Markdown: {título: tabela}."""
+    md = academico.tabela_simples_markdown
+    total = resumo['atributos']
+    tabelas = {}
+    tabelas['O complemento'] = md(['', 'Valor'], [
+        ['Seleções de 1 e de 2 atributos, todas medidas' if resumo['mede_de_1_ate'] == 2
+         else f"Seleções de 1 a {resumo['mede_de_1_ate']} atributos, todas medidas",
+         milhar(resumo['selecoes_medidas'])],
+        ['Dessas, já avaliadas na busca (medidas de novo, como conferência)',
+         milhar(resumo['ja_avaliadas_na_busca'])],
+        ['Dessas, novas', milhar(resumo['novas'])],
+        ['Seleções avaliadas ao todo, com as da busca', milhar(len(da_busca) + resumo['novas'])],
+        ['Modelos treinados', milhar(resumo['modelos_treinados_nesta_execucao'])],
+        ['Tempo total', f"{br(resumo['segundos'] / 60, 1)} min"]], 'lr')
+
+    linhas = []
+    for quantos, d in resumo['por_quantidade'].items():
+        novas = [m['erro'] for m in medidas
+                 if m['atributos'] == int(quantos) and not m['ja_avaliada_na_busca']]
+        limite = d['erro_abaixo_do_qual_a_quantidade_mudaria']
+        linhas.append([
+            quantos, milhar(d['selecoes_possiveis']), milhar(d['selecoes_medidas']),
+            milhar(d['ja_avaliadas_na_busca']),
+            br(d['menor_erro_na_busca']) if d['menor_erro_na_busca'] is not None else '—',
+            br(min(novas)) if novas else '—', br(d['menor_erro']),
+            br(limite) if limite is not None else '—',
+            d['selecoes_mais_perto_do_ideal_que_a_escolhida_na_busca']])
+    tabelas['As seleções de 1 e de 2 atributos'] = md(
+        ['Atributos', 'Seleções possíveis', 'Medidas', 'Já avaliadas na busca',
+         'Menor erro na busca', 'Menor erro entre as novas', 'Menor erro de todas',
+         'Erro abaixo do qual a quantidade mudaria',
+         'Mais perto do ponto ideal que a escolhida'], linhas, 'r' * 9)
+
+    linhas = []
+    for quantos in sorted({m['atributos'] for m in medidas}):
+        com_k = sorted((m for m in medidas if m['atributos'] == quantos),
+                       key=lambda m: (m['erro'], m['mascara']))
+        linhas += [[quantos, m['selecao'].replace(' ', ' e '), br(m['erro']),
+                    br(selecao.distancia_ao_ideal(m['erro'], quantos, total)),
+                    'sim' if m['ja_avaliada_na_busca'] else 'não']
+                   for m in com_k[:MENORES_NA_TABELA]]
+    tabelas['As seleções de menor erro, de cada quantidade'] = md(
+        ['Atributos', 'Seleção', 'Erro', 'Distância ao ponto ideal', 'Já avaliada na busca'],
+        linhas, 'rlrrl')
+
+    antes, depois = resumo['escolhida_na_busca'], resumo['escolhida_com_o_complemento']
+    tabelas['A solução escolhida, antes e depois'] = md(
+        ['', 'Atributos', 'Erro', 'Distância ao ponto ideal', 'Seleção'],
+        [[rotulo, d['atributos'], br(d['erro']), br(d['distancia_ao_ideal']),
+          d['selecao'].replace(' ', ', ')]
+         for rotulo, d in (('Na busca', antes), ('Com o complemento', depois))], 'lrrrl')
+
+    da_fronteira = resumo['fronteira']
+    tabelas['A fronteira, antes e depois'] = md(['', 'Valor'], [
+        ['Soluções na fronteira da busca', da_fronteira['solucoes_na_busca']],
+        ['Soluções na fronteira com o complemento', da_fronteira['solucoes_com_o_complemento']],
+        ['Soluções novas, vindas do complemento', len(da_fronteira['solucoes_novas'])],
+        ['Soluções da busca que saíram da fronteira',
+         len(da_fronteira['solucoes_da_busca_que_sairam'])],
+        ['Soluções da fronteira com origem na busca',
+         sum(l['origem'] == 'busca' for l in fronteira)]], 'lr')
+
+    tabelas['Verificações'] = md(
+        ['Verificação', 'Situação', 'Detalhe'],
+        [[v['verificacao'], v['situacao'], v['detalhe']] for v in verificacoes])
+    return tabelas
+
+
+def gravar_tabelas(resultados):
+    """Grava p06_pequenas_tabelas.md a partir dos quatro arquivos do complemento e da busca."""
+    resultados = Path(resultados)
+    tabelas = tabelas_da_nota(
+        ler_json(resultados / 'p06_pequenas_resumo.json'),
+        _linhas_do_csv(resultados / 'p06_pequenas.csv'),
+        _linhas_do_csv(resultados / 'p06_pequenas_fronteira.csv'),
+        ler_json(resultados / 'p06_pequenas_verificacoes.json'),
+        _linhas_do_csv(resultados / 'p06_avaliacoes.csv'))
+    texto = ('<!-- Gerado por pequenas.py. Não editar: a nota COMPLEMENTO.md copia estas '
+             'tabelas e um teste confere. -->\n\n'
+             + '\n\n'.join(f'## {titulo}\n\n{tabela}' for titulo, tabela in tabelas.items())
+             + '\n')
+    (resultados / 'p06_pequenas_tabelas.md').write_text(texto, encoding='utf-8')
+    return tabelas
+
+
 def mostrar(resumo):
     print('\nO que as seleções pequenas mostram:')
     for quantos, d in resumo['por_quantidade'].items():
@@ -367,7 +462,16 @@ def main():
     argumentos = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     argumentos.add_argument('--config', default=None, help='caminho do config.yaml')
     argumentos.add_argument('--modelo', default=None, help='classificador da busca')
+    argumentos.add_argument('--tabelas', action='store_true',
+                            help='só refaz as tabelas da nota, sem ler os datasets')
     opcoes = argumentos.parse_args()
+    if opcoes.tabelas:
+        config = configuracao.carregar(opcoes.config)
+        modelo = opcoes.modelo or config.get('nsga2_1a_passada', {}).get(
+            'modelo', carregar_o_passo().MODELO_PADRAO)
+        gravar_tabelas(PASTA / 'resultados' / modelo)
+        print(f"Tabelas refeitas em {PASTA / 'resultados' / modelo / 'p06_pequenas_tabelas.md'}")
+        return
     *_, falhas = executar(opcoes.config, nome_do_modelo=opcoes.modelo)
     if falhas:
         raise SystemExit(f'{len(falhas)} verificação(ões) falharam. Veja a lista acima.')
