@@ -342,6 +342,7 @@ MINIMO_DE_PARES = 10               # para um atributo entrar na comparação em 
 QUANTIDADES_PEQUENAS = (1, 2, 3, 4)
 CRESCEU = 1e-12                    # aumento mínimo do HV (hipervolume) para contar como avanço
 FAIXAS_DE_TAMANHO = ((1, 5), (6, 10), (11, None))   # None: sem limite de cima
+DESLOCAMENTO_DAS_NOVAS = .22       # as seleções do complemento ficam à direita da coluna
 PARTE_NA_JANELA = .995             # o gráfico da fronteira mostra pelo menos esta parte das seleções
 
 
@@ -354,6 +355,28 @@ def ler_resultados(resultados):
     return (ler_json(resultados / 'p06_resumo.json'), tabela('p06_avaliacoes.csv'),
             tabela('p06_fronteira.csv'), tabela('p06_geracoes.csv'),
             ler_json(resultados / 'p06_verificacoes.json'))
+
+
+def ler_complemento(resultados):
+    """As seleções novas do complemento (pequenas.py), ou None se ele ainda não rodou.
+
+    O complemento mede todas as seleções de 1 e de 2 atributos. As que a busca já tinha
+    avaliado estão em `p06_avaliacoes.csv`; aqui ficam só as outras.
+    """
+    caminho = Path(resultados) / 'p06_pequenas.csv'
+    if not caminho.exists():
+        return None
+    tabela = pd.read_csv(caminho, dtype={'mascara': str, 'selecao': str}, keep_default_na=False,
+                         float_precision='round_trip')
+    return tabela[~tabela['ja_avaliada_na_busca'].astype(bool)].reset_index(drop=True)
+
+
+def todas_as_avaliadas(avaliacoes, novas=None):
+    """Erro e quantidade de tudo o que foi avaliado: a busca e, se houver, o complemento."""
+    colunas = ['atributos', 'erro']
+    if novas is None or not len(novas):
+        return avaliacoes[colunas]
+    return pd.concat([avaliacoes[colunas], novas[colunas]], ignore_index=True)
 
 
 def pontos_da_fronteira(fronteira):
@@ -474,11 +497,12 @@ def marcos_da_busca(geracoes):
             int(numero[cresceu[-1] + 1]) if len(cresceu) else int(numero[0]))
 
 
-def fatos(resumo, avaliacoes, fronteira, geracoes, atributos=None):
+def fatos(resumo, avaliacoes, fronteira, geracoes, atributos=None, novas=None):
     """Os números derivados que as tabelas e as legendas usam, calculados em um lugar só."""
     base = resumo['linha_de_base']
     parou, avancou = marcos_da_busca(geracoes)
-    ate_atributos, ate_erro = janela_do_grafico(avaliacoes)
+    todas = todas_as_avaliadas(avaliacoes, novas)
+    ate_atributos, ate_erro = janela_do_grafico(todas)
     saida = {
         'melhores_que_a_linha_de_base': None if base['erro'] is None
         else int((avaliacoes['erro'] < base['erro']).sum()),
@@ -493,8 +517,9 @@ def fatos(resumo, avaliacoes, fronteira, geracoes, atributos=None):
         'tempo_e_folhas': float(avaliacoes['inferencia_mediana_us'].corr(
             avaliacoes['folhas'], method='spearman')),
         'janela': (ate_atributos, ate_erro),
-        'fora_da_janela': int(((avaliacoes['atributos'] > ate_atributos)
-                               | (avaliacoes['erro'] > ate_erro)).sum()),
+        'fora_da_janela': int(((todas['atributos'] > ate_atributos)
+                               | (todas['erro'] > ate_erro)).sum()),
+        'novas_do_complemento': 0 if novas is None else len(novas),
     }
     # O atributo cuja presença mais aumenta o erro, na comparação em pares.
     if atributos is not None:
@@ -523,21 +548,30 @@ def _virgula(casas):
 
 
 @academico.com_estilo
-def figura_fronteira(avaliacoes, fronteira, resumo, pasta):
+def figura_fronteira(avaliacoes, fronteira, resumo, pasta, novas=None):
     """Um painel só: as seleções avaliadas, a fronteira, a escolhida e a regra de escolha.
 
     A linha de base tem todos os atributos e ficaria longe, à direita; entra como uma linha
-    horizontal na altura do erro dela.
+    horizontal na altura do erro dela. `novas`: as seleções que só o complemento avaliou;
+    entram em outra cor, um pouco à direita da coluna, para não cobrir as da busca.
     """
     total, base, escolhida = resumo['atributos'], resumo['linha_de_base'], resumo['escolhida']
     pontos = pontos_da_fronteira(fronteira)
-    ate_atributos, ate_erro = janela_do_grafico(avaliacoes)
+    com_complemento = novas is not None and len(novas) > 0
+    ate_atributos, ate_erro = janela_do_grafico(todas_as_avaliadas(avaliacoes, novas))
     fig, ax = plt.subplots(figsize=(academico.LARGURA_DA_PAGINA, 10.4 * academico.CM))
     # Só as seleções que cabem no eixo do erro: uma seleção logo acima do limite apareceria
     # como um pedaço de ponto na borda. A legenda da figura diz quantas ficam de fora.
     dentro = avaliacoes[avaliacoes['erro'] <= ate_erro]
     ax.scatter(dentro['atributos'], dentro['erro'], s=7, color=academico.CINZA,
-               linewidths=0, zorder=2, label='Seleção avaliada')
+               linewidths=0, zorder=2,
+               label=f'Avaliada pelo NSGA-II ({milhar(len(avaliacoes))})' if com_complemento
+               else 'Seleção avaliada')
+    if com_complemento:
+        novas_dentro = novas[novas['erro'] <= ate_erro]
+        ax.scatter(novas_dentro['atributos'] + DESLOCAMENTO_DAS_NOVAS, novas_dentro['erro'],
+                   s=7, color=academico.AZUL_CLARO, linewidths=0, zorder=2,
+                   label=f'Avaliada no complemento ({milhar(len(novas))})')
     ax.plot(pontos['atributos'], pontos['erro'], color=academico.AZUL_ESCURO, marker='o',
             markersize=4, linewidth=1, zorder=3, label='Fronteira')
     ax.scatter([escolhida['atributos']], [escolhida['erro']], marker='D', s=36,
@@ -553,8 +587,10 @@ def figura_fronteira(avaliacoes, fronteira, resumo, pasta):
     erros = np.linspace(0, distancia, 300)
     ax.plot(total * np.sqrt(distancia ** 2 - erros ** 2), erros, color=academico.SEPARADOR,
             linestyle=':', linewidth=1, zorder=1, label='Mesma distância do ponto ideal')
-    ax.set_title(f"Busca da quantidade de atributos: {milhar(len(avaliacoes))} seleções "
-                 'avaliadas pelo NSGA-II', pad=8)
+    # Com o complemento, o título conta tudo o que foi avaliado, e a legenda separa as origens.
+    ax.set_title('Busca da quantidade de atributos: '
+                 + (f'{milhar(len(avaliacoes) + len(novas))} seleções avaliadas' if com_complemento
+                    else f'{milhar(len(avaliacoes))} seleções avaliadas pelo NSGA-II'), pad=8)
     ax.set_xlim(0, ate_atributos + .5)
     ax.set_ylim(0, ate_erro)
     ax.set_xlabel('Número de atributos')
@@ -945,7 +981,7 @@ def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atrib
     return tabelas
 
 
-def legendas(resumo, avaliacoes, fronteira, geracoes):
+def legendas(resumo, avaliacoes, fronteira, geracoes, novas=None):
     """As legendas das quatro figuras e da tabela, com o que não está escrito dentro delas."""
     base, escolhida, busca = resumo['linha_de_base'], resumo['escolhida'], resumo['busca']
     modelo = f"{resumo['titulo_do_modelo'].lower()}"
@@ -953,11 +989,18 @@ def legendas(resumo, avaliacoes, fronteira, geracoes):
              f"gerações, seed {resumo['seed']}. Erro: 1 − F1-macro com o dataset conhecido "
              '(cenário A, média simples da validação dos datasets).')
     fonte = 'Fonte: autoria própria.'
-    f = fatos(resumo, avaliacoes, fronteira, geracoes)
+    f = fatos(resumo, avaliacoes, fronteira, geracoes, novas=novas)
     ate_atributos, ate_erro = f['janela']
+    quantas = f['novas_do_complemento']
+    avaliadas = (f"As {milhar(len(avaliacoes))} seleções avaliadas e a fronteira." if not quantas
+                 else f"As {milhar(len(avaliacoes) + quantas)} seleções avaliadas e a fronteira: "
+                      f"{milhar(len(avaliacoes))} pelo NSGA-II e {milhar(quantas)} por um "
+                      f"complemento, que mediu todas as seleções de 1 e de 2 atributos que a "
+                      f"busca não tinha avaliado. As do complemento estão em azul-claro, um "
+                      f"pouco à direita da coluna, para não cobrir as outras.")
     textos = [
         f"**Figura 1 – Fronteira da 1ª passada do NSGA-II: erro e número de atributos.** "
-        f"{comum} As {milhar(len(avaliacoes))} seleções avaliadas e a fronteira. O eixo do erro "
+        f"{comum} {avaliadas} O eixo do erro "
         f"vai até {br(ate_erro, 2)}; ficam acima disso {milhar(f['fora_da_janela'])} das "
         f"seleções avaliadas. A linha tracejada marca o erro da linha de base ({br(base['erro'])}), "
         f"que tem {base['atributos']} atributos e ficaria à direita do gráfico. Os dois valores da "
@@ -1012,7 +1055,8 @@ def gravar_relatorio(pasta, nome_do_modelo, rotulo='', resumo_do_passo5=None):
                                      datasets)
     salvar_csv(resultados / 'p06_atributos.csv', atributos.to_dict('records'))
 
-    figura_fronteira(avaliacoes, fronteira, resumo, figuras)
+    novas = ler_complemento(resultados)
+    figura_fronteira(avaliacoes, fronteira, resumo, figuras, novas)
     figura_fronteira_e_generalizacao(fronteira, resumo, figuras)
     figura_atributos_da_fronteira(fronteira, resumo, figuras)
     figura_andamento(geracoes, figuras)
@@ -1044,7 +1088,7 @@ def gravar_relatorio(pasta, nome_do_modelo, rotulo='', resumo_do_passo5=None):
                                        'rrrrr>{\\raggedright\\arraybackslash}p{6.6cm}'),
         encoding='utf-8')
     (resultados / 'p06_legendas.md').write_text(
-        legendas(resumo, avaliacoes, fronteira, geracoes), encoding='utf-8')
+        legendas(resumo, avaliacoes, fronteira, geracoes, novas), encoding='utf-8')
     return figuras, tabelas
 
 

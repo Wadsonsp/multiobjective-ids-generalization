@@ -96,11 +96,26 @@ def test_figura_da_fronteira(desenhadas, gravados):
     assert (unica['atributos'].tolist() == sorted(fronteira['atributos'].unique())
             and unica['erro'].is_monotonic_decreasing)
     ax, = desenhadas['p06_a_fronteira'].axes
-    todas, da_escolhida = ax.collections
+    todas, do_complemento, da_escolhida = ax.collections
     # Estão desenhadas as seleções que cabem no eixo do erro, e só elas.
     dentro = avaliacoes[avaliacoes['erro'] <= ax.get_ylim()[1]]
     assert sorted(map(tuple, todas.get_offsets().tolist())) == sorted(
         zip(dentro['atributos'].astype(float), dentro['erro']))
+    # As seleções novas do complemento, lidas aqui direto do arquivo dele: as de 1 e de 2
+    # atributos que a busca não tinha avaliado, em outra cor e à direita da coluna.
+    pequenas = pd.read_csv(RESULTADOS / 'p06_pequenas.csv', dtype={'mascara': str},
+                           float_precision='round_trip')
+    novas = pequenas[~pequenas['mascara'].isin(set(avaliacoes['mascara']))]
+    assert len(novas) == int((~pequenas['ja_avaliada_na_busca']).sum()) > 0
+    novas_dentro = novas[novas['erro'] <= ax.get_ylim()[1]]
+    desenhadas_do_complemento = np.asarray(do_complemento.get_offsets())
+    assert sorted(desenhadas_do_complemento[:, 1].tolist()) == sorted(novas_dentro['erro'])
+    deslocamento = desenhadas_do_complemento[:, 0] - np.round(desenhadas_do_complemento[:, 0])
+    assert np.allclose(deslocamento, deslocamento[0]) and 0 < deslocamento[0] < .5
+    assert sorted(np.round(desenhadas_do_complemento[:, 0]).astype(int).tolist()) == sorted(
+        novas_dentro['atributos'])
+    assert to_hex(do_complemento.get_facecolor()[0]) == '#9ecae1'
+    assert to_hex(todas.get_facecolor()[0]) != to_hex(do_complemento.get_facecolor()[0])
     linha, da_base, curva, guia = ax.lines
     assert linha.get_xdata().tolist() == unica['atributos'].tolist()
     assert linha.get_ydata().tolist() == unica['erro'].tolist()
@@ -115,9 +130,10 @@ def test_figura_da_fronteira(desenhadas, gravados):
         (RAIZ / 'passos/p05_linha_de_base/resultados/arvore/p05_resumo.json').read_text(
             encoding='utf-8'))['objetivos']['desempenho']['erro_pelo_f1_macro']
     # O título diz quantas seleções foram avaliadas.
+    # O título conta tudo o que foi avaliado: a busca e o complemento.
     assert ax.get_title() == ('Busca da quantidade de atributos: '
-                              + f'{len(avaliacoes):,}'.replace(',', '.')
-                              + ' seleções avaliadas pelo NSGA-II')
+                              + f'{len(avaliacoes) + len(novas):,}'.replace(',', '.')
+                              + ' seleções avaliadas')
     # Os dois valores da solução escolhida estão nos eixos, em negrito, e só eles; uma linha
     # fina liga o ponto a cada eixo.
     desenhadas['p06_a_fronteira'].canvas.draw()
@@ -133,13 +149,18 @@ def test_figura_da_fronteira(desenhadas, gravados):
     # legenda da figura conta, e nenhuma solução da fronteira.
     assert ax.get_xlim()[0] == 0 and ax.get_xlim()[1] > avaliacoes['atributos'].max()
     assert ax.get_ylim()[0] == 0 and ax.get_ylim()[1] > fronteira['erro'].max()
-    fora = int((avaliacoes['erro'] > ax.get_ylim()[1]).sum())
-    assert 0 < fora <= .005 * len(avaliacoes)
+    fora = int((avaliacoes['erro'] > ax.get_ylim()[1]).sum()
+               + (novas['erro'] > ax.get_ylim()[1]).sum())
+    assert 0 < fora <= .005 * (len(avaliacoes) + len(novas))
     legenda = (RESULTADOS / 'p06_legendas.md').read_text(encoding='utf-8')
     limite = f"{ax.get_ylim()[1]:.2f}".replace('.', ',')
     assert f'O eixo do erro vai até {limite}; ficam acima disso {fora} das seleções' in legenda
     rotulos = [t.get_text() for t in ax.get_legend().get_texts()]
-    assert rotulos == ['Seleção avaliada', 'Fronteira', f"Escolhida ({escolhida['atributos']} atributos)",
+    assert (f"As {len(avaliacoes) + len(novas):,} seleções avaliadas e a fronteira: "
+            f"{len(avaliacoes):,} pelo NSGA-II e {len(novas)} por um complemento"
+            ).replace(',', '.') in legenda
+    assert rotulos == [f'Avaliada pelo NSGA-II ({len(avaliacoes):,})'.replace(',', '.'),
+                       f'Avaliada no complemento ({len(novas)})', 'Fronteira', f"Escolhida ({escolhida['atributos']} atributos)",
                        'Linha de base (37 atributos): erro de '
                        + f"{resumo['linha_de_base']['erro']:.3f}".replace('.', ','),
                        'Mesma distância do ponto ideal']
