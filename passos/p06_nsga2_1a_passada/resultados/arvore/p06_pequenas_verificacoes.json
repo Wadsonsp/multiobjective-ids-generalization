@@ -1,0 +1,47 @@
+[
+  {
+    "verificacao": "Foram medidas todas as seleções de 1 a 2 atributos, cada uma uma vez",
+    "situacao": "ok",
+    "detalhe": "703 medidas; 703 possíveis"
+  },
+  {
+    "verificacao": "Cada seleção foi medida de novo, com um modelo treinado só para ela",
+    "situacao": "ok",
+    "detalhe": "703 modelos treinados para 703 seleções"
+  },
+  {
+    "verificacao": "Os dados e o modelo são os mesmos da busca",
+    "situacao": "ok",
+    "detalhe": "assinatura igual"
+  },
+  {
+    "verificacao": "As seleções que a busca já tinha avaliado dão a mesma medida quando medidas de novo: erro, métricas, matrizes de confusão e tamanho da árvore",
+    "situacao": "ok",
+    "detalhe": "135 seleções medidas duas vezes; 0 diferentes"
+  },
+  {
+    "verificacao": "O erro de cada seleção é 1 menos a média do F1-macro dos datasets, e o F1-macro de cada dataset sai da matriz de confusão gravada",
+    "situacao": "ok",
+    "detalhe": "703 seleções"
+  },
+  {
+    "verificacao": "Em toda medida, a matriz de confusão soma o total de registros da validação",
+    "situacao": "ok",
+    "detalhe": "2109 medidas"
+  },
+  {
+    "verificacao": "A fronteira tem todas as soluções não dominadas da busca e do complemento, e só elas",
+    "situacao": "ok",
+    "detalhe": "13 soluções entre 2694 seleções"
+  },
+  {
+    "verificacao": "A solução escolhida é a mais próxima do ponto ideal; no empate, a de menor erro",
+    "situacao": "ok",
+    "detalhe": "3 atributo(s), erro 0,082, distância 0,115"
+  },
+  {
+    "verificacao": "A quantidade escolhida muda se, e só se, alguma seleção pequena fica mais perto do ponto ideal do que a escolhida na busca",
+    "situacao": "ok",
+    "detalhe": "0 seleção(ões) mais perto; a quantidade não mudou"
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "passo": "NSGA-II, 1ª passada: complemento com todas as seleções pequenas",
+  "modelo": "arvore",
+  "seed": 42,
+  "atributos": 37,
+  "mede_de_1_ate": 2,
+  "partes_lidas": "treino balanceado (Passo 4) e validação (Passo 3); o teste não foi lido",
+  "selecoes_medidas": 703,
+  "ja_avaliadas_na_busca": 135,
+  "novas": 568,
+  "por_quantidade": {
+    "1": {
+      "selecoes_possiveis": 37,
+      "selecoes_medidas": 37,
+      "ja_avaliadas_na_busca": 18,
+      "menor_erro_na_busca": 0.20812507327361296,
+      "menor_erro": 0.20812507327361296,
+      "selecao_de_menor_erro": "TCP_WIN_MAX_IN",
+      "distancia_ao_ideal_da_de_menor_erro": 0.20987259543605594,
+      "erro_abaixo_do_qual_a_quantidade_mudaria": 0.11203493550558301,
+      "selecoes_mais_perto_do_ideal_que_a_escolhida_na_busca": 0
+    },
+    "2": {
+      "selecoes_possiveis": 666,
+      "selecoes_medidas": 666,
+      "ja_avaliadas_na_busca": 117,
+      "menor_erro_na_busca": 0.11763746488868654,
+      "menor_erro": 0.11763746488868654,
+      "selecao_de_menor_erro": "OUT_BYTES TCP_WIN_MAX_OUT",
+      "distancia_ao_ideal_da_de_menor_erro": 0.12946201722943898,
+      "erro_abaixo_do_qual_a_quantidade_mudaria": 0.1017862770906825,
+      "selecoes_mais_perto_do_ideal_que_a_escolhida_na_busca": 0
+    }
+  },
+  "escolhida_na_busca": {
+    "atributos": 3,
+    "erro": 0.08190326766608858,
+    "distancia_ao_ideal": 0.11524880460837672,
+    "selecao": "IN_BYTES LONGEST_FLOW_PKT TCP_WIN_MAX_IN",
+    "mascara": "0010000000001000000000000000010000000"
+  },
+  "escolhida_com_o_complemento": {
+    "atributos": 3,
+    "erro": 0.08190326766608858,
+    "distancia_ao_ideal": 0.11524880460837672,
+    "selecao": "IN_BYTES LONGEST_FLOW_PKT TCP_WIN_MAX_IN",
+    "mascara": "0010000000001000000000000000010000000",
+    "origem": "busca",
+    "erro_nao_conhecido": 0.6195243309419871
+  },
+  "a_quantidade_escolhida_mudou": false,
+  "a_selecao_escolhida_mudou": false,
+  "fronteira": {
+    "solucoes_na_busca": 13,
+    "solucoes_com_o_complemento": 13,
+    "solucoes_novas": [],
+    "solucoes_da_busca_que_sairam": []
+  },
+  "modelos_treinados_nesta_execucao": 703,
+  "segundos": 295.0
+}
