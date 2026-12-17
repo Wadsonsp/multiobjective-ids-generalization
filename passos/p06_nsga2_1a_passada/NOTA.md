@@ -1,13 +1,14 @@
 # Passo 6 — NSGA-II, 1ª passada
 
-Situação: executado em 08/12/2026, **aguardando a minha validação**.
+Situação: executado em 08/12/2026 e **validado em 17/12/2026**, depois do complemento.
 
 Da seção "Pergunta" até a seção "Previsto", esta nota foi escrita antes de existir qualquer
 resultado, e esse trecho não foi mudado depois: o que seria feito, a regra de escolha e o que
 eu esperava encontrar. Este cabeçalho e tudo o que vem depois de "Previsto" foram escritos ou
 completados depois da execução.
 
-**Resultado: a regra escolheu 3 atributos.**
+**Resultado: a regra escolheu 3 atributos.** O complemento de 17/12/2026, que mediu todas as
+seleções de 1 e de 2 atributos, não mudou a quantidade (`COMPLEMENTO.md`).
 
 ## Pergunta
 
@@ -238,6 +239,19 @@ perto do ponto ideal do que a solução escolhida.
 | 3 | 7.770 | 223 | 0,082 | é a quantidade escolhida |
 | 4 | 66.045 | 268 | 0,071 | 0,040 |
 
+### Complemento: todas as seleções de 1 e de 2 atributos
+
+Executado em 17/12/2026, depois da busca, com o script `pequenas.py`. A nota dele é o
+`COMPLEMENTO.md`, e esta tabela é copiada de `resultados/arvore/p06_pequenas_tabelas.md`. A
+última coluna conta as seleções que ficam mais perto do ponto ideal do que a solução escolhida.
+
+| Atributos | Seleções possíveis | Medidas | Já avaliadas na busca | Menor erro na busca | Menor erro entre as novas | Menor erro de todas | Erro abaixo do qual a quantidade mudaria | Mais perto do ponto ideal que a escolhida |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 37 | 37 | 18 | 0,208 | 0,266 | 0,208 | 0,112 | 0 |
+| 2 | 666 | 666 | 117 | 0,118 | 0,140 | 0,118 | 0,102 | 0 |
+
+Nenhuma solução nova entrou na fronteira, e a solução escolhida é a mesma.
+
 ### O menor erro de cada quantidade de atributos
 
 Entre todas as seleções avaliadas, e não só as da fronteira.
@@ -389,6 +403,10 @@ avaliadas, separadas pelo tamanho.
   pequenas.** Ela avaliou 18 das 37 seleções de 1 atributo e 117 das 666 de 2 atributos. Uma
   seleção de 2 atributos com erro abaixo de 0,102, ou de 1 atributo com erro abaixo de 0,112,
   mudaria a quantidade escolhida. Os menores erros encontrados foram 0,118 e 0,208.
+- **O complemento mediu todas as seleções de 1 e de 2 atributos, e a quantidade não mudou.** Das 703
+  seleções de 1 e de 2 atributos, nenhuma fica mais perto do ponto ideal do que a escolhida.
+  Os menores erros continuam os que a busca tinha encontrado, 0,118 e 0,208. Entre as 568
+  seleções novas, os menores foram 0,140 e 0,266.
 - **A quantidade escolhida depende da escala dos eixos.** Com a regra declarada, ela é 3. Com
   os atributos divididos por 24, seria 2. Com o erro dividido pelo erro da linha de base,
   seria 5.
@@ -400,7 +418,7 @@ estão em `resultados/arvore/p06_legendas.md`.
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p06_a_fronteira` | As seleções avaliadas (o título diz quantas), a fronteira, a solução escolhida, a curva dos pontos à mesma distância do ponto ideal que ela e, em linha tracejada, o erro da linha de base. Os dois valores da solução escolhida (3 atributos e erro de 0,082) aparecem em negrito nos eixos. O eixo do erro vai até 0,40: ficam acima disso 4 seleções, e a legenda da figura diz isso | Qual é a quantidade ótima de atributos? |
+| `p06_a_fronteira` | Tudo o que foi avaliado (o título diz quantas seleções): as 2.126 da busca, em cinza, e as 568 novas do complemento, em azul-claro. Também a fronteira, a solução escolhida, a curva dos pontos à mesma distância do ponto ideal que ela e, em linha tracejada, o erro da linha de base. Os dois valores da solução escolhida (3 atributos e erro de 0,082) aparecem em negrito nos eixos. O eixo do erro vai até 0,50: ficam acima disso 4 seleções, e a legenda da figura diz isso | Qual é a quantidade ótima de atributos? |
 | `p06_b_fronteira_e_generalizacao` | Para cada quantidade da fronteira, o erro de desempenho (usado na busca) e o erro de generalização (só relatório), com os valores da linha de base em linhas tracejadas | A quantidade escolhida é ruim para a generalização? |
 | `p06_c_atributos_da_fronteira` | Quais atributos cada solução da fronteira usa. A coluna em vermelho é a solução escolhida | Quais atributos sustentam a fronteira? |
 | `p06_d_andamento_da_busca` | Em um gráfico só, a cada geração: o HV (hipervolume) da fronteira, no eixo da esquerda, e a quantidade de atributos da solução que seria escolhida se a busca parasse ali, no eixo da direita. Duas linhas pontilhadas marcam a geração 52, a última em que a quantidade mudou, e a geração 93, a última em que o HV (hipervolume) cresceu | A busca ainda avançava quando parou? |
@@ -410,16 +428,18 @@ Para refazer só as figuras, as tabelas e as legendas, sem ler os datasets:
 
 ## Perguntas em aberto
 
-Nenhuma delas foi respondida neste passo.
+Só a segunda foi respondida, pelo complemento de 17/12/2026. As outras continuam abertas.
 
 1. **O DNS_QUERY_ID é a causa dos alarmes falsos do CIC na linha de base?** Os pares apontam que
    sim. Falta o experimento direto: treinar a linha de base com os outros 36 atributos e medir
    de novo.
 2. **Existe uma seleção de 1 ou de 2 atributos melhor do que as que a busca achou?** São 703
-   seleções ao todo. Medir todas fecha a questão e, pelo tempo desta execução, leva menos de
-   10 minutos na máquina virtual.
+   seleções ao todo. Respondida: não. O complemento mediu todas, e as de menor erro já eram as
+   da busca (`COMPLEMENTO.md`).
 3. **LONGEST_FLOW_PKT e MAX_IP_PKT_LEN são a mesma coluna nestes dados?** Basta comparar as duas
-   colunas nos três datasets.
+   colunas nos três datasets. O complemento trouxe um indício a mais: sozinhos, e em par com
+   cada um dos outros 35 atributos, os dois dão a mesma medida. Ainda não é a comparação das
+   colunas.
 4. **Três atributos são mesmo a quantidade a levar para a 2ª passada?** A regra escolheu 3, mas
    com 5 atributos o erro é 0,067, contra 0,082, e a quantidade muda com a escala dos eixos. A
    decisão de aceitar o ponto fica para a minha validação e para os orientadores.
@@ -427,8 +447,10 @@ Nenhuma delas foi respondida neste passo.
 
 ## O que este passo decide para o próximo
 
-- **A quantidade para a 2ª passada é 3,** se a regra for mantida e a pergunta 2 não mudar o
-  resultado.
+- **A quantidade para a 2ª passada é 3,** se a regra for mantida. O complemento mediu todas as
+  seleções de 1 e de 2 atributos, e nenhuma muda a quantidade. Falta a quantidade 4, que só
+  seria escolhida com erro abaixo de 0,040; o menor erro que a busca encontrou, em qualquer
+  quantidade, foi 0,065.
 - **Com 3 atributos fixos, há 7.770 seleções possíveis** (combinações de 37 atributos, 3 a 3).
   É um número pequeno o bastante para medir todas, em vez de buscar com o NSGA-II. Pelo tempo
   desta execução (cerca de 0,7 segundo por modelo treinado e medido), seria cerca de 1 hora e
@@ -458,6 +480,7 @@ Em `resultados/arvore/` (o teste rápido grava em `resultados/arvore_teste_rapid
 | `p06_atributos.csv` | Para cada atributo, o erro e o F1-macro medianos das seleções avaliadas com ele e sem ele, e a comparação em pares |
 | `p06_tabelas.md` | As tabelas desta nota, geradas pelo script |
 | `p06_tabela_academica.md` e `.tex`, `p06_legendas.md` | A tabela da fronteira e as legendas das figuras, para a dissertação |
+| `p06_pequenas.csv`, `p06_pequenas_fronteira.csv`, `p06_pequenas_resumo.json`, `p06_pequenas_verificacoes.json`, `p06_pequenas_tabelas.md` | O complemento com todas as seleções de 1 e de 2 atributos, descrito no `COMPLEMENTO.md` |
 
 ## Decisões deste passo
 
@@ -501,7 +524,10 @@ Em `resultados/arvore/` (o teste rápido grava em `resultados/arvore_teste_rapid
   cada quantidade vem de poucas seleções. O único ponto com mais de 24 atributos é a linha de
   base, com os 37.
 - **A busca não esgotou as seleções pequenas,** que são as que decidem a quantidade: ela
-  avaliou 18 das 37 seleções de 1 atributo e 117 das 666 de 2 atributos.
+  avaliou 18 das 37 seleções de 1 atributo e 117 das 666 de 2 atributos. O complemento mediu
+  todas as de 1 e de 2 atributos. As de 3 e de 4 atributos continuam medidas só em parte: 223
+  das 7.770 e 268 das 66.045. Uma seleção melhor de 3 atributos mudaria a seleção, e não a
+  quantidade. Uma de 4 atributos só mudaria a quantidade com erro abaixo de 0,040.
 - **A comparação em pares não é um experimento.** Os pares são os que a busca encontrou, e não
   foram sorteados. O efeito do DNS_QUERY_ID na própria linha de base, com os outros 36
   atributos, não foi medido.
@@ -526,4 +552,4 @@ Em `resultados/arvore/` (o teste rápido grava em `resultados/arvore_teste_rapid
 
 Todas passaram.
 
-Validado em: aguardando.
+Validado em: 17/12/2026.

@@ -50,7 +50,9 @@ def _fontes():
     numeros.append(comb(resumo['atributos'], resumo['escolhida']['atributos']))  # 37, 3 a 3
     decimais = {f'{n:.{casas}f}'.replace('.', ',') for n in numeros for casas in (3, 4)}
     milhares = {f'{int(n):,}'.replace(',', '.') for n in numeros if float(n).is_integer()}
-    gerado = (RESULTADOS / 'p06_tabelas.md').read_text(encoding='utf-8')
+    # As tabelas geradas: as do passo e as do complemento com as seleções pequenas.
+    gerado = ((RESULTADOS / 'p06_tabelas.md').read_text(encoding='utf-8')
+              + (RESULTADOS / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8'))
     return decimais | set(DECIMAL.findall(gerado)), milhares | set(MILHAR.findall(gerado))
 
 
@@ -111,6 +113,71 @@ def test_o_que_a_nota_afirma_sobre_a_fronteira_esta_nos_arquivos():
         assert somas[-1] < 1
     assert (f'A soma dos dois recalls fica em {_br(somas[0])} no UNSW,\n  {_br(somas[1])} no ToN '
             f'e {_br(somas[2])} no CIC.') in texto
+
+
+def test_a_nota_traz_o_resultado_do_complemento_como_ele_foi_gravado():
+    """O que a nota do passo diz do complemento, montado de novo a partir dos arquivos dele."""
+    nota = NOTA.read_text(encoding='utf-8')
+    texto = _plano(nota)
+    complemento = json.loads((RESULTADOS / 'p06_pequenas_resumo.json').read_text(encoding='utf-8'))
+    pequenas = pd.read_csv(RESULTADOS / 'p06_pequenas.csv', dtype={'mascara': str},
+                           float_precision='round_trip')
+    # A tabela copiada do arquivo gerado pelo complemento.
+    gerado = (RESULTADOS / 'p06_pequenas_tabelas.md').read_text(encoding='utf-8')
+    tabela = gerado.split('## As seleções de 1 e de 2 atributos\n\n')[1].split('\n\n## ')[0]
+    assert tabela.strip() in nota
+    # A resposta: a quantidade e a seleção não mudaram, e nada novo entrou na fronteira.
+    assert not complemento['a_quantidade_escolhida_mudou']
+    assert not complemento['a_selecao_escolhida_mudou']
+    assert complemento['fronteira']['solucoes_novas'] == []
+    assert 'não mudou a quantidade (`COMPLEMENTO.md`)' in texto
+    assert 'Nenhuma solução nova entrou na fronteira, e a solução escolhida é a mesma.' in texto
+    mais_perto = sum(d['selecoes_mais_perto_do_ideal_que_a_escolhida_na_busca']
+                     for d in complemento['por_quantidade'].values())
+    assert mais_perto == 0
+    novas = pequenas[~pequenas['ja_avaliada_na_busca']]
+    menor = {k: pequenas.loc[pequenas['atributos'] == k, 'erro'].min() for k in (1, 2)}
+    menor_das_novas = {k: novas.loc[novas['atributos'] == k, 'erro'].min() for k in (1, 2)}
+    assert (f"Das {len(pequenas)} seleções de 1 e de 2 atributos, nenhuma fica mais perto do "
+            f"ponto ideal do que a escolhida. Os menores erros continuam os que a busca tinha "
+            f"encontrado, {_br(menor[2])} e {_br(menor[1])}. Entre as {len(novas)} seleções "
+            f"novas, os menores foram {_br(menor_das_novas[2])} e {_br(menor_das_novas[1])}."
+            ) in texto
+    for k in (1, 2):
+        assert menor[k] == complemento['por_quantidade'][str(k)]['menor_erro_na_busca']
+
+    # O indício sobre LONGEST_FLOW_PKT e MAX_IP_PKT_LEN: sozinhos e em par com cada um dos
+    # outros atributos, os dois dão a mesma medida.
+    resumo = json.loads((RESULTADOS / 'p06_resumo.json').read_text(encoding='utf-8'))
+    nomes = resumo['nomes_dos_atributos']
+    i, j = nomes.index('LONGEST_FLOW_PKT'), nomes.index('MAX_IP_PKT_LEN')
+    comparadas = ['erro', 'folhas'] + [c for c in pequenas.columns
+                                       if c.startswith(('vp_', 'fn_', 'vn_', 'fp_'))]
+    por_mascara = pequenas.set_index('mascara')
+
+    def mascara(*marcados):
+        return ''.join('1' if q in marcados else '0' for q in range(len(nomes)))
+
+    outros = [q for q in range(len(nomes)) if q not in (i, j)]
+    assert (por_mascara.loc[mascara(i), comparadas] == por_mascara.loc[mascara(j), comparadas]).all()
+    assert all((por_mascara.loc[mascara(i, q), comparadas]
+                == por_mascara.loc[mascara(j, q), comparadas]).all() for q in outros)
+    assert (f"sozinhos, e em par com cada um dos outros {len(outros)} atributos, os dois dão a "
+            'mesma medida') in texto
+
+    # O que continua sem medir por inteiro: 3 e 4 atributos.
+    avaliacoes = pd.read_csv(RESULTADOS / 'p06_avaliacoes.csv', dtype={'mascara': str},
+                             float_precision='round_trip')
+    n, distancia = resumo['atributos'], resumo['escolhida']['distancia_ao_ideal']
+    de_3, de_4 = (int((avaliacoes['atributos'] == k).sum()) for k in (3, 4))
+    limite_de_4 = (distancia ** 2 - (4 / n) ** 2) ** .5
+    assert (f"continuam medidas só em parte: {de_3} das {_milhar(comb(n, 3))} e {de_4} das "
+            f"{_milhar(comb(n, 4))}.") in texto
+    assert (f"Uma de 4 atributos só mudaria a quantidade com erro abaixo de "
+            f"{_br(limite_de_4)}.") in texto
+    assert (f"Falta a quantidade 4, que só seria escolhida com erro abaixo de "
+            f"{_br(limite_de_4)}; o menor erro que a busca encontrou, em qualquer quantidade, foi "
+            f"{_br(avaliacoes['erro'].min())}.") in texto
 
 
 def _br(valor, casas=3):
@@ -320,6 +387,10 @@ def test_o_roteiro_repete_os_numeros_da_nota_do_passo_6():
              if m[j] == '1' and m[:j] + '0' + m[j + 1:] in por_mascara.index]
     assert all(d > 0 for d in pares)
     assert f"Nos {len(pares)} pares de seleções que só diferem pelo DNS_QUERY_ID" in linha
+    complemento = json.loads((RESULTADOS / 'p06_pequenas_resumo.json').read_text(encoding='utf-8'))
+    assert not complemento['a_quantidade_escolhida_mudou']
+    assert (f"mediu as {complemento['selecoes_medidas']} seleções de 1 e de 2 atributos, e a "
+            'quantidade não mudou.') in linha
     assert (f"o erro de generalização da escolhida é {_br(escolhida['erro_nao_conhecido'])} "
             f"({_br(da_base['erro_pelo_f1_macro'])} na linha de base), e o recall de ataque com o "
             f"dataset não conhecido caiu de {_br(da_base['recall_ataque'])} para "

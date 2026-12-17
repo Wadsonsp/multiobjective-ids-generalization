@@ -149,3 +149,44 @@ deixou ainda existe na máquina virtual. A versão do scikit-learn que está lá
 rodou com a 1.9.0, e uma versão diferente faria a verificação da assinatura falhar.
 
 **Depois da revisão.** As correções não voltaram ao revisor. Os testes do complemento passam.
+
+## Quinta revisão (curta): o resultado do complemento (17/12/2026)
+
+**O que foi revisado.** Só números e afirmações: o `COMPLEMENTO.md` de "Obtido" em diante, o
+que a nota do passo diz do complemento e a frase nova da linha do Passo 6 no `ROTEIRO.md`. O
+revisor refez as contas a partir dos arquivos que a máquina virtual gravou, sem usar o script:
+a regra com a busca e as 568 seleções novas, a fronteira, e as 135 seleções repetidas contra
+as medidas da busca.
+
+**Veredito do revisor.** Todos os números conferem com os arquivos. A resposta do complemento
+se repete na conta dele: mesma solução escolhida, as mesmas 13 soluções na fronteira, nenhuma
+seleção de 1 ou de 2 atributos mais perto do ponto ideal. Sete achados de redação.
+
+| # | Tipo | Achado | O que foi feito |
+|---|---|---|---|
+| 1 | Afirmação | "A melhor seleção de 2 atributos não chega perto de trocar de lugar com a escolhida" dizia mais do que os números: faltam 0,016 de erro, e não há medida do ruído | Reescrito só com os números, e com a ressalva de que o passo usou uma seed só |
+| 2 | Clareza | "Seleções pequenas" tinha dois sentidos: 1 e 2 atributos no complemento, 1 a 4 em uma tabela da nota | O texto novo diz sempre "seleções de 1 e de 2 atributos". No `COMPLEMENTO.md`, a dúvida fechada ganhou o alcance: esta regra, esta escala, esta seed e a árvore de decisão |
+| 3 | Falta | "A quantidade para a 2ª passada é 3, se a regra for mantida" deixava de fora a quantidade 4 | Acrescentado o que falta para 4 atributos serem escolhidos |
+| 4 | Clareza | "As de 3 e de 4 atributos continuam medidas só em parte" era vago | Acrescentados os números e o que cada caso mudaria |
+| 5 | Afirmação | "A busca já tinha achado as melhores seleções pequenas" vale para as primeiras, não para todas | O título mudou, e o texto diz a posição da melhor seleção nova: 6ª com 1 atributo e 8ª com 2 |
+| 6 | Falta | O complemento trouxe um indício para a pergunta sobre LONGEST_FLOW_PKT e MAX_IP_PKT_LEN, e o texto não dizia | Uma frase na pergunta em aberto 3, que continua aberta |
+| 7 | Clareza | A tabela gerada dizia "de 1 a 2 atributos". As verificações dizem "3 atributo(s)" e "0 seleção(ões)" | Corrigido na tabela. O texto das verificações ficou como a máquina virtual gravou |
+
+**O que o revisor não conferiu.** A comparação da assinatura dos dados, que fica na pasta de
+dados da máquina virtual: as 135 medidas idênticas sustentam a frase de forma indireta. O
+número de modelos treinados, que só consta no resumo.
+
+**Depois da revisão.** As correções não voltaram ao revisor. As frases novas são montadas de
+novo, a partir dos arquivos de resultado, pelos testes; os 103 testes passam.
+
+## Validação (17/12/2026)
+
+Validei o Passo 6 em 17/12/2026, com o complemento.
+
+No mesmo dia pedi que a figura da fronteira passasse a contar tudo o que foi avaliado, porque
+os orientadores querem tudo avaliado e descrito. O título agora diz 2.694 seleções, e as 568
+novas do complemento aparecem em azul-claro, ao lado das 2.126 da busca. Com elas, o eixo do
+erro foi de 0,40 para 0,50, e continuam 4 seleções acima dele; a legenda da figura diz isso.
+
+Essa mudança não voltou ao revisor. Os dois totais são os que a quinta revisão conferiu. O
+limite do eixo e as 4 seleções acima dele são refeitos por um teste, a partir dos arquivos.
