@@ -1,0 +1,57 @@
+[
+  {
+    "verificacao": "Toda seleção avaliada tem a quantidade fixa de atributos",
+    "situacao": "ok",
+    "detalhe": "1477 seleções, todas com 3 atributos; 0 de outra quantidade"
+  },
+  {
+    "verificacao": "Nenhuma seleção foi avaliada duas vezes",
+    "situacao": "ok",
+    "detalhe": "1477 linhas, 1477 seleções diferentes"
+  },
+  {
+    "verificacao": "A busca não avaliou mais do que a população vezes as gerações",
+    "situacao": "ok",
+    "detalhe": "1477 de até 2400"
+  },
+  {
+    "verificacao": "A busca rodou todas as gerações, ou parou porque avaliou todas as seleções possíveis",
+    "situacao": "ok",
+    "detalhe": "100 de 100 gerações; 1477 de 7770 seleções possíveis"
+  },
+  {
+    "verificacao": "Os dois erros de cada seleção se refazem pelas matrizes de confusão gravadas",
+    "situacao": "ok",
+    "detalhe": "1477 de 1477 seleções"
+  },
+  {
+    "verificacao": "O custo de cada seleção se refaz pelos dois tempos e pelos tempos da linha de base",
+    "situacao": "ok",
+    "detalhe": "maior diferença: 0.00e+00"
+  },
+  {
+    "verificacao": "Os tempos da linha de base são os mesmos da busca com Árvore de decisão",
+    "situacao": "ok",
+    "detalhe": "treino 0.22533703967928886 s aqui e 0.22533703967928886 s lá"
+  },
+  {
+    "verificacao": "Os tempos da linha de base, medidos de novo no fim, ficaram a menos de 10 % dos do começo",
+    "situacao": "ok",
+    "detalhe": "treino: 1,052 do tempo do começo; inferência: 1,052"
+  },
+  {
+    "verificacao": "A fronteira tem todas as soluções não dominadas, e só elas",
+    "situacao": "ok",
+    "detalhe": "53 na fronteira; 0 dominadas dentro dela; 0 não dominadas fora dela"
+  },
+  {
+    "verificacao": "O erro de cada solução da fronteira se repetiu nas medidas novas dos tempos",
+    "situacao": "ok",
+    "detalhe": "53 de 53"
+  },
+  {
+    "verificacao": "O erro da linha de base é o da solução escolhida no Passo 6",
+    "situacao": "ok",
+    "detalhe": "erro 0.08190326766608858 aqui e 0.08190326766608858 no Passo 6; com o dataset não conhecido, 0.6195243309419871 e 0.6195243309419871"
+  }
+]

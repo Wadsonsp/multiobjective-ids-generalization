@@ -1,0 +1,93 @@
+{
+  "passo": "NSGA-II, 2ª passada: medida do tempo antes da busca",
+  "seed": 42,
+  "atributos": 37,
+  "atributos_por_selecao": 3,
+  "selecoes_medidas": 10,
+  "repeticoes": 3,
+  "partes_lidas": "treino balanceado (Passo 4) e validação (Passo 3); o teste não foi lido",
+  "linha_de_base": {
+    "atributos": 3,
+    "erro": 0.08190326766608858,
+    "selecao": "IN_BYTES LONGEST_FLOW_PKT TCP_WIN_MAX_IN",
+    "mascara": "0010000000001000000000000000010000000"
+  },
+  "o_erro_da_linha_de_base_se_repete": true,
+  "por_classificador": {
+    "arvore": {
+      "titulo": "Árvore de decisão",
+      "treino_mediano_s": 0.1515,
+      "treino_minimo_s": 0.079,
+      "treino_maximo_s": 0.233,
+      "inferencia_mediana_us": 0.14554517235865205,
+      "maior_variacao_do_treino_entre_repeticoes": 0.16867469879518068,
+      "maior_variacao_da_inferencia_entre_repeticoes": 0.1011924932909723,
+      "treino_por_selecao_s": {
+        "menor": 0.081,
+        "maior": 0.227
+      },
+      "inferencia_por_selecao_us": {
+        "menor": 0.10738173727986577,
+        "maior": 0.1952674892891082
+      },
+      "epocas": null,
+      "o_erro_se_repete_entre_repeticoes": true,
+      "erro_da_linha_de_base": 0.08190326766608858,
+      "treino_da_linha_de_base_s": 0.227,
+      "inferencia_da_linha_de_base_us": 0.16777494238340296,
+      "segundos_por_selecao_completa": 0.9431,
+      "segundos_por_selecao_completa_minimo": 0.585,
+      "segundos_por_selecao_completa_maximo": 1.245,
+      "horas_estimadas_da_busca": 0.6287333333333334
+    },
+    "mlp": {
+      "titulo": "MLP",
+      "treino_mediano_s": 2.8635,
+      "treino_minimo_s": 1.658,
+      "treino_maximo_s": 5.923,
+      "inferencia_mediana_us": 0.2745009766158546,
+      "maior_variacao_do_treino_entre_repeticoes": 0.08441558441558436,
+      "maior_variacao_da_inferencia_entre_repeticoes": 0.17161847528600102,
+      "treino_por_selecao_s": {
+        "menor": 1.662,
+        "maior": 5.716
+      },
+      "inferencia_por_selecao_us": {
+        "menor": 0.26363170491094934,
+        "maior": 0.28681992603196704
+      },
+      "epocas": [
+        6,
+        7,
+        8,
+        12,
+        15,
+        19,
+        21,
+        22,
+        30
+      ],
+      "o_erro_se_repete_entre_repeticoes": true,
+      "erro_da_linha_de_base": 0.25442843997839015,
+      "treino_da_linha_de_base_s": 5.716,
+      "inferencia_da_linha_de_base_us": 0.2847800431027281,
+      "segundos_por_selecao_completa": 11.4977,
+      "segundos_por_selecao_completa_minimo": 8.376,
+      "segundos_por_selecao_completa_maximo": 17.537,
+      "horas_estimadas_da_busca": 7.665133333333333
+    }
+  },
+  "mlp_sobre_arvore": {
+    "treino": 25.180616740088105,
+    "inferencia": 1.697393180752478
+  },
+  "avaliacoes_da_busca": 2400,
+  "maquina": {
+    "python": "3.12.3",
+    "scikit_learn": "1.9.0",
+    "numpy": "2.5.2",
+    "processadores": 88,
+    "sistema": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39"
+  },
+  "segundos": 207.2
+}
