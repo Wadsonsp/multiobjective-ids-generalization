@@ -1,4 +1,10 @@
-# Passo 5 — Linha de base
+# Passo 5 — Referência com os 37 atributos
+
+**Sobre o nome.** Desde 17/12/2026 este passo é a "referência com os 37 atributos". O nome
+"linha de base", que ele tinha até então, passou a ser o da solução de 3 atributos escolhida no
+Passo 6 (decisões 19 e 20 do `ORIENTACOES.md`). Nos trechos escritos antes da execução, de
+"Pergunta" a "Previsto", "linha de base" ainda quer dizer esta referência. A pasta e os
+arquivos mantêm o nome antigo.
 
 ## Pergunta
 
@@ -166,7 +172,7 @@ citado no restante desta nota existe nos arquivos de resultado.
 <!-- tabelas-arvore:inicio -->
 **Modelo:** árvore de decisão (DecisionTreeClassifier do scikit-learn, configuração padrão, sem limite de profundidade). Parâmetros, lidos do próprio modelo: `criterion=gini, splitter=best, max_depth=None, min_samples_split=2, min_samples_leaf=1, max_features=None, class_weight=None, ccp_alpha=0.0, random_state=42`.
 
-**A linha de base nas três métricas** (média dos três datasets, na validação):
+**A referência com os 37 atributos nas três métricas** (média dos três datasets, na validação):
 
 |  | Acurácia | Acurácia balanceada | F1-macro |
 |---|---|---|---|
@@ -359,7 +365,7 @@ O CIC tem 76,6 % dos registros dessa conta.
 - Na segunda versão, eu chamei a melhor resposta fixa de "piso" de cada métrica e escrevi que
   a árvore ficava abaixo "nas 9 comparações". A revisão independente mostrou que ela não é
   piso para o F1-macro e que uma das 9 é empate. O texto acima já está corrigido.
-- Até a noite de 07/12/2026, o gráfico da linha de base mostrava só o valor de cada dataset.
+- Até a noite de 07/12/2026, o gráfico da referência com os 37 atributos mostrava só o valor de cada dataset.
   As médias dos três datasets, que são os valores dos objetivos e que eu citava no texto, não
   apareciam em nenhum gráfico. Na mesma data, esse gráfico foi dividido em dois, um de
   desempenho e outro de generalização (`p05_a1_linha_de_base_desempenho.png` e
@@ -380,10 +386,10 @@ Validado em: 08/12/2026.
 
 ## Gráficos
 
-São dois grupos. As figuras da linha de base seguem o padrão acadêmico, aprovado pelos
+São dois grupos. As figuras da referência com os 37 atributos seguem o padrão acadêmico, aprovado pelos
 orientadores em 08/12/2026. Os gráficos de apoio (b, c, d, e) continuam no padrão anterior.
 
-### Figuras da linha de base, no padrão acadêmico
+### Figuras da referência com os 37 atributos, no padrão acadêmico
 
 Em `figuras/arvore/academico/`. Em 08/12/2026 elas tomaram o lugar dos gráficos `p05_a1`,
 `p05_a2` e `p05_f`, que saíram do repositório. **Nenhum número foi medido de novo:** elas são
@@ -406,8 +412,8 @@ arquivo em PDF e em PNG:
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p05_desempenho_barras` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com quatro métricas: recall de ataque, recall de benigno, precisão e F1-macro. O último grupo, depois da linha pontilhada, é a média simples dos três datasets: é o valor do objetivo, lido de `resumo['objetivos']` | Qual é o resultado da linha de base em desempenho? |
-| `p05_generalizacao_barras` | Generalização: os cenários B, C e D, cada um na validação do dataset que não entrou no treino (dataset não conhecido), com as mesmas métricas, o mesmo tamanho e a mesma escala. Aqui cada parcela da média vem de um cenário diferente (B, C e D): ela não é a medida de um modelo só | Qual é o resultado da linha de base em generalização? |
+| `p05_desempenho_barras` | Desempenho: o cenário A na validação de cada dataset (dataset conhecido), com quatro métricas: recall de ataque, recall de benigno, precisão e F1-macro. O último grupo, depois da linha pontilhada, é a média simples dos três datasets: é o valor do objetivo, lido de `resumo['objetivos']` | Qual é o resultado da referência com os 37 atributos em desempenho? |
+| `p05_generalizacao_barras` | Generalização: os cenários B, C e D, cada um na validação do dataset que não entrou no treino (dataset não conhecido), com as mesmas métricas, o mesmo tamanho e a mesma escala. Aqui cada parcela da média vem de um cenário diferente (B, C e D): ela não é a medida de um modelo só | Qual é o resultado da referência com os 37 atributos em generalização? |
 | `p05_desempenho_matrizes` e `p05_generalizacao_matrizes` | As três matrizes de confusão em um painel só: (a) UNSW, (b) ToN e (c) CIC. Em cada célula, a taxa em relação ao total da classe real e, entre parênteses, a contagem. A cor segue a taxa, sempre de 0 a 100 %, e não a contagem | De onde vem cada grupo de barras? |
 | `p05_desempenho_matriz_unsw`, `_ton` e `_cic`, e os três de `p05_generalizacao_matriz_` | A mesma matriz de cada dataset, em um arquivo próprio, com a mesma escala de cor | A mesma, um dataset por vez |
 
@@ -472,10 +478,10 @@ O script confere e grava em `resultados/arvore/p05_verificacoes.json`:
 
 Os testes automáticos conferem as fórmulas das métricas contra as do scikit-learn.
 
-## Limites desta linha de base
+## Limites desta referência
 
 - **Uma seed só.** Com uma única execução, eu não sei quanto os números variam por acaso.
-  Diferenças pequenas entre a linha de base e o NSGA-II não poderão ser lidas como ganho.
+  Diferenças pequenas entre a referência com os 37 atributos e o NSGA-II não poderão ser lidas como ganho.
 - **Treinos de tamanhos diferentes.** O cenário A tem 155.928 registros e os de generalização,
   103.952. Para separar o efeito do domínio não conhecido do efeito do treino menor, o gráfico b
   mostra também o dataset conhecido com o treino de dois datasets.
@@ -493,7 +499,7 @@ Os testes automáticos conferem as fórmulas das métricas contra as do scikit-l
   Usar a média, e não a mediana ou o pior dataset, é decisão minha, a confirmar. Com três
   valores, a mediana seria só o valor do meio e ignoraria o pior dataset.
 - **A validação vai ser usada duas vezes.** O NSGA-II vai escolher atributos olhando a mesma
-  validação em que a linha de base foi medida. A comparação entre os dois, na validação,
+  validação em que a referência com os 37 atributos foi medida. A comparação entre os dois, na validação,
   favorece o NSGA-II. A comparação justa é a do teste, no fim.
 - **Para a busca, o dataset "não conhecido" deixa de ser não conhecido.** Se o NSGA-II usar a
   validação do dataset deixado de fora como objetivo, a seleção de atributos passa a
@@ -531,6 +537,6 @@ minha.
 - Em 08/12/2026, depois deste passo, os orientadores orientaram que o custo leva em conta,
   por enquanto, o número de atributos e o tempo de inferência (`ORIENTACOES.md`, decisão 17).
   Eu entendo que as duas medidas viram um número só; esse entendimento é meu, a confirmar, e a
-  regra para juntá-las ainda não está definida. As duas partes, na linha de base, são os 37
+  regra para juntá-las ainda não está definida. As duas partes, na referência, são os 37
   atributos e o tempo de inferência do cenário A. Nesta nota, "custo" continua sendo só o
   tempo de inferência.

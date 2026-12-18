@@ -10,6 +10,12 @@ completados depois da execução.
 **Resultado: a regra escolheu 3 atributos.** O complemento de 17/12/2026, que mediu todas as
 seleções de 1 e de 2 atributos, não mudou a quantidade (`COMPLEMENTO.md`).
 
+**Sobre os nomes.** Desde 17/12/2026, a árvore de decisão com os 37 atributos (Passo 5) é
+chamada de "referência com os 37 atributos", e "linha de base" passou a ser o nome da solução
+de 3 atributos escolhida neste passo (decisões 19 e 20 do `ORIENTACOES.md`). Nos trechos
+escritos antes da execução, de "Pergunta" a "Previsto", e nas verificações gravadas pelo
+script, "linha de base" ainda quer dizer a referência com os 37 atributos.
+
 ## Pergunta
 
 Qual é a quantidade ótima de atributos?
@@ -139,9 +145,9 @@ Executado em 08/12/2026, na máquina virtual. As tabelas desta seção são gera
 | Propostas sem nenhum atributo, descartadas | 13 |
 | Menor quantidade de atributos avaliada | 1 |
 | Maior quantidade de atributos avaliada | 24 |
-| Seleções com erro menor que o da linha de base (0,147) | 1.634 (76,9 %) |
-| Seleções com DNS_QUERY_ID e erro menor que o da linha de base | 12 de 125 (9,6 %) |
-| Seleções sem DNS_QUERY_ID e erro menor que o da linha de base | 1.622 de 2.001 (81,1 %) |
+| Seleções com erro menor que o da referência com os 37 atributos (0,147) | 1.634 (76,9 %) |
+| Seleções com DNS_QUERY_ID e erro menor que o da referência com os 37 atributos | 12 de 125 (9,6 %) |
+| Seleções sem DNS_QUERY_ID e erro menor que o da referência com os 37 atributos | 1.622 de 2.001 (81,1 %) |
 | Soluções na fronteira | 13 |
 | Quantidades de atributos diferentes na fronteira | 9 |
 | Soluções na resposta do NSGA-II | 13 |
@@ -150,7 +156,7 @@ Executado em 08/12/2026, na máquina virtual. As tabelas desta seção são gera
 | Tempo da execução | 26,2 min |
 | Versões | scikit-learn 1.9.0 e pymoo 0.6.2 |
 
-A conferência antes da busca bateu: com os 37 atributos, o erro foi o da linha de base.
+A conferência antes da busca bateu: com os 37 atributos, o erro foi o mesmo do Passo 5.
 
 ### A fronteira
 
@@ -190,9 +196,9 @@ Essa troca aparece também fora da fronteira. Entre todas as seleções avaliada
 Os dois atributos dão quase sempre o mesmo erro nestes dados. Eu não comparei as duas colunas
 nos dados.
 
-### A solução escolhida e a linha de base
+### A solução escolhida e a referência com os 37 atributos
 
-| Medida | Linha de base | Escolhida |
+| Medida | Referência (37 atributos) | Escolhida |
 |---|---:|---:|
 | Atributos | 37 | 3 |
 | Erro (1 − F1-macro com o dataset conhecido) | 0,147 | 0,082 |
@@ -211,7 +217,7 @@ o modelo separa as classes pior do que ela.
 
 | Atributos | Escolhida | Erro de generalização | Recall de ataque (média) | Recall de benigno (média) | Recall de ataque + recall de benigno no UNSW | Recall de ataque + recall de benigno no ToN | Recall de ataque + recall de benigno no CIC |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| Linha de base (37) |  | 0,617 | 0,105 | 0,707 | 0,920 | 0,704 | 0,811 |
+| Referência (37 atributos) |  | 0,617 | 0,105 | 0,707 | 0,920 | 0,704 | 0,811 |
 | 1 |  | 0,620 | 0,005 | 0,974 | 0,977 | 0,959 | 0,999 |
 | 2 |  | 0,542 | 0,259 | 0,856 | 0,988 | 0,878 | 1,480 |
 | 3 | sim | 0,620 | 0,036 | 0,884 | 0,964 | 0,944 | 0,852 |
@@ -293,7 +299,7 @@ quanto a quantidade escolhida depende da escala dos eixos.
 | Atributos divididos por 37, o total (é a regra declarada) | 3 |
 | Atributos divididos por 24, a maior quantidade avaliada | 2 |
 | Os dois eixos entre o menor e o maior valor da fronteira | 3 |
-| Erro dividido pelo erro da linha de base; atributos divididos por 37 | 5 |
+| Erro dividido pelo erro da referência com os 37 atributos; atributos divididos por 37 | 5 |
 
 ### O andamento da busca
 
@@ -345,7 +351,7 @@ arquivos permitem, mas não é o experimento direto.
 Os 32 pares do DNS_QUERY_ID só existem em seleções pequenas. Esta tabela usa todas as seleções
 avaliadas, separadas pelo tamanho.
 
-| Atributos na seleção | Seleções | Avaliadas | Com erro menor que o da linha de base | Erro mediano | Menor erro |
+| Atributos na seleção | Seleções | Avaliadas | Com erro menor que o da referência com os 37 atributos | Erro mediano | Menor erro |
 |---|---|---:|---:|---:|---:|
 | 1 a 5 | sem DNS_QUERY_ID | 852 | 536 (62,9 %) | 0,125 | 0,067 |
 | 1 a 5 | com DNS_QUERY_ID | 33 | 0 (0,0 %) | 0,223 | 0,150 |
@@ -362,42 +368,42 @@ avaliadas, separadas pelo tamanho.
 | Com menos atributos, o erro sobe: devagar enquanto há muitos, depressa quando sobram poucos | Dentro da fronteira, sim: de 9 para 5 atributos o erro vai de 0,065 a 0,067; de 4 para 1, de 0,071 a 0,208. O que o Previsto não antecipou: com os 37 atributos o erro é 0,147, mais que o dobro do menor erro encontrado | Em parte |
 | A regra escolhe uma quantidade pequena | 3 atributos | Sim |
 | O erro de generalização da fronteira continua alto, perto de 0,617 | Ficou de 0,595 a 0,630, com uma exceção: a solução de 2 atributos, com 0,542. Na solução escolhida, 0,620 | Sim, com uma exceção |
-| O tempo de inferência cai pouco com menos atributos e acompanha o tamanho da árvore | Na solução escolhida ele foi 0,165, contra 0,236 da linha de base medida neste passo. Ele acompanha mais o número de folhas (correlação de 0,831) do que o número de atributos (0,518) | Em parte: caiu mais do que eu esperava |
+| O tempo de inferência cai pouco com menos atributos e acompanha o tamanho da árvore | Na solução escolhida ele foi 0,165, contra 0,236 da referência com os 37 atributos medida neste passo. Ele acompanha mais o número de folhas (correlação de 0,831) do que o número de atributos (0,518) | Em parte: caiu mais do que eu esperava |
 | Não sei se 100 gerações bastam | A quantidade que a regra escolhe não muda desde a geração 52. A fronteira ainda mudou depois disso: o HV (hipervolume) cresceu até a geração 93, de 0,8988 na geração 50 para 0,9034 na geração 100 | Não era uma previsão |
 
 ## O que os números mostram
 
-- **A regra escolheu 3 atributos, com erro menor que o da linha de base.** A solução escolhida
-  tem erro de 0,082, contra 0,147 da linha de base com os 37 atributos.
-- **O ganho da solução escolhida vem quase todo do CIC.** Da linha de base para ela, o F1-macro
+- **A regra escolheu 3 atributos, com erro menor que o da referência com os 37 atributos.** A solução escolhida
+  tem erro de 0,082, contra 0,147 da referência com os 37 atributos.
+- **O ganho da solução escolhida vem quase todo do CIC.** Da referência com os 37 atributos para ela, o F1-macro
   no CIC vai de 0,694 a 0,887. No UNSW ele fica em 0,937 (era 0,941) e no ToN em 0,930 (era
   0,925).
-- **A maior parte das seleções sem o DNS_QUERY_ID erra menos do que a linha de base.** Das
-  2.126 seleções avaliadas, 1.634 (76,9 %) tiveram erro menor que o da linha de base. Entre as
+- **A maior parte das seleções sem o DNS_QUERY_ID erra menos do que a referência com os 37 atributos.** Das
+  2.126 seleções avaliadas, 1.634 (76,9 %) tiveram erro menor que o da referência com os 37 atributos. Entre as
   2.001 sem o DNS_QUERY_ID, foram 1.622 (81,1 %). Entre as 125 com ele, foram 12 (9,6 %).
 - **O tamanho da seleção não explica essa diferença.** Com 11 atributos ou mais, as 358
-  seleções sem o DNS_QUERY_ID ficam todas abaixo da linha de base, com erro mediano de 0,076.
+  seleções sem o DNS_QUERY_ID ficam todas abaixo da referência com os 37 atributos, com erro mediano de 0,076.
   Das 46 com ele, 8 ficam abaixo, e o erro mediano é 0,149. Nenhuma das 125 seleções com ele
-  tem erro menor que 0,146, e o erro da linha de base é 0,147.
+  tem erro menor que 0,146, e o erro da referência com os 37 atributos é 0,147.
 - **Nos pares, o DNS_QUERY_ID piora o erro todas as vezes.** Há 32 pares de seleções avaliadas
   que só diferem por esse atributo. Nos 32, o erro é maior com ele, com diferença mediana de
   0,079. No CIC, o F1-macro cai 0,202 e os alarmes falsos vão de 20.271 para 154.360, nas
   medianas. Nenhuma solução da fronteira usa esse atributo. Junto com o item anterior,
-  isso indica que a queda de erro em relação à linha de base vem mais de tirar esse atributo
+  isso indica que a queda de erro em relação à referência com os 37 atributos vem mais de tirar esse atributo
   do que de ter poucos atributos. A comparação vale para as seleções que a busca avaliou, de
   até 24 atributos. É o indício mais forte que os arquivos permitem, e não o experimento
-  direto: falta treinar a linha de base sem ele.
+  direto: falta treinar a referência sem esse atributo.
 - **Depois de 5 atributos, o erro quase não cai.** O menor erro fica entre 0,065 e 0,067 de 5
   a 12 atributos. Acima disso ele sobe devagar, até 0,077 com 21 atributos. Com 22, 23 e 24
   atributos há só 3, 3 e 2 seleções avaliadas. As 3 de 22 atributos têm o DNS_QUERY_ID, e por
   isso o menor erro dessa linha é 0,148.
 - **O erro de generalização quase não mudou, mas a detecção de ataques piorou.** O erro de
-  generalização da solução escolhida é 0,620, contra 0,617 da linha de base. Por dentro, o
+  generalização da solução escolhida é 0,620, contra 0,617 da referência com os 37 atributos. Por dentro, o
   recall de ataque com o dataset não conhecido caiu de 0,105 para 0,036, e o recall de benigno
   subiu de 0,707 para 0,884.
 - **Com o dataset não conhecido, a solução escolhida continua separando as classes pior do
   que uma resposta que não olha o registro.** A soma dos dois recalls fica em 0,964 no UNSW,
-  0,944 no ToN e 0,852 no CIC. Na linha de base ela era 0,920, 0,704 e 0,811. Das 39 medidas
+  0,944 no ToN e 0,852 no CIC. Na referência com os 37 atributos ela era 0,920, 0,704 e 0,811. Das 39 medidas
   da fronteira, 31 ficam abaixo de 1.
 - **A quantidade escolhida está parada desde a geração 52, mas a busca não esgotou as seleções
   pequenas.** Ela avaliou 18 das 37 seleções de 1 atributo e 117 das 666 de 2 atributos. Uma
@@ -408,7 +414,7 @@ avaliadas, separadas pelo tamanho.
   Os menores erros continuam os que a busca tinha encontrado, 0,118 e 0,208. Entre as 568
   seleções novas, os menores foram 0,140 e 0,266.
 - **A quantidade escolhida depende da escala dos eixos.** Com a regra declarada, ela é 3. Com
-  os atributos divididos por 24, seria 2. Com o erro dividido pelo erro da linha de base,
+  os atributos divididos por 24, seria 2. Com o erro dividido pelo erro da referência com os 37 atributos,
   seria 5.
 
 ## Gráficos
@@ -418,8 +424,8 @@ estão em `resultados/arvore/p06_legendas.md`.
 
 | Arquivo | O que mostra | Pergunta que responde |
 |---|---|---|
-| `p06_a_fronteira` | Tudo o que foi avaliado (o título diz quantas seleções): as 2.126 da busca, em cinza, e as 568 novas do complemento, em azul-claro. Também a fronteira, a solução escolhida, a curva dos pontos à mesma distância do ponto ideal que ela e, em linha tracejada, o erro da linha de base. Os dois valores da solução escolhida (3 atributos e erro de 0,082) aparecem em negrito nos eixos. O eixo do erro vai até 0,50: ficam acima disso 4 seleções, e a legenda da figura diz isso | Qual é a quantidade ótima de atributos? |
-| `p06_b_fronteira_e_generalizacao` | Para cada quantidade da fronteira, o erro de desempenho (usado na busca) e o erro de generalização (só relatório), com os valores da linha de base em linhas tracejadas | A quantidade escolhida é ruim para a generalização? |
+| `p06_a_fronteira` | Tudo o que foi avaliado (o título diz quantas seleções): as 2.126 da busca, em cinza, e as 568 novas do complemento, em azul-claro. Também a fronteira, a solução escolhida, a curva dos pontos à mesma distância do ponto ideal que ela e, em linha tracejada, o erro da referência com os 37 atributos. Os dois valores da solução escolhida (3 atributos e erro de 0,082) aparecem em negrito nos eixos. O eixo do erro vai até 0,50: ficam acima disso 4 seleções, e a legenda da figura diz isso | Qual é a quantidade ótima de atributos? |
+| `p06_b_fronteira_e_generalizacao` | Para cada quantidade da fronteira, o erro de desempenho (usado na busca) e o erro de generalização (só relatório), com os valores da referência com os 37 atributos em linhas tracejadas | A quantidade escolhida é ruim para a generalização? |
 | `p06_c_atributos_da_fronteira` | Quais atributos cada solução da fronteira usa. A coluna em vermelho é a solução escolhida | Quais atributos sustentam a fronteira? |
 | `p06_d_andamento_da_busca` | Em um gráfico só, a cada geração: o HV (hipervolume) da fronteira, no eixo da esquerda, e a quantidade de atributos da solução que seria escolhida se a busca parasse ali, no eixo da direita. Duas linhas pontilhadas marcam a geração 52, a última em que a quantidade mudou, e a geração 93, a última em que o HV (hipervolume) cresceu | A busca ainda avançava quando parou? |
 
@@ -430,8 +436,8 @@ Para refazer só as figuras, as tabelas e as legendas, sem ler os datasets:
 
 Só a segunda foi respondida, pelo complemento de 17/12/2026. As outras continuam abertas.
 
-1. **O DNS_QUERY_ID é a causa dos alarmes falsos do CIC na linha de base?** Os pares apontam que
-   sim. Falta o experimento direto: treinar a linha de base com os outros 36 atributos e medir
+1. **O DNS_QUERY_ID é a causa dos alarmes falsos do CIC na referência com os 37 atributos?** Os pares apontam que
+   sim. Falta o experimento direto: treinar a referência só com os outros 36 atributos e medir
    de novo.
 2. **Existe uma seleção de 1 ou de 2 atributos melhor do que as que a busca achou?** São 703
    seleções ao todo. Respondida: não. O complemento mediu todas, e as de menor erro já eram as
@@ -455,10 +461,10 @@ Só a segunda foi respondida, pelo complemento de 17/12/2026. As outras continua
   É um número pequeno o bastante para medir todas, em vez de buscar com o NSGA-II. Pelo tempo
   desta execução (cerca de 0,7 segundo por modelo treinado e medido), seria cerca de 1 hora e
   meia só para o erro de desempenho, e de três a quatro vezes isso com os cenários B, C e D. É um ponto a levar aos orientadores, e não uma decisão.
-- **Se o experimento direto confirmar o efeito do DNS_QUERY_ID,** a leitura da linha de base
+- **Se o experimento direto confirmar o efeito do DNS_QUERY_ID,** a leitura da referência com os 37 atributos
   (Passo 5) muda: boa parte do erro dela no CIC viria de um atributo só. Também é um ponto a
   levar aos orientadores.
-- **Com o dataset não conhecido, a solução escolhida não ficou melhor do que a linha de base
+- **Com o dataset não conhecido, a solução escolhida não ficou melhor do que a referência com os 37 atributos
   no que importa.** O erro de generalização é praticamente o mesmo, e ela detecta menos
   ataques. A soma dos dois recalls subiu nos três datasets, mas continua abaixo de 1. A 2ª
   passada vai ter a generalização como objetivo sem que a causa do resultado ruim seja
@@ -472,7 +478,7 @@ Em `resultados/arvore/` (o teste rápido grava em `resultados/arvore_teste_rapid
 
 | Arquivo | O que tem |
 |---|---|
-| `p06_resumo.json` | A configuração, a conferência com a linha de base, a solução escolhida e os totais da busca |
+| `p06_resumo.json` | A configuração, a conferência com a referência com os 37 atributos, a solução escolhida e os totais da busca |
 | `p06_avaliacoes.csv` | Uma linha por seleção avaliada, na ordem da busca: geração, atributos, erro, F1-macro e matriz de confusão de cada dataset, tempo de inferência e tamanho da árvore |
 | `p06_fronteira.csv` | As soluções da fronteira, com a distância ao ponto ideal, a marca da escolhida e o erro de generalização |
 | `p06_geracoes.csv` | Uma linha por geração: seleções avaliadas, tamanho da fronteira, menor erro, HV (hipervolume) e a quantidade que a regra escolheria se a busca parasse ali |
@@ -512,10 +518,10 @@ Em `resultados/arvore/` (o teste rápido grava em `resultados/arvore_teste_rapid
 - **O relatório de generalização tende a ser otimista.** Os modelos dos cenários B, C e D
   não conhecem o dataset medido, mas a seleção de atributos conhece: ela foi escolhida pela
   busca olhando a validação dos três datasets.
-- **O relatório de generalização herda o problema da linha de base.** Lá, com o dataset não
+- **O relatório de generalização herda o problema da referência com os 37 atributos.** Lá, com o dataset não
   conhecido, o modelo separou as classes pior do que uma resposta que não olha o registro, e
   a causa ainda não é conhecida.
-- **O tempo de inferência é medido uma vez por seleção, no meio da busca.** Na linha de base
+- **O tempo de inferência é medido uma vez por seleção, no meio da busca.** Na referência com os 37 atributos
   essa medida já se mostrou instável. Ele serve para comparar soluções entre si, e não como
   medida fina.
 - **Só a árvore de decisão.** A MLP entra depois, no mesmo protocolo.
@@ -529,7 +535,7 @@ Em `resultados/arvore/` (o teste rápido grava em `resultados/arvore_teste_rapid
   das 7.770 e 268 das 66.045. Uma seleção melhor de 3 atributos mudaria a seleção, e não a
   quantidade. Uma de 4 atributos só mudaria a quantidade com erro abaixo de 0,040.
 - **A comparação em pares não é um experimento.** Os pares são os que a busca encontrou, e não
-  foram sorteados. O efeito do DNS_QUERY_ID na própria linha de base, com os outros 36
+  foram sorteados. O efeito do DNS_QUERY_ID na própria referência, só com os outros 36
   atributos, não foi medido.
 
 ## Verificações

@@ -1,4 +1,4 @@
-# Figuras da linha de base no padrão acadêmico
+# Figuras da referência com os 37 atributos, no padrão acadêmico
 
 Figuras do Passo 5, aprovadas pelos orientadores em 08/12/2026. São desenhadas a partir dos resultados gravados
 (`p05_metricas.csv` e `p05_resumo.json`); nenhum número é digitado.

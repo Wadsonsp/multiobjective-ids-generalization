@@ -220,7 +220,7 @@ Para o conjunto:
 
 ## O que este passo decide para o próximo
 
-- O Passo 5 treina a linha de base (árvore de decisão com os 37 atributos) neste arquivo.
+- O Passo 5 treina a referência (árvore de decisão com os 37 atributos) neste arquivo.
 - Para o desempenho, o treino usa os três datasets (155.928 registros). Para a
   generalização, usa os registros de dois datasets (103.952) e testa no terceiro.
 - Dois tipos do CIC ficaram de fora do treino balanceado e três tipos têm 3 ou 4 registros.

@@ -161,7 +161,7 @@ def test_figura_da_fronteira(desenhadas, gravados):
             ).replace(',', '.') in legenda
     assert rotulos == [f'Avaliada pelo NSGA-II ({len(avaliacoes):,})'.replace(',', '.'),
                        f'Avaliada no complemento ({len(novas)})', 'Fronteira', f"Escolhida ({escolhida['atributos']} atributos)",
-                       'Linha de base (37 atributos): erro de '
+                       'Referência (37 atributos): erro de '
                        + f"{resumo['linha_de_base']['erro']:.3f}".replace('.', ','),
                        'Mesma distância do ponto ideal']
     # A curva pontilhada: todos os seus pontos estão à mesma distância do ponto ideal que a
@@ -194,8 +194,8 @@ def test_figura_dos_dois_erros(desenhadas, gravados):
         [[escolhida['atributos'], escolhida['erro_nao_conhecido']]]]
     rotulos = [t.get_text() for t in desenhadas['p06_b_fronteira_e_generalizacao'].legends[0]
                .get_texts()]
-    assert rotulos == ['Erro de desempenho (usado na busca)', 'Linha de base: desempenho',
-                       'Erro de generalização (só relatório)', 'Linha de base: generalização',
+    assert rotulos == ['Erro de desempenho (usado na busca)', 'Referência (37 atributos): desempenho',
+                       'Erro de generalização (só relatório)', 'Referência (37 atributos): generalização',
                        'Quantidade escolhida']
     assert ax.get_ylim()[0] == 0 and ax.get_ylim()[1] > unica['erro_nao_conhecido'].max()
 

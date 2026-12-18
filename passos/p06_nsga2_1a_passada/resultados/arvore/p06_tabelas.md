@@ -10,9 +10,9 @@ Não editar à mão. A nota do passo copia estas tabelas, e um teste confere a c
 | Propostas sem nenhum atributo, descartadas | 13 |
 | Menor quantidade de atributos avaliada | 1 |
 | Maior quantidade de atributos avaliada | 24 |
-| Seleções com erro menor que o da linha de base (0,147) | 1.634 (76,9 %) |
-| Seleções com DNS_QUERY_ID e erro menor que o da linha de base | 12 de 125 (9,6 %) |
-| Seleções sem DNS_QUERY_ID e erro menor que o da linha de base | 1.622 de 2.001 (81,1 %) |
+| Seleções com erro menor que o da referência com os 37 atributos (0,147) | 1.634 (76,9 %) |
+| Seleções com DNS_QUERY_ID e erro menor que o da referência com os 37 atributos | 12 de 125 (9,6 %) |
+| Seleções sem DNS_QUERY_ID e erro menor que o da referência com os 37 atributos | 1.622 de 2.001 (81,1 %) |
 | Soluções na fronteira | 13 |
 | Quantidades de atributos diferentes na fronteira | 9 |
 | Soluções na resposta do NSGA-II | 13 |
@@ -39,9 +39,9 @@ Não editar à mão. A nota do passo copia estas tabelas, e um teste confere a c
 | 8 | 0,066 | 0,226 |  | 0,595 | 0,160 | 4.360 | PROTOCOL, L7_PROTO, IN_PKTS, SHORTEST_FLOW_PKT, MIN_IP_PKT_LEN, MAX_IP_PKT_LEN, TCP_WIN_MAX_IN, DNS_QUERY_TYPE |
 | 9 | 0,065 | 0,252 |  | 0,598 | 0,174 | 4.361 | PROTOCOL, L7_PROTO, IN_PKTS, LONGEST_FLOW_PKT, SHORTEST_FLOW_PKT, MIN_IP_PKT_LEN, MAX_IP_PKT_LEN, TCP_WIN_MAX_IN, DNS_QUERY_TYPE |
 
-## A solução escolhida e a linha de base
+## A solução escolhida e a referência com os 37 atributos
 
-| Medida | Linha de base | Escolhida |
+| Medida | Referência (37 atributos) | Escolhida |
 |---|---:|---:|
 | Atributos | 37 | 3 |
 | Erro (1 − F1-macro com o dataset conhecido) | 0,147 | 0,082 |
@@ -56,7 +56,7 @@ Não editar à mão. A nota do passo copia estas tabelas, e um teste confere a c
 
 | Atributos | Escolhida | Erro de generalização | Recall de ataque (média) | Recall de benigno (média) | Recall de ataque + recall de benigno no UNSW | Recall de ataque + recall de benigno no ToN | Recall de ataque + recall de benigno no CIC |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| Linha de base (37) |  | 0,617 | 0,105 | 0,707 | 0,920 | 0,704 | 0,811 |
+| Referência (37 atributos) |  | 0,617 | 0,105 | 0,707 | 0,920 | 0,704 | 0,811 |
 | 1 |  | 0,620 | 0,005 | 0,974 | 0,977 | 0,959 | 0,999 |
 | 2 |  | 0,542 | 0,259 | 0,856 | 0,988 | 0,878 | 1,480 |
 | 3 | sim | 0,620 | 0,036 | 0,884 | 0,964 | 0,944 | 0,852 |
@@ -117,7 +117,7 @@ Não editar à mão. A nota do passo copia estas tabelas, e um teste confere a c
 | Atributos divididos por 37, o total (é a regra declarada) | 3 |
 | Atributos divididos por 24, a maior quantidade avaliada | 2 |
 | Os dois eixos entre o menor e o maior valor da fronteira | 3 |
-| Erro dividido pelo erro da linha de base; atributos divididos por 37 | 5 |
+| Erro dividido pelo erro da referência com os 37 atributos; atributos divididos por 37 | 5 |
 
 ## O andamento da busca
 
@@ -154,7 +154,7 @@ Não editar à mão. A nota do passo copia estas tabelas, e um teste confere a c
 
 ## Com e sem o DNS_QUERY_ID, por tamanho da seleção
 
-| Atributos na seleção | Seleções | Avaliadas | Com erro menor que o da linha de base | Erro mediano | Menor erro |
+| Atributos na seleção | Seleções | Avaliadas | Com erro menor que o da referência com os 37 atributos | Erro mediano | Menor erro |
 |---|---|---:|---:|---:|---:|
 | 1 a 5 | sem DNS_QUERY_ID | 852 | 536 (62,9 %) | 0,125 | 0,067 |
 | 1 a 5 | com DNS_QUERY_ID | 33 | 0 (0,0 %) | 0,223 | 0,150 |

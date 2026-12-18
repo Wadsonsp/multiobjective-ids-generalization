@@ -211,7 +211,7 @@ def test_as_frases_principais_da_nota_saem_dos_arquivos():
     # A escolhida, a linha de base e as duas vizinhas.
     assert (f"com erro de {_br(escolhida['erro'])} e distância de "
             f"{_br(escolhida['distancia_ao_ideal'])} ao ponto ideal") in texto
-    assert (f"tem erro de {_br(escolhida['erro'])}, contra {_br(base)} da linha de base com os "
+    assert (f"tem erro de {_br(escolhida['erro'])}, contra {_br(base)} da referência com os "
             f"{n} atributos") in texto
     vizinhas = {k: fronteira[fronteira['atributos'] == k].iloc[0] for k in (2, 4)}
     assert {_br(v['distancia_ao_ideal']) for v in vizinhas.values()} == {'0,129'}
@@ -235,10 +235,10 @@ def test_as_frases_principais_da_nota_saem_dos_arquivos():
     sem_g, com_g = avaliacoes[grandes & ~com], avaliacoes[grandes & com]
     assert (sem_g['erro'] < base).all()
     assert (f"Com 11 atributos ou mais, as {len(sem_g)} seleções sem o DNS_QUERY_ID ficam todas "
-            f"abaixo da linha de base, com erro mediano de {_br(sem_g['erro'].median())}. Das "
+            f"abaixo da referência com os {n} atributos, com erro mediano de {_br(sem_g['erro'].median())}. Das "
             f"{len(com_g)} com ele, {(com_g['erro'] < base).sum()} ficam abaixo, e o erro mediano "
             f"é {_br(com_g['erro'].median())}. Nenhuma das {com.sum()} seleções com ele tem erro "
-            f"menor que {_br(avaliacoes.loc[com, 'erro'].min())}, e o erro da linha de base é "
+            f"menor que {_br(avaliacoes.loc[com, 'erro'].min())}, e o erro da referência com os {n} atributos é "
             f"{_br(base)}.") in texto
     assert avaliacoes.loc[com, 'erro'].min() >= float(_br(avaliacoes.loc[com, 'erro'].min())
                                                       .replace(',', '.')) - 5e-4
@@ -280,7 +280,7 @@ def test_as_frases_principais_da_nota_saem_dos_arquivos():
     da_base = passo5['objetivos']['generalizacao']
     assert (f"O erro de generalização da solução escolhida é "
             f"{_br(da_escolhida['erro_nao_conhecido'])}, contra "
-            f"{_br(da_base['erro_pelo_f1_macro'])} da linha de base.") in texto
+            f"{_br(da_base['erro_pelo_f1_macro'])} da referência com os {n} atributos.") in texto
     assert (f"caiu de {_br(da_base['recall_ataque'])} para "
             f"{_br(da_escolhida['recall_ataque_nao_conhecido'])}, e o recall de benigno subiu de "
             f"{_br(da_base['recall_benigno'])} para "
@@ -310,7 +310,7 @@ def test_as_frases_principais_da_nota_saem_dos_arquivos():
     assert escolha(erro, quantos / n) == escolhida['atributos']
     assert (f"Com a regra declarada, ela é {escolha(erro, quantos / n)}. Com os atributos "
             f"divididos por {maior}, seria {escolha(erro, quantos / maior)}. Com o erro dividido "
-            f"pelo erro da linha de base, seria {escolha(erro / base, quantos / n)}.") in texto
+            f"pelo erro da referência com os {n} atributos, seria {escolha(erro / base, quantos / n)}.") in texto
 
     # O andamento: a geração em que a quantidade parou e a última em que o HV cresceu.
     da_regra = geracoes['atributos_da_mais_proxima_do_ideal']
@@ -392,6 +392,7 @@ def test_o_roteiro_repete_os_numeros_da_nota_do_passo_6():
     assert (f"mediu as {complemento['selecoes_medidas']} seleções de 1 e de 2 atributos, e a "
             'quantidade não mudou.') in linha
     assert (f"o erro de generalização da escolhida é {_br(escolhida['erro_nao_conhecido'])} "
-            f"({_br(da_base['erro_pelo_f1_macro'])} na linha de base), e o recall de ataque com o "
+            f"({_br(da_base['erro_pelo_f1_macro'])} na referência com os {resumo['atributos']} "
+            f"atributos), e o recall de ataque com o "
             f"dataset não conhecido caiu de {_br(da_base['recall_ataque'])} para "
             f"{_br(escolhida['recall_ataque_nao_conhecido'])}") in linha

@@ -567,7 +567,8 @@ def figura_custo(por_cenario, pasta, mostrar_tamanho=False):
         ax.set_title('Tamanho da árvore (número de folhas)', loc='left')
         grade(ax)
     cenario_a = por_cenario[0]
-    fig.suptitle('Tempo de inferência da linha de base em cada cenário', x=.01, ha='left')
+    fig.suptitle('Tempo de inferência da referência, com todos os atributos, em cada cenário',
+                 x=.01, ha='left')
     entradas = ([Patch(color=cor) for cor in cores]
                 + [Line2D([0], [0], color='black', lw=.9, marker='_', markersize=7)],
                 [f"Cenário {c['cenario']}" for c in por_cenario] + ['Do mínimo ao máximo'])
@@ -608,8 +609,8 @@ def tabelas_da_nota(resumo, linhas, linhas_de_referencia, datasets):
     blocos = [f"**Modelo:** {resumo['titulo_do_modelo'].lower()} "
               f"({resumo['configuracao_do_modelo']}). Parâmetros, lidos do próprio modelo: "
               f"`{modelos.descrever_parametros(resumo['parametros_do_modelo'])}`.",
-              '**A linha de base nas três métricas** (média dos três datasets, na '
-              'validação):',
+              f"**A referência com os {resumo['atributos']} atributos nas três métricas** "
+              '(média dos três datasets, na validação):',
               _tabela([''] + nomes, [
                   ['Dataset conhecido, treino com os três datasets (cenário A)']
                   + tres(objetivos['desempenho']),
@@ -796,7 +797,7 @@ def blocos_da_tabela_academica(situacoes):
 
 
 def legenda_da_tabela_academica(resumo, datasets):
-    return (f"Métricas da linha de base ({resumo['titulo_do_modelo'].lower()} com os "
+    return (f"Métricas da referência ({resumo['titulo_do_modelo'].lower()} com os "
             f"{resumo['atributos']} atributos) na validação de cada dataset, com o dataset "
             'conhecido e com o dataset não conhecido. Registros, ataques e benignos são as '
             f"contagens da validação. Média: média simples entre os "
@@ -859,13 +860,13 @@ def legendas_academicas(resumo, situacoes, datasets, incluir_acuracia=False):
                           f'cada uma das {quantos} parcelas da média vem de um cenário '
                           f'diferente ({cenarios}): ela não é a medida de um modelo só.')
         numero += 1
-        textos.append(f'**Figura {numero} – Matrizes de confusão da linha de base {nome}:** '
+        textos.append(f'**Figura {numero} – Matrizes de confusão da referência {nome}:** '
                       f'{das_matrizes} {celula} {parametros}\n\n{fonte}\n\n'
                       f"Arquivo: `p05_{s['objetivo']}_matrizes`. As matrizes de um dataset só "
                       f"(`p05_{s['objetivo']}_matriz_` e o nome do dataset) usam esta legenda, "
                       'sem as letras dos painéis.')
         numero += 1
-        textos.append(f'**Figura {numero} – Métricas da linha de base {nome}:** {das_barras} '
+        textos.append(f'**Figura {numero} – Métricas da referência {nome}:** {das_barras} '
                       f'{parametros}\n\n{fonte}\n\n'
                       f"Arquivo: `p05_{s['objetivo']}_barras`")
     textos.append(f'**Tabela 1 – {legenda_da_tabela_academica(resumo, datasets)}**\n\n{fonte}'

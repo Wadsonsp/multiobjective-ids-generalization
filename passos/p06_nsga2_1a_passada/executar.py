@@ -336,6 +336,10 @@ FIGURAS = {'fronteira': 'p06_a_fronteira',
            'generalizacao': 'p06_b_fronteira_e_generalizacao',
            'atributos': 'p06_c_atributos_da_fronteira',
            'andamento': 'p06_d_andamento_da_busca'}
+# Desde 17/12/2026 o Passo 5 (o classificador com todos os atributos) é a "referência"; o nome
+# "linha de base" ficou para a solução escolhida neste passo. Os arquivos gravados e os textos
+# das verificações guardam o nome antigo.
+REFERENCIA = 'referência com os {n} atributos'
 GERACOES_DA_TABELA = (1, 10, 25, 50, 75, 100)
 ATRIBUTOS_NA_TABELA = 5            # de cada ponta: onde o erro mais sobe e onde mais cai
 MINIMO_DE_PARES = 10               # para um atributo entrar na comparação em pares
@@ -551,7 +555,7 @@ def _virgula(casas):
 def figura_fronteira(avaliacoes, fronteira, resumo, pasta, novas=None):
     """Um painel só: as seleções avaliadas, a fronteira, a escolhida e a regra de escolha.
 
-    A linha de base tem todos os atributos e ficaria longe, à direita; entra como uma linha
+    A referência com todos os atributos ficaria longe, à direita; entra como uma linha
     horizontal na altura do erro dela. `novas`: as seleções que só o complemento avaliou;
     entram em outra cor, um pouco à direita da coluna, para não cobrir as da busca.
     """
@@ -579,7 +583,7 @@ def figura_fronteira(avaliacoes, fronteira, resumo, pasta, novas=None):
                label=f"Escolhida ({escolhida['atributos']} atributos)")
     if base['erro'] is not None:
         ax.axhline(base['erro'], color=academico.BORDA, linestyle='--', linewidth=.8, zorder=1,
-                   label=f"Linha de base ({base['atributos']} atributos): erro de "
+                   label=f"Referência ({base['atributos']} atributos): erro de "
                          f"{br(base['erro'])}")
     # A regra de escolha, desenhada: todos os pontos desta curva estão à mesma distância do
     # ponto ideal que a solução escolhida. Nenhuma solução da fronteira fica do lado de dentro.
@@ -632,8 +636,8 @@ def figura_fronteira_e_generalizacao(fronteira, resumo, pasta):
                 linewidth=1, zorder=3, label=rotulo)
         if base[da_base] is not None:
             ax.axhline(base[da_base], color=cor, linestyle='--', linewidth=.8, zorder=2,
-                       label='Linha de base: ' + ('desempenho' if coluna == 'erro'
-                                                  else 'generalização'))
+                       label=f"Referência ({base['atributos']} atributos): "
+                             + ('desempenho' if coluna == 'erro' else 'generalização'))
         ax.scatter([escolhida['atributos']], [escolhida[coluna]], marker='D', s=34,
                    color=academico.DESTAQUE, edgecolor=academico.BORDA, linewidths=.6, zorder=5,
                    label='Quantidade escolhida' if coluna == 'erro' else None)
@@ -645,7 +649,7 @@ def figura_fronteira_e_generalizacao(fronteira, resumo, pasta):
                                base['erro_de_generalizacao'] or 0) * 10 + .5) / 10)
     ax.yaxis.set_major_formatter(_virgula(1))
     _eixos_limpos(ax)
-    # Legenda: cada série ao lado da sua linha de base, que tem a mesma cor e é tracejada.
+    # Legenda: cada série ao lado da sua referência, que tem a mesma cor e é tracejada.
     entradas, rotulos = ax.get_legend_handles_labels()
     ordem = [i for i in (0, 1, 3, 4, 2) if i < len(entradas)]
     fig.legend([entradas[i] for i in ordem], [rotulos[i] for i in ordem],
@@ -785,15 +789,18 @@ def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atrib
               ['Menor quantidade de atributos avaliada', f['menor_quantidade_visitada']],
               ['Maior quantidade de atributos avaliada', f['maior_quantidade_visitada']]]
     if f['melhores_que_a_linha_de_base'] is not None:
-        linhas.append([f"Seleções com erro menor que o da linha de base ({br(base['erro'])})",
+        linhas.append([f"Seleções com erro menor que o da {REFERENCIA.format(n=n)} "
+                       f"({br(base['erro'])})",
                        f"{milhar(f['melhores_que_a_linha_de_base'])} "
                        f"({pct(f['melhores_que_a_linha_de_base'], total)})"])
     if 'pior_atributo' in f:
         pior = f['pior_atributo']
-        linhas += [[f"Seleções com {pior['nome']} e erro menor que o da linha de base",
+        linhas += [[f"Seleções com {pior['nome']} e erro menor que o da "
+                    f"{REFERENCIA.format(n=n)}",
                     f"{milhar(pior['melhores_com'])} de {milhar(pior['com'])} "
                     f"({pct(pior['melhores_com'], pior['com'])})"],
-                   [f"Seleções sem {pior['nome']} e erro menor que o da linha de base",
+                   [f"Seleções sem {pior['nome']} e erro menor que o da "
+                    f"{REFERENCIA.format(n=n)}",
                     f"{milhar(pior['melhores_sem'])} de {milhar(pior['sem'])} "
                     f"({pct(pior['melhores_sem'], pior['sem'])})"]]
     linhas += [['Soluções na fronteira', len(fronteira)],
@@ -832,8 +839,8 @@ def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atrib
     if passo5 is not None:
         linhas.append(['Folhas da árvore', milhar(_cenario_com_todos(passo5)['folhas']),
                        milhar(da_escolhida['folhas'])])
-    tabelas['A solução escolhida e a linha de base'] = md(
-        ['Medida', 'Linha de base', 'Escolhida'], linhas, 'lrr')
+    tabelas[f'A solução escolhida e a {REFERENCIA.format(n=n)}'] = md(
+        ['Medida', f'Referência ({n} atributos)', 'Escolhida'], linhas, 'lrr')
 
     # Com o dataset não conhecido: os dois recalls (média dos datasets) e, por dataset, a soma
     # dos dois. Uma resposta que não olha o registro tem soma 1; abaixo disso, o modelo separa
@@ -850,7 +857,7 @@ def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atrib
                                   & ~metricas_do_passo5['no_treino'].astype(bool)].set_index(
             'dataset')
         da_base = passo5['objetivos']['generalizacao']
-        linhas.append([f"Linha de base ({passo5['atributos']})", '',
+        linhas.append([f"Referência ({passo5['atributos']} atributos)", '',
                        br(da_base['erro_pelo_f1_macro']), br(da_base['recall_ataque']),
                        br(da_base['recall_benigno']),
                        *(br(fora.loc[d, 'recall_ataque'] + fora.loc[d, 'recall_benigno'])
@@ -902,7 +909,8 @@ def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atrib
                            fronteira, (erro - erro.min()) / (erro.max() - erro.min()),
                            (quantos - quantos.min()) / (quantos.max() - quantos.min()))])
     if base['erro']:
-        linhas.append([f'Erro dividido pelo erro da linha de base; atributos divididos por {n}',
+        linhas.append([f'Erro dividido pelo erro da {REFERENCIA.format(n=n)}; atributos '
+                       f'divididos por {n}',
                        escolha_com_outra_escala(fronteira, erro / base['erro'], quantos / n)])
     tabelas['A regra com os eixos em outras escalas'] = md(
         ['Escala dos eixos', 'Quantidade que a regra escolheria'], linhas, 'lr')
@@ -964,7 +972,8 @@ def tabelas_da_nota(resumo, avaliacoes, fronteira, geracoes, verificacoes, atrib
                                    br(parte['erro'].median()), br(parte['erro'].min())])
         tabelas[f'Com e sem o {nome}, por tamanho da seleção'] = md(
             ['Atributos na seleção', 'Seleções', 'Avaliadas',
-             'Com erro menor que o da linha de base', 'Erro mediano', 'Menor erro'],
+             f'Com erro menor que o da {REFERENCIA.format(n=n)}', 'Erro mediano',
+             'Menor erro'],
             linhas, 'llrrrr')
 
     trocas = trocas_entre_empatadas(avaliacoes, fronteira, resumo['nomes_dos_atributos'])
@@ -1002,8 +1011,9 @@ def legendas(resumo, avaliacoes, fronteira, geracoes, novas=None):
         f"**Figura 1 – Fronteira da 1ª passada do NSGA-II: erro e número de atributos.** "
         f"{comum} {avaliadas} O eixo do erro "
         f"vai até {br(ate_erro, 2)}; ficam acima disso {milhar(f['fora_da_janela'])} das "
-        f"seleções avaliadas. A linha tracejada marca o erro da linha de base ({br(base['erro'])}), "
-        f"que tem {base['atributos']} atributos e ficaria à direita do gráfico. Os dois valores da "
+        f"seleções avaliadas. A linha tracejada marca o erro da "
+        f"{REFERENCIA.format(n=base['atributos'])} ({br(base['erro'])}), que ficaria à direita do "
+        f"gráfico. Os dois valores da "
         f"solução escolhida estão destacados nos eixos. Ela "
         f"é a mais próxima do ponto ideal (erro 0 e nenhum atributo), com os dois eixos de 0 a "
         f"1: tem {tantos(escolhida['atributos'], 'atributo')} e erro de "
@@ -1012,8 +1022,8 @@ def legendas(resumo, avaliacoes, fronteira, geracoes, novas=None):
         f"**Figura 2 – Erro de desempenho e erro de generalização das soluções da fronteira.** "
         f"{comum} O erro de generalização (1 − F1-macro com o dataset não conhecido, cenários "
         f"B, C e D) foi medido depois da busca, só como relatório: não entrou na busca nem na "
-        f"escolha da quantidade. As linhas tracejadas são os valores da linha de base, com "
-        f"{base['atributos']} atributos.\n\n{fonte}\n\nArquivo: `{FIGURAS['generalizacao']}`",
+        f"escolha da quantidade. As linhas tracejadas são os valores da "
+        f"{REFERENCIA.format(n=base['atributos'])}.\n\n{fonte}\n\nArquivo: `{FIGURAS['generalizacao']}`",
         f"**Figura 3 – Atributos usados por cada solução da fronteira.** {comum} Cada coluna é "
         f"uma solução, identificada pelo número de atributos; só aparecem os atributos usados "
         f"por pelo menos uma solução. Duas colunas com o mesmo número são seleções diferentes "
