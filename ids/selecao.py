@@ -7,6 +7,7 @@ O que este módulo tem, e nada além disso:
 
     Avaliador            treina o classificador com uma seleção e mede na validação
     nsga2                roda o NSGA-II do pymoo sobre máscaras, com pelo menos um atributo
+    nsga2_de_quantidade_fixa   o mesmo, com a quantidade de atributos fixa (2ª passada)
     nao_dominadas        quais pontos nenhum outro ponto domina (a fronteira)
     distancia_ao_ideal   distância de um ponto ao ponto ideal, com os dois eixos de 0 a 1
     escolher             a solução da fronteira mais próxima do ponto ideal
@@ -20,7 +21,10 @@ import time
 import numpy as np
 from pymoo.algorithms.moo.nsga2 import NSGA2
 from pymoo.core.callback import Callback
+from pymoo.core.crossover import Crossover
+from pymoo.core.mutation import Mutation
 from pymoo.core.problem import ElementwiseProblem
+from pymoo.core.sampling import Sampling
 from pymoo.operators.crossover.pntx import TwoPointCrossover
 from pymoo.operators.mutation.bitflip import BitflipMutation
 from pymoo.operators.sampling.rnd import BinaryRandomSampling
@@ -69,8 +73,11 @@ class Avaliador:
     """
 
     def __init__(self, nome_do_modelo, seed, treino, validacoes, amostra=None,
-                 parametros_do_custo=None):
+                 parametros_do_custo=None, casas_do_tempo_de_treino=3):
         X, y, _, origem = treino
+        # Na 1ª passada o tempo de treino é só relatório e fica com 3 casas. Na 2ª ele entra
+        # no custo: passa-se None, e ele fica como o relógio mediu.
+        self.casas_do_tempo_de_treino = casas_do_tempo_de_treino
         self.nome_do_modelo = nome_do_modelo
         self.seed = seed
         self.validacoes = validacoes
@@ -104,7 +111,8 @@ class Avaliador:
         modelo, segundos = self._treinar(self.cenarios[0], mascara)
         medidas = {d: self._medir(modelo, d, mascara) for d in self.datasets}
         saida = _resumir(medidas, self.datasets, sufixo='')
-        saida['segundos_de_treino'] = round(segundos, 3)
+        saida['segundos_de_treino'] = (segundos if self.casas_do_tempo_de_treino is None
+                                       else round(segundos, self.casas_do_tempo_de_treino))
         if self.amostra is not None:
             tempo = custo.tempo_de_inferencia(
                 modelo, colunas(self.amostra, mascara), **self.parametros_do_custo)
@@ -208,6 +216,121 @@ def nsga2(objetivos, atributos, populacao, geracoes, seed, ao_fim_da_geracao=Non
             'selecoes_sem_atributo': problema.sem_atributo,
             'geracoes_rodadas': aviso.ultima,
             'operadores': _descrever_operadores(resultado.algorithm, problema)}
+
+
+# --------------------------------------------------------------------------------------
+# 3b. O NSGA-II com a quantidade de atributos fixa (2ª passada)
+# --------------------------------------------------------------------------------------
+# Com a quantidade fixa, o sorteio binário, o cruzamento de dois pontos e a inversão de bit
+# não servem: quase toda seleção que eles geram tem outra quantidade de atributos. Os três
+# operadores abaixo mantêm a quantidade. Eles seguem o desenho usual para seleção de
+# subconjunto de tamanho fixo: sortear k posições; no cruzamento, manter o que os dois pais
+# têm em comum e completar com o que só um deles tem; na mutação, trocar um atributo marcado
+# por um não marcado.
+class _SorteioDeQuantidadeFixa(Sampling):
+    def _do(self, problem, n_samples, *args, random_state=None, **kwargs):
+        X = np.zeros((n_samples, problem.n_var), dtype=bool)
+        for linha in X:
+            linha[random_state.permutation(problem.n_var)[:problem.quantos]] = True
+        return X
+
+
+class _CruzamentoDeQuantidadeFixa(Crossover):
+    """Dois pais, um filho: o que os dois têm em comum, mais sorteados do que só um tem."""
+
+    def __init__(self):
+        super().__init__(2, 1)
+
+    def _do(self, problem, X, *args, random_state=None, **kwargs):
+        _, cruzamentos, _ = X.shape
+        filhos = np.zeros((1, cruzamentos, problem.n_var), dtype=bool)
+        for k in range(cruzamentos):
+            pai, mae = X[0, k].astype(bool), X[1, k].astype(bool)
+            em_comum = pai & mae
+            filhos[0, k, em_comum] = True
+            faltam = problem.quantos - int(em_comum.sum())
+            so_de_um = np.flatnonzero(pai ^ mae)
+            filhos[0, k, random_state.permutation(so_de_um)[:faltam]] = True
+        return filhos
+
+
+class _TrocaDeUmAtributo(Mutation):
+    """Troca um atributo marcado por um não marcado. A quantidade não muda."""
+
+    def _do(self, problem, X, *args, random_state=None, **kwargs):
+        X = np.array(X, dtype=bool)
+        for linha in X:
+            marcados, livres = np.flatnonzero(linha), np.flatnonzero(~linha)
+            if len(marcados) and len(livres):
+                linha[random_state.choice(marcados)] = False
+                linha[random_state.choice(livres)] = True
+        return X
+
+
+class _ProblemaDeQuantidadeFixa(ElementwiseProblem):
+    """Vários objetivos a minimizar; toda seleção tem exatamente `quantos` atributos."""
+
+    def __init__(self, atributos, quantos, numero_de_objetivos, objetivos):
+        super().__init__(n_var=atributos, n_obj=numero_de_objetivos, n_ieq_constr=1, xl=0, xu=1,
+                         vtype=bool)
+        self.quantos = quantos
+        self.objetivos = objetivos
+        self.com_outra_quantidade = 0  # quantas vezes apareceu uma seleção de outro tamanho
+
+    def _evaluate(self, x, out, *args, **kwargs):
+        mascara = np.asarray(x, dtype=bool)
+        fora = abs(int(mascara.sum()) - self.quantos)
+        out['G'] = [fora]              # viável quando G <= 0: só com a quantidade certa
+        if fora:
+            # Os operadores mantêm a quantidade, então isto não deve acontecer. Se acontecer,
+            # a seleção é inviável, não é treinada e fica contada.
+            self.com_outra_quantidade += 1
+            out['F'] = [1e9] * self.n_obj
+            return
+        out['F'] = [float(v) for v in self.objetivos(mascara)]
+
+
+def nsga2_de_quantidade_fixa(objetivos, atributos, quantos, numero_de_objetivos, populacao,
+                             geracoes, seed, ao_fim_da_geracao=None):
+    """Roda o NSGA-II do pymoo sobre máscaras com exatamente `quantos` atributos marcados.
+
+    `objetivos(mascara)` devolve os `numero_de_objetivos` valores a minimizar. A população
+    inicial, o cruzamento e a mutação mantêm a quantidade de atributos; indivíduos repetidos
+    são eliminados, como na 1ª passada.
+    """
+    problema = _ProblemaDeQuantidadeFixa(atributos, quantos, numero_de_objetivos, objetivos)
+    algoritmo = NSGA2(pop_size=populacao, sampling=_SorteioDeQuantidadeFixa(),
+                      crossover=_CruzamentoDeQuantidadeFixa(), mutation=_TrocaDeUmAtributo(),
+                      eliminate_duplicates=True)
+    aviso = _FimDaGeracao(ao_fim_da_geracao)
+    resultado = minimize(problema, algoritmo, ('n_gen', geracoes), seed=seed, verbose=False,
+                         callback=aviso)
+    final = np.asarray(resultado.pop.get('X'), dtype=bool)
+    resposta = (np.empty((0, atributos), dtype=bool) if resultado.X is None
+                else np.atleast_2d(np.asarray(resultado.X, dtype=bool)))
+    return {'populacao_final': [texto_da_mascara(m) for m in final],
+            'resposta_do_nsga2': [texto_da_mascara(m) for m in resposta],
+            'selecoes_com_outra_quantidade': problema.com_outra_quantidade,
+            'geracoes_rodadas': aviso.ultima,
+            'operadores': {
+                'populacao_inicial': 'sorteio de seleções com a quantidade fixa de atributos',
+                'cruzamento': 'o filho fica com os atributos comuns aos dois pais e completa '
+                              'a quantidade com sorteados entre os que só um dos pais tem',
+                # Lidas dos objetos do pymoo, e não digitadas: são os valores padrão dele.
+                'probabilidade_de_cruzamento': _valor(resultado.algorithm.mating.crossover.prob),
+                'mutacao': 'troca de um atributo marcado por um não marcado',
+                'probabilidade_de_mutar_o_individuo': _valor(
+                    resultado.algorithm.mating.mutation.prob),
+                'sem_individuos_repetidos': True}}
+
+
+def _valor(parametro):
+    """O número guardado em um parâmetro do pymoo; None se não der para ler."""
+    try:
+        parametro = getattr(parametro, 'value', parametro)
+        return None if parametro is None else float(np.ravel(parametro)[0])
+    except Exception:  # a forma de guardar esses valores muda entre versões do pymoo
+        return None
 
 
 def _descrever_operadores(algoritmo, problema):

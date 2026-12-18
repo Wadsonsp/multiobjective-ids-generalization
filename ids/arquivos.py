@@ -8,7 +8,10 @@ def salvar_json(caminho, valor):
     caminho = Path(caminho)
     caminho.parent.mkdir(parents=True, exist_ok=True)
     texto = json.dumps(valor, ensure_ascii=False, indent=2, allow_nan=False)
-    caminho.write_text(texto + '\n', encoding='utf-8')
+    # Grava ao lado e troca de uma vez: uma queda no meio não deixa o arquivo pela metade.
+    provisorio = caminho.with_name(caminho.name + '.novo')
+    provisorio.write_text(texto + '\n', encoding='utf-8')
+    provisorio.replace(caminho)
 
 
 def ler_json(caminho):

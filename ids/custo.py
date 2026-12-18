@@ -17,6 +17,20 @@ import time
 import numpy as np
 
 
+def custo_relativo(treino, inferencia, treino_da_base, inferencia_da_base):
+    """O custo de uma solução em relação à linha de base, em um número só.
+
+    É a raiz quadrada do produto de duas razões: o tempo de treino dividido pelo da linha de
+    base e o tempo de inferência dividido pelo da linha de base (média geométrica das duas
+    razões). A linha de base tem custo 1; abaixo de 1, a solução é mais barata que ela.
+    A regra, as fontes e os limites estão em passos/p07_nsga2_2a_passada/REGRA_DO_CUSTO.md.
+    """
+    if min(treino, inferencia) < 0 or min(treino_da_base, inferencia_da_base) <= 0:
+        raise ValueError('Os tempos da linha de base precisam ser positivos, e os da solução, '
+                         'não negativos.')
+    return float(np.sqrt((treino / treino_da_base) * (inferencia / inferencia_da_base)))
+
+
 def tempo_de_inferencia(modelo, X, lote=4096, aquecimentos=2, repeticoes=7):
     """Devolve a mediana, o mínimo e o máximo do tempo por registro, em microssegundos."""
     def uma_passada():
