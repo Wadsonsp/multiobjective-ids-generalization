@@ -56,3 +56,55 @@ número nos 14 arquivos de texto. Os 117 testes daquele momento passaram; com as
 Qualquer medida com os dados reais. Os PDFs das figuras refeitas.
 
 **Depois da revisão.** As correções não voltaram ao revisor.
+
+## Segunda revisão (17/12/2026): o código da busca, antes de rodar
+
+Outro agente revisou a busca (`executar.py`), os operadores de quantidade fixa
+(`ids/selecao.py`), a função do custo (`ids/custo.py`), os testes e a nota escrita antes da
+execução.
+
+**Conclusão dele.** Nenhum defeito de código que quebre a execução ou troque um número. Os
+riscos são de operação: tempos contaminados e divisores do custo diferentes entre a árvore e
+a MLP, sem aviso.
+
+**O que ele conferiu e bateu.** O uso do pymoo 0.6.2, lido no código instalado. A busca se
+repete com a mesma seed, em três processos. Em uma simulação do tamanho real (37 atributos, 3
+por seleção, população de 24, 100 gerações), nenhuma seleção teve outra quantidade e as 100
+gerações rodaram. A retomada depois de uma queda no meio de uma geração refaz as medidas que
+faltam e dá arquivos idênticos em uma nova execução. A fronteira de três objetivos está
+correta. O conjunto de teste não é lido. Os números que a nota cita do Passo 6 batem com os
+arquivos. Os 130 testes daquele momento passaram.
+
+| # | Gravidade | Achado | O que foi feito |
+|---|---|---|---|
+| 1 | Alta (operação) | Nada impedia rodar as duas buscas ao mesmo tempo; os tempos de uma estragariam os da outra | Arquivo de trava: a segunda busca para com uma mensagem. Com teste |
+| 2 | Média | Se o arquivo da linha de base sumisse depois da busca da árvore, a MLP mediria outros divisores, sem aviso | O script para se precisar medir a linha de base de novo e já houver resultado de busca. No fim, confere que os divisores são os da outra busca. Com teste |
+| 3 | Média | Uma medida lenta, por acaso, pode tirar da fronteira uma solução que estaria nela | Declarado como limite na nota. Não mudei o código |
+| 4 | Média | A diferença de 6,5 % no tempo de treino entre os dois dias do Passo 6 foi quase toda no mesmo sentido: é deslocamento, e não ruído simétrico | Dito na nota. A linha de base passou a ser medida de novo no fim de cada busca, e o deslocamento fica gravado e aparece nas verificações como aviso |
+| 5 | Média-baixa | A assinatura das medidas guardadas não tinha a máquina nem a versão do código | Entraram as duas |
+| 6 | Baixa | Antes da busca, só um dos dois erros da linha de base era conferido com o Passo 6 | Os dois são conferidos antes |
+| 7 | Baixa | "O erro se repetiu" com igualdade exata poderia dar falso alarme na MLP | Na MLP, fica como aviso |
+| 8 | Baixa | A verificação do custo refaz a mesma fórmula com as mesmas entradas | Mantida, e acrescentada a comparação dos divisores (achado 2) |
+| 9 | Baixa | As probabilidades dos operadores não ficavam gravadas | São lidas do pymoo e gravadas no resumo; a nota diz os valores |
+| 10 | Baixa | `requirements.txt` aceitava pymoo 0.6.1, que não foi conferido | Passou para 0.6.2 |
+| 11 | Baixa | O arquivo da linha de base do teste rápido não estava no `.gitignore` | Acrescentado, com a trava |
+| 12 | Baixa | Arquivos JSON gravados sem troca de uma vez | `salvar_json` grava ao lado e troca |
+| 13 | Baixa | A nota prometia a comparação entre as fronteiras; o script entrega uma fronteira por classificador | A nota diz que a comparação é feita depois, dos arquivos gravados |
+| 14 | Baixa | Os números digitados na `NOTA.md` não têm teste | Não feito. Fica para a escrita do "Obtido" |
+
+**O que os testes não cobrem.** O teste de integração usa datasets de brinquedo com 6
+seleções possíveis, então o cruzamento e a mutação quase não rodam nele; eles são testados à
+parte, com 10 e com 12 atributos. Nada roda com os dados reais antes da máquina virtual: por
+isso o teste rápido vem antes da busca.
+
+**O que o revisor não conferiu.** Nada com os dados reais. Se a MLP repete exatamente o erro
+na máquina virtual. As versões do pymoo e do scikit-learn instaladas hoje na máquina virtual.
+
+**Depois da revisão.** As correções não voltaram ao revisor. Com elas, os 133 testes passam.
+
+## Medida dos tempos na máquina virtual (17/12/2026)
+
+Rodei `medir_tempo.py` na máquina virtual. A saída mostrou a árvore mais rápida que a MLP nos
+dois tempos, nas 10 seleções medidas, e o erro da linha de base igual ao do Passo 6. Os
+arquivos dessa medida ainda não estão no repositório; os números entram nas notas quando
+estiverem.
