@@ -5,6 +5,11 @@ pyarrow>=14.0
 scikit-learn>=1.7
 scipy>=1.10
 pymoo>=0.6.2
+threadpoolctl>=3.1
+# XGBoost sem a parte de GPU, que o projeto não usa. Só existe para Linux e Windows de 64 bits;
+# em outra plataforma, instale o pacote xgboost no lugar. Nunca os dois ao mesmo tempo.
+xgboost-cpu>=3.5
+lightgbm>=4.7
 pyyaml>=6.0
 matplotlib>=3.7
 

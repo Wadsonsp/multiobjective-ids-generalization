@@ -70,6 +70,10 @@ class Avaliador:
 
     Os cenários, a ordem das linhas do treino e a seed são os da linha de base. Por isso, com
     todos os atributos marcados, desempenho() repete o número do Passo 5.
+
+    Toda medida roda com um processador (modelos.um_processador): o tempo de treino e o de
+    inferência entram no custo, e o número de processadores não pode mudar de um classificador
+    para outro.
     """
 
     def __init__(self, nome_do_modelo, seed, treino, validacoes, amostra=None,
@@ -107,7 +111,15 @@ class Avaliador:
 
     def desempenho(self, mascara):
         """Erro e métricas do cenário A, com o tempo de inferência e o tamanho do modelo."""
-        mascara = np.asarray(mascara, dtype=bool)
+        with modelos.um_processador():
+            return self._desempenho(np.asarray(mascara, dtype=bool))
+
+    def generalizacao(self, mascara):
+        """Erro e métricas com o dataset não conhecido: um modelo por dataset deixado de fora."""
+        with modelos.um_processador():
+            return self._generalizacao(np.asarray(mascara, dtype=bool))
+
+    def _desempenho(self, mascara):
         modelo, segundos = self._treinar(self.cenarios[0], mascara)
         medidas = {d: self._medir(modelo, d, mascara) for d in self.datasets}
         saida = _resumir(medidas, self.datasets, sufixo='')
@@ -122,9 +134,7 @@ class Avaliador:
         saida.update(modelos.descrever(modelo))
         return saida
 
-    def generalizacao(self, mascara):
-        """Erro e métricas com o dataset não conhecido: um modelo por dataset deixado de fora."""
-        mascara = np.asarray(mascara, dtype=bool)
+    def _generalizacao(self, mascara):
         medidas = {}
         for cenario in self.cenarios[1:]:
             modelo, _ = self._treinar(cenario, mascara)

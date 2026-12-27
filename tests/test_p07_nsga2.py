@@ -153,7 +153,8 @@ def _preparar_o_passo6(preparado):
     return resumo['escolhida']
 
 
-@pytest.mark.parametrize('modelo', ['arvore', 'mlp'])
+@pytest.mark.parametrize('modelo', ['arvore', 'mlp', 'random_forest', 'extra_trees', 'xgboost',
+                                    'lightgbm', 'regressao_logistica', 'lda', 'knn'])
 def test_a_2a_passada_mede_os_tres_objetivos_e_nao_le_o_teste(preparado, passo7, modelo,
                                                              monkeypatch):
     da_base = _preparar_o_passo6(preparado)
