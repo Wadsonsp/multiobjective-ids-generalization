@@ -29,6 +29,7 @@ dados/
 
 # Sobras de execução na máquina virtual: o registro da tela e os resultados do teste rápido
 /p06_execucao.log
+/p07_execucao.log
 passos/*/resultados/*_teste_rapido/
 passos/*/resultados/*_teste_rapido.json
 passos/*/resultados/*.trava
