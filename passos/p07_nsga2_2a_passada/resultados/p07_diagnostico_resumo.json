@@ -1,0 +1,85 @@
+{
+  "passo": "NSGA-II, 2ª passada: diagnóstico dos dados",
+  "feito_em": "2026-12-27T13:47:07",
+  "seed": 42,
+  "atributos": 37,
+  "registros": {
+    "treino balanceado": 155928,
+    "validação de UNSW": 35537,
+    "validação de ToN": 370722,
+    "validação de CIC": 1327236,
+    "amostra da medida de inferência": 65536
+  },
+  "registros_da_validacao": 1733495,
+  "selecoes_contadas": 107,
+  "distintos_por_quantidade_de_atributos": {
+    "1": {
+      "selecoes": 37,
+      "menor_parte_distinta": 1.7306078183092538e-05,
+      "parte_distinta_mediana": 0.001744452680855728,
+      "maior_parte_distinta": 0.08475074920896801,
+      "segundos_da_contagem_mediana": 0.089
+    },
+    "2": {
+      "selecoes": 30,
+      "menor_parte_distinta": 7.499300546006767e-05,
+      "parte_distinta_mediana": 0.006994251497696849,
+      "maior_parte_distinta": 0.7492147367024422,
+      "segundos_da_contagem_mediana": 0.26
+    },
+    "3": {
+      "selecoes": 31,
+      "menor_parte_distinta": 0.0007476225775095976,
+      "parte_distinta_mediana": 0.053470012893028246,
+      "maior_parte_distinta": 0.7592678375190006,
+      "segundos_da_contagem_mediana": 0.40700000000000003
+    },
+    "5": {
+      "selecoes": 2,
+      "menor_parte_distinta": 0.09885520292818843,
+      "parte_distinta_mediana": 0.14206386519718833,
+      "maior_parte_distinta": 0.18527252746618825,
+      "segundos_da_contagem_mediana": 0.589
+    },
+    "10": {
+      "selecoes": 2,
+      "menor_parte_distinta": 0.2051450970438334,
+      "parte_distinta_mediana": 0.5135229694922685,
+      "maior_parte_distinta": 0.8219008419407036,
+      "segundos_da_contagem_mediana": 1.0945
+    },
+    "16": {
+      "selecoes": 2,
+      "menor_parte_distinta": 0.22697440719471357,
+      "parte_distinta_mediana": 0.5836748880152525,
+      "maior_parte_distinta": 0.9403753688357913,
+      "segundos_da_contagem_mediana": 1.5855000000000001
+    },
+    "20": {
+      "selecoes": 2,
+      "menor_parte_distinta": 0.23710884657873257,
+      "parte_distinta_mediana": 0.5999541388928148,
+      "maior_parte_distinta": 0.962799431206897,
+      "segundos_da_contagem_mediana": 1.8815
+    },
+    "37": {
+      "selecoes": 1,
+      "menor_parte_distinta": 1.0,
+      "parte_distinta_mediana": 1.0,
+      "maior_parte_distinta": 1.0,
+      "segundos_da_contagem_mediana": 3.3899999999999997
+    }
+  },
+  "linha_de_base": {
+    "nomes": "IN_BYTES LONGEST_FLOW_PKT TCP_WIN_MAX_IN",
+    "registros_da_validacao": 1733495,
+    "distintos_na_validacao": 132961
+  },
+  "limite_do_quadrado_em_precisao_simples": 1.844674352395373e+19,
+  "atributos_com_valor_acima_do_limite": [
+    "SRC_TO_DST_SECOND_BYTES",
+    "DST_TO_SRC_SECOND_BYTES"
+  ],
+  "atributos_com_nao_finitos_depois_da_padronizacao": [],
+  "segundos": 48.8
+}
