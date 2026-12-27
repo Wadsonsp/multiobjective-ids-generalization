@@ -133,7 +133,7 @@ def _mlp(seed):
 # Os sete classificadores abaixo são os do artigo do IWCMC 2026, com as configurações do
 # código de junho de 2026 deste repositório (Modulos/classificadores.py, commit dc59860) e os
 # quatro ajustes da decisão 30: taxa de aprendizado do XGBoost, um processador, sem peso por
-# classe e padronização só onde a escala dos atributos muda o resultado.
+# classe e padronização na regressão logística, no LDA e no kNN.
 def _random_forest(seed):
     return RandomForestClassifier(n_estimators=100, criterion='gini', max_depth=None,
                                   max_features='sqrt', n_jobs=PROCESSADORES, random_state=seed)
@@ -173,10 +173,14 @@ def _regressao_logistica(seed):
 
 
 def _lda(seed):
-    # Sem sorteio e sem padronização: mudar a escala dos atributos não muda a classificação
-    # do LDA, a não ser por arredondamento. A seed é recebida só para a função ter a mesma
-    # forma das outras.
-    return LinearDiscriminantAnalysis(solver='svd')
+    # Sem sorteio: a seed é recebida só para a função ter a mesma forma das outras.
+    # Em teoria, mudar a escala dos atributos não muda a classificação do LDA. Na prática, os
+    # dados do projeto são de precisão simples e têm atributos com valores enormes: sem a
+    # padronização, o quadrado desses valores estoura dentro do LDA, que então ignora o
+    # atributo sem avisar, ou dá erro quando a seleção só tem atributos assim. A padronização
+    # do scikit-learn faz essa conta em precisão dupla e entrega valores pequenos.
+    return Pipeline([('padronizacao', StandardScaler()),
+                     ('lda', LinearDiscriminantAnalysis(solver='svd'))])
 
 
 def _knn(seed):
@@ -278,11 +282,12 @@ MODELOS = {
     },
     'lda': {
         'titulo': 'LDA',
-        'configuracao': 'LinearDiscriminantAnalysis do scikit-learn com o método SVD',
+        'configuracao': 'LinearDiscriminantAnalysis do scikit-learn com o método SVD, atributos '
+                        'padronizados',
         'criar': _lda,
-        'parametros': ('solver', 'shrinkage', 'priors'),
-        'frase': 'No LDA foi usado o método SVD, sem encolhimento. O LDA não faz sorteio, '
-                 'então não usa seed.',
+        'parametros': ('lda__solver', 'lda__shrinkage', 'lda__priors'),
+        'frase': 'No LDA foram usados o método SVD, sem encolhimento, e atributos padronizados. '
+                 'O LDA não faz sorteio, então não usa seed.',
     },
     'knn': {
         'titulo': 'kNN',

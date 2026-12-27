@@ -63,7 +63,8 @@ def test_as_configuracoes_dos_sete_novos_sao_as_da_decisao_30():
         'regressao_logistica__C': 1.0, 'regressao_logistica__solver': 'lbfgs',
         'regressao_logistica__max_iter': 100, 'regressao_logistica__class_weight': None,
         'regressao_logistica__random_state': 42}
-    assert modelos.parametros('lda', 42) == {'solver': 'svd', 'shrinkage': None, 'priors': None}
+    assert modelos.parametros('lda', 42) == {'lda__solver': 'svd', 'lda__shrinkage': None,
+                                             'lda__priors': None}
     assert modelos.parametros('knn', 42) == {
         'knn__n_neighbors': 5, 'knn__weights': 'uniform', 'knn__metric': 'minkowski',
         'knn__p': 2, 'knn__algorithm': 'auto', 'knn__n_jobs': 1}
@@ -111,15 +112,16 @@ def test_cada_classificador_aprende_devolve_as_duas_classes_e_se_repete(dados, n
     assert np.array_equal(previsto, np.asarray(outro.predict(X[4000:])))
 
 
-def test_a_padronizacao_so_entra_onde_a_escala_muda_o_resultado(dados):
+def test_a_padronizacao_entra_em_quem_faz_contas_com_os_valores_dos_atributos(dados):
     X, y = dados
-    for nome in ('regressao_logistica', 'knn', 'mlp'):
+    for nome in ('regressao_logistica', 'lda', 'knn', 'mlp'):
         modelo = modelos.criar(nome, 42).fit(X[:4000], y[:4000])
         escala = modelo.named_steps['padronizacao']
         # Ajustada só com o que foi passado em fit(): o treino do cenário.
         assert np.allclose(escala.mean_, X[:4000].mean(axis=0))
         assert np.allclose(escala.scale_, X[:4000].std(axis=0))
-    for nome in ('arvore', 'random_forest', 'extra_trees', 'xgboost', 'lightgbm', 'lda'):
+    # Os classificadores de árvores só comparam valores com limiares: não precisam dela.
+    for nome in ('arvore', 'random_forest', 'extra_trees', 'xgboost', 'lightgbm'):
         assert not hasattr(modelos.criar(nome, 42), 'named_steps')
 
 
@@ -344,3 +346,36 @@ def test_o_avaliador_mede_tudo_com_um_processador(monkeypatch):
     assert len(vistos['treino']) == 4 and set(vistos['treino']) == {1}
     # A validação dos três datasets, a medida da inferência e a dos cenários B, C e D.
     assert len(vistos['classificacao']) > 6 and set(vistos['classificacao']) == {1}
+
+
+@pytest.mark.parametrize('nome', sorted(modelos.MODELOS))
+def test_nenhum_classificador_estoura_com_valores_enormes_em_precisao_simples(nome):
+    """Dados em precisão simples com um atributo de valores na casa de 1e20, como há nos datasets.
+
+    O quadrado desses valores não cabe na precisão simples. Sem a padronização, o LDA do
+    scikit-learn avisa do estouro, ignora o atributo e dá erro quando a seleção só tem ele.
+    O teste compara cada classificador com ele mesmo treinado nos mesmos dados em escala
+    pequena: se o valor enorme não atrapalha, as duas classificações são as mesmas.
+    """
+    import warnings
+    sorteio = np.random.default_rng(0)
+    y = sorteio.random(20000) > .5
+    pequeno = sorteio.random(20000) * (1 + y)          # o único atributo com informação
+    enorme = (pequeno * 1e20).astype(np.float32)
+    assert float(enorme.max()) > np.sqrt(float(np.finfo(np.float32).max))
+    comum = sorteio.normal(size=20000).astype(np.float32)
+    pequeno = pequeno.astype(np.float32)
+    for X, X_em_escala_pequena in ((enorme[:, None], pequeno[:, None]),
+                                   (np.column_stack([comum, enorme]),
+                                    np.column_stack([comum, pequeno]))):
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', RuntimeWarning)   # um estouro vira erro no teste
+            previsto = np.asarray(modelos.criar(nome, 42).fit(X, y).predict(X)).astype(bool)
+        esperado = np.asarray(modelos.criar(nome, 42).fit(X_em_escala_pequena, y).predict(
+            X_em_escala_pequena)).astype(bool)
+        assert (previsto == esperado).mean() > 0.99, nome
+        if nome != 'mlp':
+            # Quem ignora o atributo enorme fica perto de 0,5. A MLP fica de fora desta
+            # conferência: com um atributo ela tem 2 neurônios por camada e pode não aprender,
+            # em qualquer escala.
+            assert (previsto == y).mean() > 0.6, nome
