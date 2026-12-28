@@ -268,9 +268,9 @@ def test_a_execucao_interrompida_continua_e_da_o_mesmo_resultado(preparado, pass
 def test_so_uma_busca_de_cada_vez(preparado, passo7):
     _preparar_o_passo6(preparado)
     pasta = preparado['pasta'] / 'p07'
-    trava = pasta / 'resultados' / 'p07_busca_em_andamento.trava'
+    trava = pasta / 'resultados' / passo7.TRAVA
     with passo7.Trava(trava, 'busca com Árvore de decisão'):
-        with pytest.raises(SystemExit, match='Só uma busca roda de cada vez'):
+        with pytest.raises(SystemExit, match='Só uma execução roda de cada vez'):
             passo7.executar(preparado['config'], pasta, 'mlp', 6, 2, '',
                             preparado['pasta'] / 'p06', repeticoes_da_base=2)
         assert trava.exists()                 # a segunda tentativa não apaga a trava da primeira
@@ -294,7 +294,7 @@ def test_a_linha_de_base_nao_e_medida_de_novo_se_ja_ha_resultado(preparado, pass
     base = ler_json(arquivo)
     arquivo.unlink()
     # Sem o arquivo, a MLP mediria outros divisores: o script para antes.
-    with pytest.raises(SystemExit, match='já existe resultado de busca'):
+    with pytest.raises(SystemExit, match='já existe resultado que usou'):
         passo7.executar(preparado['config'], pasta, 'mlp', **argumentos)
     assert not arquivo.exists() and not (pasta / 'resultados' / 'mlp').exists()
     # Com o arquivo de volta, a MLP roda e confere que os divisores são os da árvore.
@@ -304,7 +304,7 @@ def test_a_linha_de_base_nao_e_medida_de_novo_se_ja_ha_resultado(preparado, pass
     assert any('são os mesmos da busca com Árvore de decisão' in v['verificacao']
                and v['situacao'] == 'ok' for v in verificacoes)
     # Outra quantidade de repetições é outra assinatura: também para.
-    with pytest.raises(SystemExit, match='já existe resultado de busca'):
+    with pytest.raises(SystemExit, match='já existe resultado que usou'):
         passo7.executar(preparado['config'], pasta, 'mlp', **{**argumentos,
                                                               'repeticoes_da_base': 3})
 

@@ -210,11 +210,30 @@ def nome_da_quantidade(quantos, selecoes):
             f"({selecoes} {'seleção' if selecoes == 1 else 'seleções'})")
 
 
+def carregar_a_busca():
+    """O script da busca, para usar a mesma trava: só uma execução do Passo 7 de cada vez."""
+    spec = importlib.util.spec_from_file_location('p07_executar', PASTA / 'executar.py')
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
 def executar(caminho_config=None, pasta=PASTA, pasta_do_passo6=PASSO6, repeticoes=REPETICOES,
              outras=OUTRAS_SELECOES, classificadores=None, quantidades=None,
              por_quantidade=SELECOES_POR_QUANTIDADE):
-    inicio = time.perf_counter()
     classificadores = classificadores_medidos(classificadores)
+    busca = carregar_a_busca()
+    # A trava vem antes de tudo: a medida de tempo regrava os próprios arquivos logo no começo,
+    # e os tempos dela e os de uma busca ou medida completa em andamento se estragariam.
+    with busca.Trava(Path(pasta) / 'resultados' / busca.TRAVA,
+                     f"medida de tempo ({', '.join(classificadores)})"):
+        return _executar(caminho_config, pasta, pasta_do_passo6, repeticoes, outras,
+                         classificadores, quantidades, por_quantidade)
+
+
+def _executar(caminho_config, pasta, pasta_do_passo6, repeticoes, outras, classificadores,
+              quantidades, por_quantidade):
+    inicio = time.perf_counter()
     passo6 = carregar_o_passo6()
     config = configuracao.carregar(caminho_config)
     seed = config['seed']

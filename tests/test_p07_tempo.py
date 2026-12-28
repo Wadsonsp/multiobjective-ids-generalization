@@ -155,7 +155,8 @@ def test_a_medida_nao_comeca_se_a_1a_passada_for_de_outra_seed(preparado, medir)
     with pytest.raises(SystemExit, match='Nada foi medido'):
         medir.executar(preparado['config'], preparado['pasta'] / 'p07',
                        preparado['pasta'] / 'p06')
-    assert not (preparado['pasta'] / 'p07' / 'resultados').exists()
+    # A pasta dos resultados pode existir, por causa da trava, mas nada fica nela.
+    assert not list((preparado['pasta'] / 'p07' / 'resultados').glob('*'))
 
 
 def test_a_arvore_e_sempre_medida_em_primeiro_lugar_e_o_knn_por_ultimo(medir):
@@ -459,3 +460,25 @@ def _csv_vazio(caminho):
     """As linhas de um CSV que pode estar sem nenhuma coluna."""
     return [linha for linha in Path(caminho).read_text(encoding='utf-8').splitlines()
             if linha.strip()]
+
+
+def test_a_medida_de_tempo_usa_a_trava_do_passo_7(preparado, medir):
+    """Com uma busca ou medida completa em andamento, a medida de tempo não começa nem regrava."""
+    from test_p07_nsga2 import _preparar_o_passo6
+    _preparar_o_passo6(preparado)
+    busca = medir.carregar_a_busca()
+    pasta = preparado['pasta'] / 'p07'
+    resultados = pasta / 'resultados'
+    resultados.mkdir(parents=True)
+    (resultados / 'p07_tempo_resumo.json').write_text('{"de_antes": true}', encoding='utf-8')
+    with busca.Trava(resultados / busca.TRAVA, 'medida completa (lda)'):
+        with pytest.raises(SystemExit, match='Só uma execução roda de cada vez'):
+            medir.executar(preparado['config'], pasta, preparado['pasta'] / 'p06', repeticoes=1,
+                           outras=1, classificadores=['arvore'], quantidades=())
+        # O resumo que estava na pasta não foi regravado.
+        assert (resultados / 'p07_tempo_resumo.json').read_text(encoding='utf-8') == \
+            '{"de_antes": true}'
+    assert not (resultados / busca.TRAVA).exists()
+    medir.executar(preparado['config'], pasta, preparado['pasta'] / 'p06', repeticoes=1,
+                   outras=1, classificadores=['arvore'], quantidades=())
+    assert not (resultados / busca.TRAVA).exists()        # a trava sai no fim

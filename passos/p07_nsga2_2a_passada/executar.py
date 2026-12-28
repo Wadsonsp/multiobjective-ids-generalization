@@ -9,9 +9,15 @@ que são ótimas em três objetivos, todos a minimizar e todos medidos na valida
     custo                   raiz de (tempo de treino ÷ o da linha de base) × (tempo de
                             inferência ÷ o da linha de base); a linha de base tem custo 1
 
-A busca roda uma vez para cada classificador (--modelo arvore e --modelo mlp). As duas usam os
-mesmos dados, a mesma seed, os mesmos operadores e os mesmos tempos da linha de base, que são
-medidos uma vez e gravados em resultados/p07_linha_de_base.json.
+A busca roda uma vez para cada classificador (--modelo arvore, --modelo mlp e os outros de
+ids/modelos.py). Todas usam os mesmos dados, a mesma seed, os mesmos operadores e os mesmos
+tempos da linha de base, que são medidos uma vez e gravados em
+resultados/p07_linha_de_base.json.
+
+Se a medida completa (medida_completa.py) já mediu todas as seleções do classificador, a
+busca usa essas medidas e não mede nenhuma seleção de novo: os números da busca são os da
+medida completa. (Ela ainda treina para medir de novo os tempos da fronteira e da linha de
+base.) Com a medida completa pela metade, a busca não começa.
 
 Regras declaradas antes de rodar:
   - a fronteira é tirada de todas as seleções avaliadas na busca, e não só da população final;
@@ -30,12 +36,14 @@ Como rodar, na máquina virtual:
 Se a execução for interrompida, o mesmo comando continua de onde parou: as seleções já
 medidas ficam guardadas na pasta de dados.
 
-O custo é tempo medido. Por isso só uma busca roda de cada vez, e nada mais pesado pode rodar
-na máquina durante a busca. Um arquivo de trava em resultados/ impede duas buscas ao mesmo
-tempo; se uma execução cair e deixar a trava, o script diz qual arquivo apagar.
+O custo é tempo medido. Por isso só uma execução do Passo 7 roda de cada vez (busca ou medida
+completa), e nada mais pesado pode rodar na máquina enquanto isso. Um arquivo de trava em
+resultados/ impede duas execuções ao mesmo tempo. Se uma execução cair e deixar a trava, a
+próxima percebe que o processo não existe mais e segue; se não der para saber, o script diz
+qual arquivo apagar.
 
 Arquivos gravados em passos/p07_nsga2_2a_passada/resultados/:
-    p07_linha_de_base.json          os tempos e os erros da linha de base (um só, para os dois)
+    p07_linha_de_base.json          os tempos e os erros da linha de base (um só, para todos)
     <modelo>/p07_avaliacoes.csv     uma linha por seleção avaliada, na ordem da busca
     <modelo>/p07_fronteira.csv      as soluções não dominadas, com os tempos medidos de novo
     <modelo>/p07_geracoes.csv       o andamento da busca, geração por geração
@@ -47,14 +55,17 @@ import hashlib
 import importlib.util
 import os
 import platform
+import re
 import sys
 import time
 from datetime import datetime
 from math import comb
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pymoo
+import scipy
 import sklearn
 
 PASTA = Path(__file__).resolve().parent
@@ -69,6 +80,12 @@ from ids.texto import br, milhar  # noqa: E402
 
 PASSO6 = PASTA.parent / 'p06_nsga2_1a_passada'
 SAIDA = 'p07_nsga2_2a_passada'
+# Dentro da pasta de dados do passo: as medidas da medida completa, um classificador por pasta.
+PASTA_DA_COMPLETA = 'completa'
+RESUMO_DA_BUSCA = 'p07_resumo.json'
+RESUMO_DA_COMPLETA = 'p07_completa_resumo.json'
+# Uma trava só para o passo inteiro, inclusive para o teste rápido.
+TRAVA = 'p07_execucao_em_andamento.trava'
 MODELO_DA_LINHA_DE_BASE = 'arvore'
 POPULACAO = 24
 GERACOES = 100
@@ -89,9 +106,22 @@ def carregar_o_passo6():
     return modulo
 
 
+def versoes_dos_outros_pacotes():
+    """As versões do XGBoost, do LightGBM e do threadpoolctl; None para o que não está instalado."""
+    versoes = {}
+    for pacote in ('xgboost', 'lightgbm', 'threadpoolctl'):
+        try:
+            versoes[pacote] = __import__(pacote).__version__
+        except ImportError:
+            versoes[pacote] = None
+    return versoes
+
+
 def maquina():
+    """A máquina e as versões dos pacotes. Entra na assinatura das medidas guardadas."""
     return {'python': platform.python_version(), 'scikit_learn': sklearn.__version__,
-            'numpy': np.__version__, 'pymoo': pymoo.__version__,
+            'numpy': np.__version__, 'scipy': scipy.__version__, 'pymoo': pymoo.__version__,
+            **versoes_dos_outros_pacotes(),
             'processadores': os.cpu_count(), 'sistema': platform.platform(),
             'nome': platform.node()}
 
@@ -108,25 +138,52 @@ def resumo_do_codigo():
     return resumo.hexdigest()[:16]
 
 
+def o_processo_acabou(conteudo_da_trava):
+    """A trava foi deixada por um processo desta máquina que não existe mais?
+
+    Só responde que sim quando dá para ter certeza: a trava traz o número do processo e o nome
+    da máquina, a máquina é esta e o sistema diz que não há processo com esse número. Em
+    qualquer outro caso responde que não, e a trava continua valendo.
+    """
+    achado = re.search(r'processo (\d+) em (\S+),', conteudo_da_trava)
+    if achado is None or os.name != 'posix' or achado.group(2) != (platform.node() or '?'):
+        return False
+    try:
+        os.kill(int(achado.group(1)), 0)   # sinal 0: só pergunta se o processo existe
+    except ProcessLookupError:
+        return True
+    except OSError:                        # existe, mas é de outro usuário
+        return False
+    return False
+
+
 class Trava:
-    """Impede duas buscas ao mesmo tempo: os tempos de uma estragariam os da outra."""
+    """Impede duas execuções do Passo 7 ao mesmo tempo: os tempos de uma estragariam os da outra."""
 
     def __init__(self, caminho, descricao):
         self.caminho, self.descricao = Path(caminho), descricao
 
     def __enter__(self):
         self.caminho.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with open(self.caminho, 'x', encoding='utf-8') as arquivo:
-                arquivo.write(f'{self.descricao}\nprocesso {os.getpid()}, iniciado em '
-                              f'{datetime.now().isoformat(timespec="seconds")}\n')
-        except FileExistsError:
-            raise SystemExit(
-                f'Já há uma busca em andamento ({self.caminho.read_text(encoding="utf-8").strip()}'
-                '). Só uma busca roda de cada vez, porque o custo é tempo medido. Se essa '
-                f'execução caiu e não está mais rodando, apague o arquivo {self.caminho} e '
-                'rode de novo.') from None
-        return self
+        for tentativa in (1, 2):
+            try:
+                with open(self.caminho, 'x', encoding='utf-8') as arquivo:
+                    arquivo.write(f'{self.descricao}\nprocesso {os.getpid()} em '
+                                  f"{platform.node() or '?'}, iniciado em "
+                                  f'{datetime.now().isoformat(timespec="seconds")}\n')
+                return self
+            except FileExistsError:
+                conteudo = self.caminho.read_text(encoding='utf-8').strip()
+                if tentativa == 1 and o_processo_acabou(conteudo):
+                    print(f'  Havia uma trava de uma execução que não está mais rodando '
+                          f"({' '.join(conteudo.split())}). Ela foi retirada.", flush=True)
+                    self.caminho.unlink(missing_ok=True)
+                    continue
+                raise SystemExit(
+                    f"Já há uma execução do Passo 7 em andamento ({' '.join(conteudo.split())}). "
+                    'Só uma execução roda de cada vez, porque o custo é tempo medido. Se essa '
+                    f'execução caiu e não está mais rodando, apague o arquivo {self.caminho} e '
+                    'rode de novo.') from None
 
     def __exit__(self, *erro):
         self.caminho.unlink(missing_ok=True)
@@ -159,9 +216,9 @@ def medir_a_linha_de_base(avaliador_da_base, mascara, repeticoes):
 def linha_de_base(caminho, assinatura_da_base, medir, resumos_ja_gravados=()):
     """Lê a linha de base gravada, se for dos mesmos dados, código e máquina; senão, mede.
 
-    As duas buscas (árvore e MLP) dividem os tempos pelos mesmos números. Por isso a linha de
-    base é medida uma vez só e reaproveitada. Se ela precisar ser medida de novo e já houver
-    resultado de alguma busca, o script para: os custos já gravados usaram outros divisores.
+    Todas as buscas e as medidas completas dividem os tempos pelos mesmos números. Por isso a
+    linha de base é medida uma vez só e reaproveitada. Se ela precisar ser medida de novo e já
+    houver resultado gravado, o script para: os custos já gravados usaram outros divisores.
     """
     caminho = Path(caminho)
     if caminho.exists():
@@ -174,10 +231,9 @@ def linha_de_base(caminho, assinatura_da_base, medir, resumos_ja_gravados=()):
     if ja_gravados:
         raise SystemExit(
             'A linha de base precisa ser medida de novo (o arquivo sumiu, ou os dados, o código '
-            'ou a máquina mudaram), mas já existe resultado de busca que usou os tempos '
-            f"anteriores: {', '.join(ja_gravados)}. Com divisores diferentes, os custos das "
-            'duas buscas não se comparam. A busca não foi iniciada. Para recomeçar as duas '
-            'buscas do zero, apague esses resultados.')
+            'ou a máquina mudaram), mas já existe resultado que usou os tempos anteriores: '
+            f"{', '.join(ja_gravados)}. Com divisores diferentes, os custos não se comparam. "
+            'Nada foi iniciado. Para recomeçar do zero, apague esses resultados.')
     medida = {**medir(), 'assinatura': assinatura_da_base, 'maquina': maquina()}
     salvar_json(caminho, medida)
     return medida, True
@@ -206,11 +262,15 @@ def domina(a, b):
 class Busca:
     """Liga o NSGA-II ao avaliador e guarda cada seleção medida, na ordem em que apareceu."""
 
-    def __init__(self, avaliador, atributos, base, guardadas, ao_gravar):
+    def __init__(self, avaliador, atributos, base, guardadas, ao_gravar, da_completa=None):
         self.avaliador = avaliador
         self.atributos = list(atributos)
         self.base = base
         self.guardadas = dict(guardadas)   # medidas de uma execução anterior, por máscara
+        # Medidas da medida completa, por máscara. Valem antes das outras: assim os números
+        # da busca são os da medida completa. Só são lidas, nunca gravadas de novo.
+        self.da_completa = dict(da_completa or {})
+        self.vindas_da_completa = 0        # quantas seleções desta busca vieram de lá
         self.ao_gravar = ao_gravar
         self.avaliadas = {}                # máscara -> linha, na ordem desta busca
         self.geracao = 1
@@ -220,6 +280,8 @@ class Busca:
     def medir(self, mascara):
         """As medidas de uma seleção: desempenho, generalização e os dois tempos."""
         chave = selecao.texto_da_mascara(mascara)
+        if chave in self.da_completa:
+            return self.da_completa[chave]
         if chave not in self.guardadas:
             self.guardadas[chave] = {
                 'atributos': int(np.sum(mascara)),
@@ -235,6 +297,7 @@ class Busca:
         if chave not in self.avaliadas:
             medida = {k: v for k, v in self.medir(mascara).items()
                       if k not in ('ordem', 'geracao', 'custo')}
+            self.vindas_da_completa += chave in self.da_completa
             self.avaliadas[chave] = {'ordem': len(self.avaliadas) + 1, 'geracao': self.geracao,
                                      'custo': custo_de(medida, self.base), **medida}
         linha = self.avaliadas[chave]
@@ -257,7 +320,8 @@ class Busca:
             'menor_erro_nao_conhecido': min(l['erro_nao_conhecido'] for l in fronteira),
             'menor_custo': min(l['custo'] for l in fronteira),
         })
-        self.ao_gravar(list(self.guardadas.values()))
+        if self.guardadas:   # só o que esta busca mediu; sem nada, não há o que retomar
+            self.ao_gravar(list(self.guardadas.values()))
         minutos = (time.perf_counter() - self.inicio) / 60
         ultima = self.geracoes[-1]
         print(f"  geração {geracao}: {len(linhas)} seleções avaliadas, {len(fronteira)} na "
@@ -283,7 +347,7 @@ def medir_de_novo(avaliador, linha, base, repeticoes):
 # --------------------------------------------------------------------------------------
 def verificar(avaliadas, fronteira, base, da_base_no_passo6, resultado_da_busca, datasets,
               quantos, total, populacao, geracoes, nome_do_modelo, erro_refeito,
-              outros_resumos=(), base_no_fim=None):
+              outros_resumos=(), base_no_fim=None, vindas_da_completa=None):
     itens = []
 
     def item(nome, passou, detalhe, se_falhar='falhou'):
@@ -307,6 +371,10 @@ def verificar(avaliadas, fronteira, base, da_base_no_passo6, resultado_da_busca,
          resultado_da_busca['geracoes_rodadas'] == geracoes or len(mascaras) == possiveis,
          f"{resultado_da_busca['geracoes_rodadas']} de {geracoes} gerações; {len(mascaras)} "
          f'de {possiveis} seleções possíveis')
+    if vindas_da_completa is not None:
+        item('Toda seleção avaliada veio da medida completa, sem ser medida de novo',
+             vindas_da_completa == len(mascaras),
+             f'{vindas_da_completa} de {len(mascaras)} seleções')
     refazem = [bool(erro_refeito(l, datasets) and erro_refeito(l, datasets, '_nao_conhecido'))
                for l in avaliadas]
     item('Os dois erros de cada seleção se refazem pelas matrizes de confusão gravadas',
@@ -321,8 +389,10 @@ def verificar(avaliadas, fronteira, base, da_base_no_passo6, resultado_da_busca,
         outro = ler_json(caminho)
         iguais = all(outro['linha_de_base'][k] == base[k]
                      for k in ('segundos_de_treino', 'inferencia_mediana_us'))
-        item(f"Os tempos da linha de base são os mesmos da busca com {outro['titulo_do_modelo']}",
-             iguais, f"treino {base['segundos_de_treino']!r} s aqui e "
+        de_que = ('da medida completa' if Path(caminho).name == RESUMO_DA_COMPLETA
+                  else 'da busca')
+        item(f"Os tempos da linha de base são os mesmos {de_que} com "
+             f"{outro['titulo_do_modelo']}", iguais, f"treino {base['segundos_de_treino']!r} s aqui e "
                      f"{outro['linha_de_base']['segundos_de_treino']!r} s lá")
     if base_no_fim is not None:
         # Não é erro: mostra quanto os tempos da máquina se deslocaram durante a busca.
@@ -368,44 +438,26 @@ def verificar(avaliadas, fronteira, base, da_base_no_passo6, resultado_da_busca,
 # --------------------------------------------------------------------------------------
 # 4. A execução
 # --------------------------------------------------------------------------------------
-def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=MODELO_DA_LINHA_DE_BASE,
-             populacao=None, geracoes=None, rotulo='', pasta_do_passo6=PASSO6,
-             repeticoes_da_base=REPETICOES_DA_LINHA_DE_BASE,
-             repeticoes_da_fronteira=REPETICOES_DA_FRONTEIRA):
-    pasta = Path(pasta)
-    if nome_do_modelo not in modelos.MODELOS:
-        raise SystemExit(f'Classificador desconhecido: {nome_do_modelo}.')
-    with Trava(pasta / 'resultados' / f'p07_busca_em_andamento{rotulo}.trava',
-               f"busca com {modelos.MODELOS[nome_do_modelo]['titulo']}"):
-        return _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo,
-                         pasta_do_passo6, repeticoes_da_base, repeticoes_da_fronteira)
+def preparar(caminho_config, pasta_do_passo6, passo6):
+    """Lê a configuração, a linha de base do Passo 6, o treino balanceado e as validações.
 
-
-def _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo,
-              pasta_do_passo6, repeticoes_da_base, repeticoes_da_fronteira):
-    inicio = time.perf_counter()
-    passo6 = carregar_o_passo6()
+    É a mesma leitura para a busca e para a medida completa. O conjunto de teste não é lido.
+    """
     config = configuracao.carregar(caminho_config)
     seed = config['seed']
-    da_passada = config.get('nsga2_2a_passada', {})
-    populacao = populacao or da_passada.get('populacao', POPULACAO)
-    geracoes = geracoes or da_passada.get('geracoes', GERACOES)
     parametros_do_custo = {**passo6.CUSTO_PADRAO, **config.get('custo', {})}
-    titulo_do_modelo = modelos.MODELOS[nome_do_modelo]['titulo']
     atributos, _ = dados.descrever_colunas(config)
     pasta_dos_dados = Path(config['dados']['pasta'])
     datasets = list(config['datasets']['arquivos'])
-    total = len(atributos)
 
     # A linha de base é a solução escolhida na 1ª passada.
     resumo_da_1a = ler_json(Path(pasta_do_passo6) / 'resultados' / MODELO_DA_LINHA_DE_BASE
                             / 'p06_resumo.json')
     if resumo_da_1a['nomes_dos_atributos'] != list(atributos) or resumo_da_1a['seed'] != seed:
-        raise SystemExit('Os atributos ou a seed não são os da 1ª passada gravada. A busca não '
-                         'foi iniciada.')
+        raise SystemExit('Os atributos ou a seed não são os da 1ª passada gravada. Nada foi '
+                         'iniciado.')
     da_base_no_passo6 = resumo_da_1a['escolhida']
     mascara_da_base = selecao.mascara_do_texto(da_base_no_passo6['mascara'])
-    quantos = int(mascara_da_base.sum())
 
     print('Lendo o treino balanceado e as validações...', flush=True)
     X, resto = ler(pasta_dos_dados / passo6.TREINO / 'treino.parquet', atributos,
@@ -423,48 +475,143 @@ def _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo
         return selecao.Avaliador(nome, seed, treino, validacoes, amostra, do_tempo,
                                  casas_do_tempo_de_treino=None)
 
-    # 1. Os tempos da linha de base, os mesmos para os dois classificadores.
+    return SimpleNamespace(
+        config=config, seed=seed, parametros_do_custo=parametros_do_custo,
+        atributos=atributos, total=len(atributos), pasta_dos_dados=pasta_dos_dados,
+        datasets=datasets, da_base_no_passo6=da_base_no_passo6,
+        mascara_da_base=mascara_da_base, quantos=int(mascara_da_base.sum()), treino=treino,
+        validacoes=validacoes, avaliador_de=avaliador_de)
+
+
+def assinatura_das_medidas(passo6, nome_do_modelo, lido):
+    """O que precisa ser igual para uma medida da 2ª passada continuar valendo.
+
+    Os dados, o classificador e a seed (a assinatura do Passo 6), o código que mede e a
+    máquina, com as versões dos pacotes.
+    """
+    return {**passo6.assinatura(nome_do_modelo, lido.seed, lido.atributos, lido.treino,
+                                lido.validacoes, lido.parametros_do_custo),
+            'passada': 2, 'codigo': resumo_do_codigo(), 'maquina': maquina()}
+
+
+def assinatura_da_completa(passo6, nome_do_modelo, lido):
+    return {**assinatura_das_medidas(passo6, nome_do_modelo, lido), 'medida': 'completa'}
+
+
+def pasta_das_medidas_da_completa(lido, nome_do_modelo, rotulo=''):
+    return lido.pasta_dos_dados / SAIDA / PASTA_DA_COMPLETA / f'{nome_do_modelo}{rotulo}'
+
+
+def resultados_que_usam_a_linha_de_base(resultados_da_passada, rotulo=''):
+    """Os resumos das buscas e das medidas completas: todos dividiram pelos mesmos tempos."""
+    return {(arquivo, nome): Path(resultados_da_passada) / f'{nome}{rotulo}' / arquivo
+            for nome in modelos.MODELOS for arquivo in (RESUMO_DA_BUSCA, RESUMO_DA_COMPLETA)}
+
+
+def obter_a_linha_de_base(passo6, lido, resultados_da_passada, rotulo, repeticoes):
+    """Os tempos da linha de base, os mesmos para todos os classificadores.
+
+    Lê os que já estão gravados ou mede. Para antes de qualquer medida se o erro da linha de
+    base aqui não for o do Passo 6.
+    """
+    da_base_no_passo6 = lido.da_base_no_passo6
     print(f'Linha de base: {modelos.MODELOS[MODELO_DA_LINHA_DE_BASE]["titulo"].lower()} com '
-          f"{quantos} atributos ({da_base_no_passo6['selecao']})...", flush=True)
+          f"{lido.quantos} atributos ({da_base_no_passo6['selecao']})...", flush=True)
     assinatura_da_base = {
-        **passo6.assinatura(MODELO_DA_LINHA_DE_BASE, seed, atributos, treino, validacoes,
-                            parametros_do_custo),
-        'mascara': da_base_no_passo6['mascara'], 'repeticoes': repeticoes_da_base,
+        **passo6.assinatura(MODELO_DA_LINHA_DE_BASE, lido.seed, lido.atributos, lido.treino,
+                            lido.validacoes, lido.parametros_do_custo),
+        'mascara': da_base_no_passo6['mascara'], 'repeticoes': repeticoes,
         'codigo': resumo_do_codigo(), 'maquina': maquina()}
-    resultados_da_passada = pasta / 'resultados'
-    resumos = {nome: resultados_da_passada / f'{nome}{rotulo}' / 'p07_resumo.json'
-               for nome in modelos.MODELOS}
     base, medida_agora = linha_de_base(
-        resultados_da_passada / f'p07_linha_de_base{rotulo}.json', assinatura_da_base,
-        lambda: medir_a_linha_de_base(avaliador_de(MODELO_DA_LINHA_DE_BASE), mascara_da_base,
-                                      repeticoes_da_base),
-        resumos.values())
+        Path(resultados_da_passada) / f'p07_linha_de_base{rotulo}.json', assinatura_da_base,
+        lambda: medir_a_linha_de_base(lido.avaliador_de(MODELO_DA_LINHA_DE_BASE),
+                                      lido.mascara_da_base, repeticoes),
+        resultados_que_usam_a_linha_de_base(resultados_da_passada, rotulo).values())
     for chave, nome in (('erro', 'erro'),
                         ('erro_nao_conhecido', 'erro com o dataset não conhecido')):
         if abs(base[chave] - da_base_no_passo6[chave]) > TOLERANCIA:
             raise SystemExit(
                 f"O {nome} da linha de base aqui ({base[chave]!r}) não é o do Passo 6 "
-                f"({da_base_no_passo6[chave]!r}). A busca não foi iniciada: é preciso entender "
-                'a diferença antes.')
+                f"({da_base_no_passo6[chave]!r}). Nada foi iniciado: é preciso entender a "
+                'diferença antes.')
     print(f"  erro {br(base['erro'])}; com o dataset não conhecido, "
           f"{br(base['erro_nao_conhecido'])}; treino {br(base['segundos_de_treino'])} s; "
           f"inferência {br(base['inferencia_mediana_us'])} µs por registro; custo 1", flush=True)
+    return base, medida_agora
+
+
+def executar(caminho_config=None, pasta=PASTA, nome_do_modelo=MODELO_DA_LINHA_DE_BASE,
+             populacao=None, geracoes=None, rotulo='', pasta_do_passo6=PASSO6,
+             repeticoes_da_base=REPETICOES_DA_LINHA_DE_BASE,
+             repeticoes_da_fronteira=REPETICOES_DA_FRONTEIRA):
+    pasta = Path(pasta)
+    if nome_do_modelo not in modelos.MODELOS:
+        raise SystemExit(f'Classificador desconhecido: {nome_do_modelo}.')
+    with Trava(pasta / 'resultados' / TRAVA,
+               f"busca com {modelos.MODELOS[nome_do_modelo]['titulo']}"):
+        return _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo,
+                         pasta_do_passo6, repeticoes_da_base, repeticoes_da_fronteira)
+
+
+def _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo,
+              pasta_do_passo6, repeticoes_da_base, repeticoes_da_fronteira):
+    inicio = time.perf_counter()
+    passo6 = carregar_o_passo6()
+    lido = preparar(caminho_config, pasta_do_passo6, passo6)
+    config, seed, atributos, total = lido.config, lido.seed, lido.atributos, lido.total
+    datasets, quantos = lido.datasets, lido.quantos
+    da_base_no_passo6, mascara_da_base = lido.da_base_no_passo6, lido.mascara_da_base
+    avaliador_de = lido.avaliador_de
+    da_passada = config.get('nsga2_2a_passada', {})
+    populacao = populacao or da_passada.get('populacao', POPULACAO)
+    geracoes = geracoes or da_passada.get('geracoes', GERACOES)
+    titulo_do_modelo = modelos.MODELOS[nome_do_modelo]['titulo']
+
+    # 1. Os tempos da linha de base, os mesmos para todos os classificadores.
+    resultados_da_passada = pasta / 'resultados'
+    resumos = resultados_que_usam_a_linha_de_base(resultados_da_passada, rotulo)
+    base, medida_agora = obter_a_linha_de_base(passo6, lido, resultados_da_passada, rotulo,
+                                               repeticoes_da_base)
 
     # 2. A busca.
     avaliador = avaliador_de(nome_do_modelo)
-    pasta_das_parciais = pasta_dos_dados / SAIDA / f'{nome_do_modelo}{rotulo}'
-    assinatura_atual = {
-        **passo6.assinatura(nome_do_modelo, seed, atributos, treino, validacoes,
-                            parametros_do_custo),
-        'passada': 2, 'quantidade_de_atributos': quantos, 'codigo': resumo_do_codigo(),
-        'maquina': maquina()}
+    pasta_das_parciais = lido.pasta_dos_dados / SAIDA / f'{nome_do_modelo}{rotulo}'
+    assinatura_atual = {**assinatura_das_medidas(passo6, nome_do_modelo, lido),
+                        'quantidade_de_atributos': quantos}
     guardadas = passo6.ler_parciais(pasta_das_parciais, assinatura_atual)
     if guardadas:
         print(f'  {len(guardadas)} seleções já medidas em uma execução anterior serão '
               'reaproveitadas.', flush=True)
+    # As medidas da medida completa, se houver, com os mesmos dados, código e máquina. O teste
+    # rápido (com rótulo) não as usa: o teste rápido da medida completa mede só algumas
+    # seleções, e a busca rápida mede as dela por conta própria.
+    da_completa = {} if rotulo else passo6.ler_parciais(
+        pasta_das_medidas_da_completa(lido, nome_do_modelo, rotulo),
+        assinatura_da_completa(passo6, nome_do_modelo, lido))
+    resumo_da_completa = resumos[(RESUMO_DA_COMPLETA, nome_do_modelo)]
+    if da_completa:
+        com_a_quantidade = sum(1 for m in da_completa if m.count('1') == quantos)
+        if com_a_quantidade < comb(total, quantos):
+            raise SystemExit(
+                f'A medida completa com {titulo_do_modelo} está pela metade: mediu '
+                f'{milhar(com_a_quantidade)} das {milhar(comb(total, quantos))} seleções de '
+                f'{quantos} atributos. A busca não foi iniciada: se ela medisse por conta '
+                'própria as que faltam, os números dela não seriam os da medida completa. '
+                'Termine a medida completa (o mesmo comando continua de onde parou) e rode a '
+                'busca de novo. Se a medida completa já terminou e registrou seleções que este '
+                'classificador não consegue treinar, a busca com ele não pode rodar assim: é '
+                'preciso decidir antes o que fazer com essas seleções.')
+        print(f'  A medida completa já mediu as {milhar(com_a_quantidade)} seleções de '
+              f'{quantos} atributos: a busca usa essas medidas.', flush=True)
+    elif resumo_da_completa.exists() and not rotulo:
+        raise SystemExit(
+            f'Existe o resumo da medida completa com {titulo_do_modelo} ({resumo_da_completa}), '
+            'mas as medidas dela não foram achadas na pasta de dados com os mesmos dados, o '
+            'mesmo código e a mesma máquina. A busca não foi iniciada: os números dela não '
+            'seriam os da medida completa.')
     busca = Busca(avaliador, atributos, base, guardadas,
                   lambda linhas: passo6.gravar_parciais(pasta_das_parciais, assinatura_atual,
-                                                        linhas))
+                                                        linhas), da_completa)
     print(f'Buscando ({titulo_do_modelo}; {quantos} atributos; população {populacao}, '
           f'{geracoes} gerações, seed {seed})...', flush=True)
     resultado_da_busca = selecao.nsga2_de_quantidade_fixa(
@@ -498,8 +645,9 @@ def _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo
     verificacoes = verificar(
         avaliadas, tabela_da_fronteira, base, da_base_no_passo6, resultado_da_busca, datasets,
         quantos, total, populacao, geracoes, nome_do_modelo, passo6._erro_refeito,
-        [c for nome, c in resumos.items() if nome != nome_do_modelo and c.exists()],
-        base_no_fim)
+        [c for (arquivo, nome), c in resumos.items()
+         if (arquivo, nome) != (RESUMO_DA_BUSCA, nome_do_modelo) and c.exists()],
+        base_no_fim, busca.vindas_da_completa if da_completa else None)
 
     resumo = {
         'passo': 'NSGA-II, 2ª passada',
@@ -537,6 +685,7 @@ def _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo
             'geracoes_rodadas': resultado_da_busca['geracoes_rodadas'],
             'operadores': resultado_da_busca['operadores'],
             'selecoes_avaliadas': len(avaliadas),
+            'selecoes_vindas_da_medida_completa': busca.vindas_da_completa,
             'solucoes_na_fronteira': len(fronteira),
             'solucoes_na_resposta_do_nsga2': len(resultado_da_busca['resposta_do_nsga2']),
             'modelos_treinados_nesta_execucao': avaliador.treinos,
@@ -554,7 +703,7 @@ def _executar(caminho_config, pasta, nome_do_modelo, populacao, geracoes, rotulo
         'repeticoes_das_medidas_novas_da_fronteira': repeticoes_da_fronteira,
     }
     resultados = resultados_da_passada / f'{nome_do_modelo}{rotulo}'
-    salvar_json(resultados / 'p07_resumo.json', resumo)
+    salvar_json(resultados / RESUMO_DA_BUSCA, resumo)
     salvar_csv(resultados / 'p07_avaliacoes.csv', avaliadas)
     salvar_csv(resultados / 'p07_fronteira.csv', tabela_da_fronteira)
     salvar_csv(resultados / 'p07_geracoes.csv', busca.geracoes)
