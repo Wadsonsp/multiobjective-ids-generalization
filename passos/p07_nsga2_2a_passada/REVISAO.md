@@ -108,3 +108,276 @@ Rodei `medir_tempo.py` na máquina virtual. A saída mostrou a árvore mais ráp
 dois tempos, nas 10 seleções medidas, e o erro da linha de base igual ao do Passo 6. Os
 arquivos dessa medida ainda não estão no repositório; os números entram nas notas quando
 estiverem.
+
+## Terceira revisão, curta (18/12/2026): a mensagem com o resumo dos resultados
+
+Antes de eu ler o resumo das duas buscas, um agente independente refez com um script próprio,
+só a partir dos arquivos de `resultados/`, cada número da mensagem.
+
+**Números.** Um não batia: o menor custo da árvore é 0,258, e a mensagem dizia 0,259.
+Corrigido. Todos os outros bateram: as contagens, os mínimos, as faixas, as 413 seleções
+avaliadas pelas duas buscas, a fronteira conjunta de 137 soluções (129 da árvore e 8 da MLP),
+as razões entre o custo medido de novo e o da busca, e o deslocamento de 5,2 % nos tempos.
+
+**Afirmações corrigidas.**
+
+| # | O que estava | O que ficou |
+|---|---|---|
+| 1 | "A MLP custou mais em todas as medidas" e "a árvore foi mais barata em todas" | Vale para o custo e para o tempo de treino, nas 413 seleções comuns. No tempo de inferência, a MLP foi mais rápida em 17 das 413 |
+| 2 | A hipótese do custo "se confirmou" | Os números apoiam a hipótese no custo e no treino; na inferência, ela vale na mediana, e não em todas as seleções |
+| 3 | "A MLP empatou com a árvore" no erro com o dataset não conhecido | Empate no melhor valor. Seleção por seleção, a MLP teve esse erro menor em 345 das 413 comuns |
+| 4 | "Há uma troca clara entre os dois erros", apoiada em um par | Apoiada em uma contagem: das 31 seleções da árvore com erro até 0,100, nenhuma teve erro com o dataset não conhecido abaixo de 0,521. Na MLP a troca não aparece do mesmo jeito |
+| 5 | "De 0,620 para 0,293" | A comparação é desigual: o 0,620 é de uma solução escolhida sem olhar esse erro, e o 0,293 é o menor entre 1.569 seleções escolhidas olhando esse erro |
+| 6 | "Onde eu errei no Previsto" sem as previsões que se confirmaram | Acrescentadas |
+
+**O que o revisor não conferiu.** Se o conjunto de teste não foi lido (aceitou o resumo), as
+verificações por dentro e a origem da hipótese do custo.
+
+## Quarta revisão, completa (27/12/2026): os sete classificadores novos e a regra de um processador
+
+A mudança: sete classificadores no registro (`ids/modelos.py`), o limite de um processador em
+toda medida (`ids/selecao.py`), a medida dos tempos para qualquer classificador
+(`medir_tempo.py`), os testes e o `requirements.txt`. O script da busca não foi tocado.
+
+Um agente independente leu a mudança antes do commit, rodou a bateria completa (161 testes,
+nenhuma falha) e fez as próprias medidas. Ele não achou erro que mude um resultado. Achou oito
+riscos e sete detalhes.
+
+**O que ele conferiu e bateu.**
+
+- **Configurações.** Comparou, parâmetro por parâmetro, os sete classificadores novos com o
+  código de junho (`Modulos/classificadores.py`, commit `dc59860`) e com o artigo. As
+  diferenças são as quatro da decisão 30 e três sem efeito no modelo, que passaram a constar
+  da decisão.
+- **Resultados já validados.** Rodou o desempenho e a generalização com o código do commit
+  anterior e com o novo, nos mesmos dados sorteados: erros, métricas, matrizes de confusão e
+  tamanho do modelo idênticos, para a árvore e para a MLP.
+- **O limite não entra no tempo medido.** O contexto do limite é criado fora dos dois trechos
+  cronometrados.
+- **A regra de um processador,** em uma máquina de 2 processadores: os nove ficaram em 1,00
+  dentro do limite. Sem o limite, a MLP, a regressão logística e o LDA ocuparam perto de 2.
+
+**O que foi corrigido por causa da revisão.**
+
+| # | O que ele apontou | O que ficou |
+|---|---|---|
+| 1 | Na primeira medida de cada processo, as bibliotecas do XGBoost e do LightGBM eram carregadas depois do limite e ficavam fora dele. Sem efeito medido, porque o `n_jobs=1` segura os dois | `um_processador()` carrega os dois pacotes antes de criar o limite. Um teste em processo novo falha sem essa correção |
+| 2 | Os testes da conferência dos processadores passavam com a conta trocada, invertida ou com o teto em 100 | Testes novos, com medidas inventadas e com um classificador que ocupa dois processadores de propósito. As três trocas do revisor e mais duas fazem os testes falhar |
+| 3 | A conferência não media a generalização, não tinha piso e não avisava que em máquina de um processador ela não prova nada | A razão é medida também na generalização, o resumo guarda a maior e a menor, e a tela avisa quando a máquina tem um processador só |
+| 4 | `medir_tempo.py` arredondava o tempo de treino para o milésimo de segundo; a busca não arredonda. Com um classificador rápido, isso muda a medida | O tempo de treino fica como o relógio mediu |
+| 5 | O teto de 1,10 tinha uma justificativa sem medida | Teto de 1,05, descrito como escolha minha, ainda não conferida na máquina virtual |
+| 6 | Textos imprecisos: "31 folhas por árvore" (é o máximo); "seed em todos os que fazem sorteio" (na configuração usada, o XGBoost, o LightGBM e a regressão logística não dependem da seed); "quem tem n_jobs recebe um processador" (a regressão logística não recebe, e não precisa) | Corrigidos no código e na decisão 30 |
+| 7 | Frases do `ORIENTACOES.md` em conflito com as decisões 27 e 29 | Corrigidas |
+| 8 | O resumo da medida não guardava evidência do limite | Guarda as bibliotecas de cálculo dentro do limite e a versão do threadpoolctl |
+
+**O que ficou para quando o script da busca for alterado.**
+
+- **A busca não grava a versão do XGBoost e do LightGBM,** nem as inclui na assinatura das
+  medidas guardadas (`executar.py`, função `maquina`).
+- **Textos do Passo 7 que ainda falam em dois classificadores:** `executar.py`, `NOTA.md`,
+  `REGRA_DO_CUSTO.md` (linhas 137 e 138) e `ROTEIRO.md` (linha 15).
+
+**Riscos que só a medida na máquina virtual resolve.**
+
+- **kNN.** Cada seleção classifica 4.056.814 registros: os 1.733.495 da validação no
+  desempenho, os mesmos na generalização e 589.824 na medida da inferência. Com dados
+  sorteados, na máquina do revisor, isso deu de cerca de 24 s a cerca de 590 s por seleção,
+  conforme a quantidade de registros repetidos no treino.
+- **LightGBM.** Ele escolhe dentro do treino, por uma medida de tempo, como montar os
+  histogramas. Se o tempo de treino variar muito entre repetições, fixar `force_col_wise`
+  seria um quinto ajuste a declarar na decisão 30.
+
+**Limites da revisão.** A máquina do revisor tem 2 processadores, então a regra de um
+processador só foi distinguida entre 1 e 2; na máquina virtual, de 88, nada foi medido. Os
+dados reais não estão no ambiente da revisão: tudo foi medido com dados sorteados.
+
+## Quinta revisão, curta (27/12/2026): o `medir_tempo.py` com a gravação por classificador e as outras quantidades de atributos
+
+A mudança: a árvore é medida primeiro e o kNN por último; os dois arquivos são gravados ao fim
+de cada classificador; além das seleções de 3 atributos, são medidas seleções de outras
+quantidades; e o resumo estima as horas para medir todas as seleções de 1, de 2 e de 3
+atributos (37, 666 e 7.770, que somam 8.473).
+
+Um agente independente leu o arquivo inteiro, refez a conta das horas com números dele e
+testou os casos de borda. Não achou erro de lógica. A conta das horas usa, em cada quantidade,
+o tempo medido naquela quantidade. Conferiu no scikit-learn 1.9.1 que o kNN usa a busca por
+árvore até 15 atributos e a busca completa a partir de 16.
+
+**O que foi corrigido por causa da revisão.**
+
+| # | O que ele apontou | O que ficou |
+|---|---|---|
+| 1 | Se a execução caísse já na árvore, os arquivos de uma execução anterior ficavam na pasta como se fossem desta | Os dois arquivos são gravados no começo, vazios e marcados como incompletos, com a hora de início |
+| 2 | O CSV não era gravado de uma vez: uma queda no meio da gravação podia deixá-lo pela metade | O CSV é gravado ao lado e trocado de uma vez, como o JSON |
+| 3 | Os testes só protegiam um dos números contra a mistura de quantidades de atributos | O teste confere também os tempos mínimo e máximo, a inferência, os segundos por seleção, as horas da busca e a variação entre repetições |
+| 4 | Um teste dependia de a máquina estar livre: falhou enquanto outra bateria rodava ao mesmo tempo | O teste passou a usar um relógio controlado; continua falhando com a conta trocada ou invertida |
+| 5 | A estimativa das horas ficava vazia, sem aviso, se 1, 2 ou 3 atributos não fossem medidos | As quantidades 1, 2 e 3 são sempre medidas |
+| 6 | O texto dizia que o resumo informa quais classificadores faltaram, e não havia esse campo | O campo existe |
+
+**O que ficou como está, de propósito.**
+
+- **A gravação é por classificador, e não por seleção.** Uma interrupção no meio do kNN perde
+  as medidas do próprio kNN.
+- **A estimativa das horas da busca usa só o tempo com 3 atributos.** Vale para a quantidade
+  fixa. Se a quantidade ficar livre (decisão 32, em aberto), essa conta tem de ser refeita
+  com os tempos por quantidade.
+
+Depois das correções, a bateria completa passou, com 169 testes.
+
+## Sexta revisão, curta (27/12/2026): a padronização no LDA
+
+A mudança (commit `9e2c935`): o LDA passou a receber os atributos padronizados. O motivo foi um
+aviso de estouro numérico no teste da medida de tempo na máquina virtual, com os 37 atributos.
+A correção foi enviada antes desta revisão, para a medida de tempo poder começar; a revisão
+rodou em seguida.
+
+**O que o revisor confirmou.**
+
+- **O motivo.** Com dados sorteados em precisão simples e uma coluna na casa de 1e20, o LDA sem
+  padronização avisa do estouro, deixa o peso do atributo em zero e dá erro quando a seleção
+  só tem essa coluna. Com a padronização antes, não há aviso e o resultado é igual ao dos
+  mesmos dados em escala pequena.
+- **A padronização do scikit-learn não estoura** com valores positivos até perto do máximo da
+  precisão simples: a média e a variância são calculadas em precisão dupla.
+- **Os classificadores de árvores não têm o problema** com valores positivos enormes: XGBoost e
+  LightGBM deram previsões idênticas às da escala pequena.
+- **O teste novo pega o defeito:** com o LDA antigo, ele falha.
+
+**O que a correção não resolve.**
+
+- **Poucos valores extremos estragam o atributo para quem usa a padronização.** No teste do
+  revisor, uma coluna informativa com 10 valores de 1e20 entre 200 mil registros ficou com 11
+  valores distintos depois de padronizada, e a acurácia caiu de 0,690 para 0,502. Isso vale
+  para o LDA, a regressão logística, o kNN e a MLP, e não para os classificadores de árvores.
+  Falta medir nos dados reais, por atributo, o maior valor, o percentil 99,9 e quantos
+  valores distintos sobram depois da padronização.
+- **Valores enormes só na validação.** Se o treino tiver valores pequenos e a validação tiver
+  valores na casa de 1e38, a padronização devolve infinito e os quatro classificadores dão
+  erro. Com 1e20 isso não acontece.
+
+**Textos a corrigir na próxima mudança do código.**
+
+- O comentário do LDA em `ids/modelos.py` diz que ele "ignora o atributo sem avisar". Há o
+  aviso do estouro; o que não há é aviso de que o peso do atributo ficou em zero.
+- O teste novo cobre valores positivos na casa de 1e20, e o nome dele promete mais do que isso.
+  A comparação da MLP com uma coluna só é vazia: ela prevê uma classe só nas duas escalas.
+- O código cita a decisão 30 do `ORIENTACOES.md`, que ainda não está no repositório.
+
+## Sétima revisão, curta (27/12/2026): o diagnóstico dos dados
+
+O script `diagnostico_dos_dados.py` (commit `76ebffc`) conta os registros distintos da validação
+por seleção e mede os valores extremos de cada atributo. Ele foi enviado e rodado na máquina
+virtual antes desta revisão, porque só lê os dados e roda em menos de um minuto.
+
+**O que o revisor confirmou.**
+
+- **A contagem dos registros distintos está certa:** igual à do NumPy em 25 casos e em 6.000
+  matrizes sorteadas, inclusive com valores enormes em precisão simples.
+- **O sorteio das seleções não repete nem trava,** em 216 combinações testadas.
+- **A conta da parte distinta corresponde ao que o projeto faz:** uma classificação por
+  dataset de validação. A medida da inferência fica de fora, e deve ficar, porque ela é a
+  própria medida.
+- **A padronização do script é a mesma dos classificadores:** média e desvio em precisão
+  dupla, saída em precisão simples.
+- **O script não lê o conjunto de teste** e não altera nenhum resultado já existente.
+
+**Os limites que ele apontou.** Nenhum muda os números já lidos.
+
+- **O limite do quadrado é conferido no valor cru, e não no valor padronizado.** Os quatro
+  classificadores que padronizam recebem o valor já padronizado. O script não mede o maior
+  valor padronizado da validação, nem refaz a padronização em cada cenário que deixa um
+  dataset de fora, que é onde a validação pode ficar com valores enormes.
+- **A parte distinta sozinha não decide o atalho.** Para a árvore, a regressão logística e o
+  LDA, contar os distintos custa mais do que classificar tudo. E o tempo medido da contagem
+  não inclui montar o índice que devolve a previsão a cada registro.
+- **Só 2 seleções sorteadas para 5, 10, 16 e 20 atributos:** a faixa dessas quantidades diz
+  pouco.
+- **Um valor infinito nos dados derrubaria o script antes de gravar a primeira parte.**
+- **Dois textos imprecisos:** a tela diz "valor infinito", e a conta inclui também os valores
+  indefinidos; e o "maior valor padronizado" é só do treino.
+
+Esses pontos ficam para a próxima versão do script, se a decisão for tratar os valores
+extremos antes da padronização.
+
+
+## Oitava revisão, completa (27/12/2026): a medida completa e a busca que usa as medidas dela
+
+**O que foi revisado.** O script novo `medida_completa.py`, as mudanças em `executar.py` (a
+leitura e a linha de base compartilhadas, a trava única, as versões dos pacotes, a busca usando
+as medidas da medida completa), os testes novos e a seção "Mudança de plano em 27/12/2026" da
+nota. O revisor trabalhou em uma cópia do repositório: derrubou a execução com quatro sinais
+diferentes, fez 42 mutações no código e conferiu a ordem sorteada em três versões do numpy.
+Ele não tinha os dados reais nem a máquina virtual.
+
+**Veredito do revisor.** Nenhum defeito que invalide os números medidos. Sete achados médios e
+uma lista de leves.
+
+**O que ele confirmou.**
+
+- **A medida da medida completa é a mesma da busca:** as mesmas chamadas, o mesmo avaliador e
+  as mesmas colunas. O código que mede (`ids/`) não foi alterado.
+- **A ida e volta pelo arquivo é exata** para os seis classificadores.
+- **A mudança em `executar.py` preservou a busca:** mesmas colunas, mesmas verificações, mesma
+  1ª geração e mesmos erros nas seleções comuns, comparando com a versão anterior.
+- **A retomada funciona** depois de uma parada pedida, de uma interrupção pelo teclado, de um
+  processo derrubado e de um terminal fechado: o comando seguinte mede só o que falta.
+- **A trava recusa a segunda execução** e só é retirada sozinha quando o processo que a deixou
+  não existe mais, nesta máquina.
+- **A proteção da linha de base funciona nos dois sentidos,** entre a busca e a medida
+  completa.
+- **A ordem sorteada é a mesma** com o numpy 2.1.0, 2.5.2 e 2.5.3.
+- **A comparação da árvore com o Passo 6 tem com o que comparar nos arquivos reais:** 926
+  seleções em comum.
+- **Os números da nota batem com os arquivos.**
+
+**Os achados médios e o que foi feito.**
+
+| Achado | O que foi feito |
+|---|---|
+| Com a medida completa pela metade, a busca media por conta própria as seleções que faltavam, e os números dela deixavam de ser os da medida completa, sem aviso | Corrigido. A busca não começa com a medida completa pela metade, nem quando o resumo dela existe e as medidas não são achadas. A medida completa não começa se já há busca gravada com um classificador que ainda tem seleção a medir. A busca ganhou a verificação de que toda seleção veio da medida completa |
+| Um problema em um classificador derrubava a fila inteira, e os erros só ficavam na tela | Corrigido. Antes de medir, cada classificador pedido é criado e as medidas guardadas são lidas. No limite de falhas, o classificador para, os erros vão para `p07_completa_falhas.json` e a execução segue com o próximo; no fim, o comando termina com erro |
+| O teste rápido repetido respondia "já estava medido" sem testar nada, e sobras de um teste rápido antigo barravam o novo | Corrigido. O teste rápido apaga, ao começar, só o que tem o rótulo do teste rápido |
+| `medir_tempo.py` não usava a trava e regrava os próprios arquivos logo no começo | Corrigido. Ele usa a mesma trava, antes de gravar qualquer coisa |
+| Nada acusava a máquina disputada, e mais de um processador era só aviso | Corrigido. Fica registrada também a menor ocupação. Acima de 1,05 no total, a verificação falha; abaixo de 0,95, avisa. A linha de base passou a ser conferida também por tempo, a cada hora |
+| Com uma medida só de cada tempo, o custo entre seleções do mesmo classificador pode ser só ruído, em especial no LDA; e o texto falava em "fronteira verdadeira" | Declarado na nota como limite conhecido antes de rodar, com os números da medida de tempo. O texto foi trocado para "a fronteira entre todas as seleções medidas". Repetir as medidas mudaria a regra de uma medida de cada tempo: não foi feito |
+| Um arquivo de medidas danificado só seria percebido no fim, depois de medir tudo | Corrigido. A gravação garante o conteúdo no disco antes da troca do arquivo, e a leitura confere cada linha e para antes de medir, com o nome do arquivo |
+
+**Os achados leves.**
+
+- **Corrigidos:** os textos que diziam "na ordem em que foi medida" (é a ordem sorteada); a
+  comparação com o Passo 6, que passava sem nenhuma seleção em comum; a nota, que citava as
+  decisões "26 a 35" (são 26 a 36), não declarava o limite de 50 falhas e dizia "sem treinar de
+  novo"; o texto do `ROTEIRO.md`; o título da nota. Foi acrescentada a verificação de que as
+  sessões registradas somam as seleções medidas.
+- **Não adotados, com o motivo, que é meu e não do revisor:** a assinatura das medidas cobre
+  os cinco arquivos de `ids/` e não os dois scripts do passo, porque incluir os scripts
+  invalidaria as medidas a cada mudança de texto neles; a corrida entre duas partidas no mesmo
+  instante com uma trava velha, porque sou eu quem dá a partida, uma de cada vez; a
+  verificação do custo, que refaz a mesma conta, igual à da busca.
+- **Cuidados para a execução, sem mudança de código:** a assinatura inclui a versão do sistema
+  da máquina; um reinício com atualização no meio da medida obriga a recomeçar. Durante a
+  medida, nada mais pode rodar na máquina, nem os testes.
+
+**Os testes.** Das 42 mutações do revisor, 24 não eram percebidas pelos testes. Foram
+acrescentados testes que adulteram a entrada de cada verificação, que controlam os relógios da
+medida de um classificador e que cobrem a gravação de tempos em tempos, o limite de falhas, a
+parada pedida, a ordem de gravação da assinatura e a precedência das medidas da medida
+completa sobre as da busca.
+
+**Segunda passagem do revisor, curta, sobre as correções.** Ele comparou o repositório
+corrigido com a cópia que tinha revisado e rodou testes direcionados. Veredito: nenhuma
+correção derruba ou estraga a medida. Confirmou que a leitura conferida aceita as medidas
+válidas dos seis classificadores, que a conferência da linha de base por contagem ou por tempo
+está certa, que o classificador que para por falhas deixa a retomada coerente e que o fluxo
+previsto (medida completa, buscas dos seis, busca da Random Forest, segunda chamada da medida
+completa) roda sem nenhuma parada. Achou cinco pontos:
+
+| Achado da segunda passagem | O que foi feito |
+|---|---|
+| O teste rápido da busca ficava barrado depois do teste rápido da medida completa, com uma mensagem falsa ("pela metade") | Corrigido: o teste rápido da busca não usa as medidas da medida completa |
+| A nota dizia que entre classificadores a diferença de custo é muito maior que a variação da medida; não é, entre o LDA e a regressão logística e entre a MLP e o XGBoost | Corrigido na nota, com os dois pares citados |
+| A limpeza do teste rápido apagaria resultados de verdade se fosse chamada com um rótulo com separador de pasta. Pela linha de comando isso não acontece | Corrigido: só aceita o rótulo do teste rápido |
+| Se um classificador tiver uma seleção de 3 atributos que nunca treina, a busca com ele fica barrada | A mensagem da busca passou a dizer isso. O que fazer com essas seleções fica para decidir se o caso aparecer |
+| Dois trechos deste registro: a frase sobre a falta de uma segunda passagem, e um motivo atribuído ao revisor que era meu | Corrigidos |
+
+Essas últimas correções foram conferidas pelos testes.

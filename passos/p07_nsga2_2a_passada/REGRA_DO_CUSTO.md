@@ -134,8 +134,8 @@ linha de base) vezes (tempo de inferência dividido pelo tempo de inferência da
 base).**
 
 - **O modelo de comparação é a linha de base:** a árvore de decisão com os 3 atributos do
-  Passo 6. É o mesmo para a árvore e para a MLP; com um modelo de comparação por
-  classificador, os custos dos dois não poderiam ser comparados. No meu artigo e no trabalho
+  Passo 6. É o mesmo para todos os classificadores; com um modelo de comparação por
+  classificador, os custos de um e de outro não poderiam ser comparados. No meu artigo e no trabalho
   dos orientadores, o modelo de comparação é o que usa todos os atributos. Aqui eu uso a linha
   de base porque é contra ela que as soluções da 2ª passada são comparadas; como a ordem não
   depende dessa escolha, ela só muda a leitura do número.
@@ -151,13 +151,17 @@ segundos e tiverem um valor de N que represente o uso real do detector.
 
 ## O que esta regra não resolve
 
-- **Na MLP, o custo quase não distingue as seleções.** Com 3 atributos, toda MLP tem a mesma
-  arquitetura (3 entradas, três camadas de 6 neurônios, 115 pesos). O tempo de inferência é
-  então o mesmo para qualquer seleção, e a diferença medida é ruído. O tempo de treino só
-  muda com o número de épocas até a parada antecipada. Na busca com a MLP, o terceiro
-  objetivo separa pouco as soluções, e o NSGA-II pode guardar na fronteira soluções que só
-  tiveram uma medida de tempo favorável. O custo continua separando a MLP da árvore, que é a
-  comparação pedida. A revisão independente apontou este limite depois da minha validação.
+- **Na MLP, o custo distingue as seleções só pelo tempo de treino.** Com 3 atributos, toda MLP
+  tem a mesma arquitetura (3 entradas, três camadas de 6 neurônios, 115 pesos), e o tempo de
+  inferência não depende da seleção. Na medida de 17/12/2026 na máquina virtual, com 10
+  seleções, a mediana do tempo de inferência foi de 0,264 a 0,287 µs por registro; entre
+  repetições da mesma seleção, ele mudou até 17,2 %. O tempo de treino muda com o número de
+  épocas até a parada antecipada: foi de 1,662 a 5,716 s, com 6 a 30 épocas, e mudou até 8,4 %
+  entre repetições. Na busca com a MLP, o terceiro objetivo mede, na prática, quantas épocas a
+  MLP leva para parar de melhorar. O custo continua separando a MLP da árvore, que era a
+  comparação pedida em 17/12/2026. A revisão independente apontou este limite depois da minha validação. A
+  primeira redação deste item dizia que a diferença de custo entre as seleções da MLP seria
+  quase toda ruído; a medida mostrou que isso vale para a inferência, e não para o treino.
 - **Na árvore, o custo distingue as seleções, com ruído conhecido.** As 135 seleções de 1 e de
   2 atributos foram medidas duas vezes no Passo 6, na busca de 08/12 e no complemento de
   17/12. A diferença entre as duas medidas teve mediana de 6,5 % no tempo de treino e de 2,6 %

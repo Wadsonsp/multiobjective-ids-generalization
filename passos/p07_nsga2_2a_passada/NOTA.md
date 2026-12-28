@@ -1,6 +1,10 @@
-# Passo 7 — NSGA-II, 2ª passada: árvore de decisão e MLP, com 3 atributos e três objetivos
+# Passo 7 — NSGA-II, 2ª passada: 3 atributos e três objetivos
 
-Situação: **escrito antes da execução, em 17/12/2026.** As seções "Pergunta", "O que será
+**O plano mudou em 27/12/2026:** a comparação passou de dois para nove classificadores. O
+que vale agora está na seção "Mudança de plano em 27/12/2026", mais abaixo.
+
+Situação do texto original: **escrito antes da execução, em 17/12/2026,** para a árvore de
+decisão e a MLP. As seções "Pergunta", "O que será
 feito", "Regras declaradas antes de rodar" e "Previsto" não mudam depois que a busca rodar. O
 que a execução mostrar entra em "Obtido".
 
@@ -89,6 +93,60 @@ Escrevo aqui o que eu espero, para comparar depois. Nada disto é resultado.
 - **A busca não mede todas as seleções.** São 7.770 possíveis e até 2.400 avaliações por
   classificador. Medir todas é possível e fica como ponto a levar aos orientadores.
 - **A MLP aprende com 90 % do treino,** porque 10 % ficam para a parada antecipada.
+
+## Mudança de plano em 27/12/2026
+
+Escrito antes da nova execução. As seções acima ficam como foram escritas em 17/12/2026; o que
+esta seção diz vale no lugar delas, onde houver diferença.
+
+**O que aconteceu.** As duas buscas descritas acima rodaram em 18/12/2026. Depois disso, a
+orientação de 26/12/2026 pediu a comparação com mais classificadores. Os resultados de
+18/12/2026 não são usados: eles saíram da pasta `resultados/` e continuam no histórico do
+repositório (commit `e3e154a`). As buscas da árvore de decisão e da MLP são refeitas junto com
+as dos outros classificadores, com o mesmo código e os mesmos divisores do custo. As decisões
+estão em [`ORIENTACOES.md`](../../ORIENTACOES.md), com os números 26 a 36.
+
+**O que muda.**
+
+| O que | Como fica | De quem é |
+|---|---|---|
+| Classificadores | Nove: árvore de decisão, MLP, Random Forest, Extra Trees, XGBoost, LightGBM, regressão logística, LDA e kNN (decisões 27 e 30) | Vários classificadores: orientação de 26/12/2026. A lista: minha |
+| Processadores | Um processador para todos os classificadores, porque o custo é tempo de relógio (decisão 34) | Minha, em 27/12/2026 |
+| Medida completa | Com seis classificadores, todas as seleções de 1, de 2 e de 3 atributos são medidas: 37 + 666 + 7.770 = 8.473 seleções por classificador. Ordem: LDA, regressão logística, árvore de decisão, XGBoost, MLP e LightGBM, do mais rápido para o mais lento. Script: `medida_completa.py` | Minha, em 27/12/2026 |
+| Busca com esses seis | O NSGA-II roda depois e usa as medidas da medida completa, sem medir nenhuma seleção de novo. Ele ainda treina para medir de novo os tempos das soluções da fronteira e os da linha de base. Com a medida completa pela metade, a busca não começa | Minha, em 27/12/2026 |
+| Random Forest e Extra Trees | Só a busca, sem a medida completa, que levaria dias com cada um | Minha, em 27/12/2026 |
+| kNN | Fica para depois dos outros oito (decisão 33) | Minha, em 27/12/2026 |
+| Ordem das seleções na medida completa | Da menor quantidade de atributos para a maior; dentro de cada quantidade, sorteada com a seed 42, a mesma para todos os classificadores. Com a ordem sorteada, uma mudança lenta nos tempos da máquina não se confunde com os atributos dentro de uma quantidade. Entre as quantidades e entre os classificadores, o que mostra uma mudança assim é a conferência da linha de base | Minha, a confirmar |
+| Linha de base durante a medida completa | Os divisores do custo são medidos uma vez. Eles são conferidos, sem serem trocados, no começo de cada sessão, a cada 1.000 seleções ou a cada hora (o que vier primeiro) e no fim de cada classificador | Minha, a confirmar |
+| Seleção que um classificador não consegue treinar | Fica registrada, com o erro que deu, e a medida segue. A verificação do fim acusa a falta. Com mais de 50 seleções assim, a medida desse classificador para, e a execução passa para o classificador seguinte | Minha, a confirmar |
+| Processadores durante a medida | Em cada seleção fica registrado o tempo de processador dividido pelo tempo de relógio. Acima de 1,05 no total do classificador, a verificação falha, porque fere a regra de um processador. Abaixo de 0,95, ela avisa: o processo ficou esperando, e a máquina pode ter estado ocupada com outra coisa | Minha, a confirmar |
+
+**O que continua em aberto.** A quantidade de atributos (fixa em 3, ou livre como quarto
+objetivo) e a regra do custo ainda dependem dos orientadores. A medida completa serve aos
+dois caminhos, e os dois tempos de cada seleção ficam gravados separados.
+
+**Previsto para a medida completa.** Pela medida de tempo de 27/12/2026
+(`resultados/p07_tempo_resumo.json`), os seis classificadores somam 98,6 horas de máquina. É
+uma previsão, tirada de poucas seleções de cada quantidade.
+
+**Limite conhecido antes de rodar: uma medida só de cada tempo.** Na medida de tempo de
+27/12/2026, o tempo de treino da mesma seleção, medido três vezes, variou até 18,8 % no LDA e
+até 26,2 % na regressão logística. Uma diferença de custo dessa ordem entre duas seleções do
+mesmo classificador pode ser só da medida. Por isso a fronteira de um classificador, no eixo
+do custo, pode guardar seleções que tiveram uma medida favorável. Entre a maioria dos
+classificadores a diferença de custo é muito maior do que isso. Há dois pares de custo
+parecido na medida de tempo, em que a diferença também é dessa ordem: o LDA e a regressão
+logística, e a MLP e o XGBoost. A busca mede de novo, com repetições, os tempos das soluções
+da fronteira; e os dois tempos de cada seleção ficam gravados.
+
+**Limite conhecido antes de rodar: dois atributos de valores extremos (decisão 35).** Dois atributos têm poucos registros com
+valores gigantescos: DST_TO_SRC_SECOND_BYTES e SRC_TO_DST_SECOND_BYTES. Depois da
+padronização, os valores distintos deles no treino caem de 17.251 para 2 e de 23.476 para 4
+(`resultados/p07_diagnostico_atributos.csv`). A MLP, a regressão logística, o LDA e o kNN usam
+a padronização e, por isso, rodam praticamente sem esses dois atributos. A árvore de decisão,
+a Random Forest, as Extra Trees, o XGBoost e o LightGBM não são afetados. Nada é tratado
+antes da padronização. Parte da diferença entre as duas famílias de classificadores pode vir
+desse preparo dos dados.
 
 ## Obtido
 
