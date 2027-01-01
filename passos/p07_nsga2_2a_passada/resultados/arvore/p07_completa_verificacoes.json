@@ -1,0 +1,67 @@
+[
+  {
+    "verificacao": "Todas as seleções pedidas foram medidas, cada uma uma vez, na ordem sorteada",
+    "situacao": "ok",
+    "detalhe": "8473 medidas de 8473 pedidas; 0 que o classificador não conseguiu treinar"
+  },
+  {
+    "verificacao": "Os dois erros de cada seleção se refazem pelas matrizes de confusão gravadas",
+    "situacao": "ok",
+    "detalhe": "8473 de 8473 seleções"
+  },
+  {
+    "verificacao": "O custo de cada seleção se refaz pelos dois tempos e pelos tempos da linha de base",
+    "situacao": "ok",
+    "detalhe": "maior diferença: 0.00e+00"
+  },
+  {
+    "verificacao": "O erro da linha de base é o da solução escolhida no Passo 6",
+    "situacao": "ok",
+    "detalhe": "erro 0.08190326766608858 aqui e 0.08190326766608858 no Passo 6; com o dataset não conhecido, 0.6195243309419871 e 0.6195243309419871"
+  },
+  {
+    "verificacao": "A seleção da linha de base, medida aqui com a árvore, tem os erros da linha de base",
+    "situacao": "ok",
+    "detalhe": "erro 0.08190326766608858 e 0.6195243309419871; custo 0.988 em uma medida"
+  },
+  {
+    "verificacao": "As seleções que o Passo 6 também mediu com a árvore têm aqui o mesmo erro e as mesmas matrizes de confusão",
+    "situacao": "ok",
+    "detalhe": "926 seleções em comum; 0 diferentes"
+  },
+  {
+    "verificacao": "Os tempos da linha de base são os mesmos da medida completa com Regressão logística",
+    "situacao": "ok",
+    "detalhe": "treino 0.20735881477594376 s aqui e 0.20735881477594376 s lá"
+  },
+  {
+    "verificacao": "Os tempos da linha de base são os mesmos da medida completa com LDA",
+    "situacao": "ok",
+    "detalhe": "treino 0.20735881477594376 s aqui e 0.20735881477594376 s lá"
+  },
+  {
+    "verificacao": "Os tempos da linha de base, conferidos ao longo da medida, ficaram a menos de 10 % dos do começo",
+    "situacao": "ok",
+    "detalhe": "10 conferências; maior deslocamento: 3,1 %"
+  },
+  {
+    "verificacao": "O erro da linha de base se repetiu em todas as conferências",
+    "situacao": "ok",
+    "detalhe": "10 conferências"
+  },
+  {
+    "verificacao": "As sessões registradas somam as seleções medidas",
+    "situacao": "ok",
+    "detalhe": "8473 nas sessões e 8473 medidas"
+  },
+  {
+    "verificacao": "A medida não ocupou mais de um processador",
+    "situacao": "ok",
+    "detalhe": "tempo de processador ÷ tempo de relógio: 1,000 no total; em uma seleção, de 0,996 a 1,000; 0 seleções acima de 1,05 e 0 abaixo de 0,95"
+  },
+  {
+    "verificacao": "O processo não ficou esperando: a máquina não estava ocupada com outra coisa",
+    "situacao": "ok",
+    "detalhe": "tempo de processador ÷ tempo de relógio: 1,000 no total; em uma seleção, de 0,996 a 1,000; 0 seleções acima de 1,05 e 0 abaixo de 0,95"
+  }
+]

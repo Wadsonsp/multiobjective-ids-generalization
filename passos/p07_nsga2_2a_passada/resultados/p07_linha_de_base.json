@@ -1,0 +1,138 @@
+{
+  "erro": 0.08190326766608858,
+  "erro_nao_conhecido": 0.6195243309419871,
+  "segundos_de_treino": 0.20735881477594376,
+  "inferencia_mediana_us": 0.1632986936783709,
+  "custo": 1.0,
+  "repeticoes": 7,
+  "medida_em": "2026-12-27T22:17:53",
+  "segundos_de_treino_medidos": [
+    0.21716345474123955,
+    0.20735881477594376,
+    0.21024756506085396,
+    0.20654809102416039,
+    0.20607784762978554,
+    0.20723300240933895,
+    0.20972484350204468
+  ],
+  "inferencia_mediana_us_medidas": [
+    0.1632986936783709,
+    0.1624298704427929,
+    0.16250498902081745,
+    0.16608970554443658,
+    0.16764730048635101,
+    0.16672186120558763,
+    0.16308362660311104
+  ],
+  "o_erro_se_repete": true,
+  "assinatura": {
+    "modelo": "arvore",
+    "seed": 42,
+    "atributos": [
+      "PROTOCOL",
+      "L7_PROTO",
+      "IN_BYTES",
+      "IN_PKTS",
+      "OUT_BYTES",
+      "OUT_PKTS",
+      "TCP_FLAGS",
+      "CLIENT_TCP_FLAGS",
+      "SERVER_TCP_FLAGS",
+      "FLOW_DURATION_MILLISECONDS",
+      "DURATION_IN",
+      "DURATION_OUT",
+      "LONGEST_FLOW_PKT",
+      "SHORTEST_FLOW_PKT",
+      "MIN_IP_PKT_LEN",
+      "MAX_IP_PKT_LEN",
+      "SRC_TO_DST_SECOND_BYTES",
+      "DST_TO_SRC_SECOND_BYTES",
+      "RETRANSMITTED_IN_BYTES",
+      "RETRANSMITTED_IN_PKTS",
+      "RETRANSMITTED_OUT_BYTES",
+      "RETRANSMITTED_OUT_PKTS",
+      "SRC_TO_DST_AVG_THROUGHPUT",
+      "DST_TO_SRC_AVG_THROUGHPUT",
+      "NUM_PKTS_UP_TO_128_BYTES",
+      "NUM_PKTS_128_TO_256_BYTES",
+      "NUM_PKTS_256_TO_512_BYTES",
+      "NUM_PKTS_512_TO_1024_BYTES",
+      "NUM_PKTS_1024_TO_1514_BYTES",
+      "TCP_WIN_MAX_IN",
+      "TCP_WIN_MAX_OUT",
+      "ICMP_TYPE",
+      "ICMP_IPV4_TYPE",
+      "DNS_QUERY_ID",
+      "DNS_QUERY_TYPE",
+      "DNS_TTL_ANSWER",
+      "FTP_COMMAND_RET_CODE"
+    ],
+    "parametros_do_modelo": {
+      "criterion": "gini",
+      "splitter": "best",
+      "max_depth": null,
+      "min_samples_split": 2,
+      "min_samples_leaf": 1,
+      "max_features": null,
+      "class_weight": null,
+      "ccp_alpha": 0.0,
+      "random_state": 42
+    },
+    "versao_do_scikit_learn": "1.9.0",
+    "registros_no_treino": 155928,
+    "ataques_no_treino": 77964,
+    "treino": "5d47efa963d382ea",
+    "validacoes": {
+      "UNSW": [
+        35537,
+        5569,
+        "92a319b951580f02"
+      ],
+      "ToN": [
+        370722,
+        279564,
+        "22623e58c370b001"
+      ],
+      "CIC": [
+        1327236,
+        81459,
+        "9a0700fa00436dd1"
+      ]
+    },
+    "custo": {
+      "registros": 65536,
+      "lote": 4096,
+      "aquecimentos": 2,
+      "repeticoes": 7
+    },
+    "mascara": "0010000000001000000000000000010000000",
+    "repeticoes": 7,
+    "codigo": "c9e14de1a688e952",
+    "maquina": {
+      "python": "3.12.3",
+      "scikit_learn": "1.9.0",
+      "numpy": "2.5.2",
+      "scipy": "1.18.0",
+      "pymoo": "0.6.2",
+      "xgboost": "3.5.0",
+      "lightgbm": "4.7.0",
+      "threadpoolctl": "3.6.0",
+      "processadores": 88,
+      "sistema": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+      "nome": "ppgia88-pucpr"
+    }
+  },
+  "maquina": {
+    "python": "3.12.3",
+    "scikit_learn": "1.9.0",
+    "numpy": "2.5.2",
+    "scipy": "1.18.0",
+    "pymoo": "0.6.2",
+    "xgboost": "3.5.0",
+    "lightgbm": "4.7.0",
+    "threadpoolctl": "3.6.0",
+    "processadores": 88,
+    "sistema": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+    "nome": "ppgia88-pucpr"
+  }
+}
